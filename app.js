@@ -42817,51 +42817,237 @@
     }
   }
 
-  function handleDuplicateWorkflow() {
+  var workflowDuplicateInFlight = false;
+  var DUPLICATE_RUN_CAPTURE_SLOT_KEY_RE = /^run_capture:(.+):(final|raw)$/i;
+
+  /**
+   * Run-capture resource slots embed the owning step id ("run_capture:<stepId>:final|raw").
+   * A duplicate owns new step ids, so its copied slots follow the same remapping.
+   */
+  function remapDuplicatedRunCaptureSlotKey(slotKey, stepIdMap) {
+    var key = String(slotKey || "");
+    var match = DUPLICATE_RUN_CAPTURE_SLOT_KEY_RE.exec(key);
+    if (!match) return key;
+    if (!Object.prototype.hasOwnProperty.call(stepIdMap || {}, match[1])) return key;
+    return "run_capture:" + stepIdMap[match[1]] + ":" + match[2];
+  }
+
+  function runStateRecordReferencesWorkflowResources(record) {
+    var rec = record && typeof record === "object" ? record : null;
+    if (!rec) return false;
+    if (Array.isArray(rec.workflowResourceRefs) && rec.workflowResourceRefs.length) return true;
+    var pageRefs =
+      rec.workflowPageResourceRefs && typeof rec.workflowPageResourceRefs === "object"
+        ? rec.workflowPageResourceRefs
+        : null;
+    if (pageRefs) {
+      if (String(pageRefs.videoResourceId || "").trim()) return true;
+      if (
+        Array.isArray(pageRefs.additionalResources) &&
+        pageRefs.additionalResources.some(function (row) {
+          return !!(row && String(row.resource_id || "").trim());
+        })
+      ) {
+        return true;
+      }
+    }
+    var captureRefs = rec.captureRefs && typeof rec.captureRefs === "object" ? rec.captureRefs : {};
+    return Object.keys(captureRefs).some(function (sid) {
+      var row = captureRefs[sid];
+      return (
+        !!row &&
+        typeof row === "object" &&
+        Object.keys(row).some(function (kind) {
+          return !!(row[kind] && typeof row[kind] === "object" && row[kind].resource_id);
+        })
+      );
+    });
+  }
+
+  /**
+   * Independent copy of one workflow's persisted Run-state record. Step-keyed maps follow the
+   * duplicate's new step ids and every stored resource reference follows the duplicate's own
+   * cloned resource ids, so nothing in the copy points back at the original workflow.
+   */
+  function buildDuplicatedWorkflowRunStateRecord(record, newWorkflowId, stepIdMap, resourceIdMap) {
+    if (!record || typeof record !== "object" || Array.isArray(record)) return null;
+    var rec = JSON.parse(JSON.stringify(record));
+    var steps = stepIdMap && typeof stepIdMap === "object" ? stepIdMap : {};
+    var resources = resourceIdMap && typeof resourceIdMap === "object" ? resourceIdMap : {};
+    function mapResourceId(value) {
+      var id = String(value || "").trim();
+      return id && Object.prototype.hasOwnProperty.call(resources, id) ? resources[id] : value;
+    }
+    function rekeyByStepId(map) {
+      if (!map || typeof map !== "object" || Array.isArray(map)) return map;
+      var out = {};
+      Object.keys(map).forEach(function (key) {
+        out[Object.prototype.hasOwnProperty.call(steps, key) ? steps[key] : key] = map[key];
+      });
+      return out;
+    }
+    ["capturedOutputs", "capturedOutputsRaw", "stepCompleted", "captureRefs"].forEach(function (field) {
+      if (rec[field] !== undefined) rec[field] = rekeyByStepId(rec[field]);
+    });
+    if (rec.captureRefs && typeof rec.captureRefs === "object") {
+      Object.keys(rec.captureRefs).forEach(function (sid) {
+        var row = rec.captureRefs[sid];
+        if (!row || typeof row !== "object") return;
+        Object.keys(row).forEach(function (kind) {
+          var entry = row[kind];
+          if (!entry || typeof entry !== "object" || !entry.resource_id) return;
+          entry.resource_id = mapResourceId(entry.resource_id);
+          if (entry.slot_key) {
+            entry.slot_key = remapDuplicatedRunCaptureSlotKey(entry.slot_key, steps);
+          }
+        });
+      });
+    }
+    if (Array.isArray(rec.workflowResourceRefs)) {
+      rec.workflowResourceRefs.forEach(function (ref) {
+        if (!ref || typeof ref !== "object") return;
+        if (ref.resource_id) ref.resource_id = mapResourceId(ref.resource_id);
+        if (ref.workflow_id) ref.workflow_id = newWorkflowId;
+        if (ref.slot_key) ref.slot_key = remapDuplicatedRunCaptureSlotKey(ref.slot_key, steps);
+      });
+    }
+    var pageRefs =
+      rec.workflowPageResourceRefs && typeof rec.workflowPageResourceRefs === "object"
+        ? rec.workflowPageResourceRefs
+        : null;
+    if (pageRefs) {
+      if (pageRefs.videoResourceId) pageRefs.videoResourceId = mapResourceId(pageRefs.videoResourceId);
+      if (Array.isArray(pageRefs.additionalResources)) {
+        pageRefs.additionalResources.forEach(function (row) {
+          if (row && typeof row === "object" && row.resource_id) {
+            row.resource_id = mapResourceId(row.resource_id);
+          }
+        });
+      }
+    }
+    return rec;
+  }
+
+  /**
+   * Duplicate = a complete, independent copy: definition (brief, prompts, steps, stage
+   * captures, Learning Journey design/commission data), persisted Run state (captures,
+   * completion) and workflow-owned resources (capture payloads, authoring images, page
+   * resources). Step ids, workflow id and resource ids are all new, and internal references
+   * are remapped to them. Persistence reuses the existing catalogue, run-state and resource
+   * stores. If any part cannot be copied nothing is left behind.
+   */
+  async function handleDuplicateWorkflow() {
+    if (workflowDuplicateInFlight) return;
     if (!state.selectedWorkflowId) return;
     var wf = findWorkflowById(state.selectedWorkflowId);
     if (!wf) return;
-    var now = Date.now();
-    var clone = JSON.parse(JSON.stringify(wf));
-    clone.id = window.Utils && window.Utils.uuid ? window.Utils.uuid() : String(now);
-    clone.name = (clone.name || "Untitled workflow") + " (copy)";
-    clone.createdAt = now;
-    clone.updatedAt = now;
-    var oldToNew = {};
-    (clone.steps || []).forEach(function (step) {
-      var newId = window.Utils && window.Utils.uuid ? window.Utils.uuid() : String(now + Math.random());
-      oldToNew[step.id] = newId;
-    });
-    clone.steps = (clone.steps || []).map(function (step) {
-      var s = Object.assign({}, step);
-      s.id = oldToNew[step.id] || s.id;
-      delete s.capturedOutput;
-      s.inputBindings = normalizeStepInputBindings(step.inputBindings || []).map(function (b) {
-        if (b.kind !== "internal") return b;
-        return {
-          kind: "internal",
-          artifactName: b.artifactName,
-          sourceStepId: oldToNew[b.sourceStepId] || b.sourceStepId
-        };
+    workflowDuplicateInFlight = true;
+    try {
+      var sourceId = String(wf.id || "").trim();
+      var now = Date.now();
+      var clone = JSON.parse(JSON.stringify(wf));
+      clone.id = window.Utils && window.Utils.uuid ? window.Utils.uuid() : String(now);
+      clone.name = (clone.name || "Untitled workflow") + " (copy)";
+      clone.createdAt = now;
+      clone.updatedAt = now;
+      var oldToNew = {};
+      (clone.steps || []).forEach(function (step) {
+        var newId = window.Utils && window.Utils.uuid ? window.Utils.uuid() : String(now + Math.random());
+        oldToNew[step.id] = newId;
       });
-      return s;
-    });
-    if (clone.stageCaptures && typeof clone.stageCaptures === "object") {
-      delete clone.stageCaptures;
+      clone.steps = (clone.steps || []).map(function (step) {
+        var s = Object.assign({}, step);
+        s.id = oldToNew[step.id] || s.id;
+        s.inputBindings = normalizeStepInputBindings(step.inputBindings || []).map(function (b) {
+          if (b.kind !== "internal") return b;
+          return {
+            kind: "internal",
+            artifactName: b.artifactName,
+            sourceStepId: oldToNew[b.sourceStepId] || b.sourceStepId
+          };
+        });
+        if (Array.isArray(s.depends_on)) {
+          s.depends_on = s.depends_on.map(function (dep) {
+            return typeof dep === "string" && oldToNew[dep] ? oldToNew[dep] : dep;
+          });
+        }
+        return s;
+      });
+
+      // Persisted Run state is copied (not regenerated) so captures, stage completion and
+      // Learning Journey stage data carry over; validation state is re-derived from them.
+      var runStore = loadWorkflowRunStateStore();
+      var sourceRunRecord =
+        runStore && sourceId && runStore[sourceId] && typeof runStore[sourceId] === "object"
+          ? runStore[sourceId]
+          : null;
+
+      var resourcesMod = getWorkflowResourcesMod();
+      var resourceIdMap = {};
+      if (resourcesMod && typeof resourcesMod.cloneResourcesForWorkflow === "function") {
+        var cloneResult;
+        try {
+          cloneResult = await resourcesMod.cloneResourcesForWorkflow(sourceId, clone.id, {
+            remapSlotKey: function (slotKey) {
+              return remapDuplicatedRunCaptureSlotKey(slotKey, oldToNew);
+            }
+          });
+        } catch (cloneErr) {
+          cloneResult = { ok: false, message: (cloneErr && cloneErr.message) || "" };
+        }
+        if (!cloneResult || cloneResult.ok !== true) {
+          showToast(
+            "Workflow was not duplicated: its stored resources could not be copied" +
+              (cloneResult && cloneResult.message ? " (" + cloneResult.message + ")." : "."),
+            "error"
+          );
+          return;
+        }
+        resourceIdMap = cloneResult.resource_id_map || {};
+      } else if (runStateRecordReferencesWorkflowResources(sourceRunRecord)) {
+        // Never leave a duplicate pointing at the original's resources.
+        showToast("Workflow was not duplicated: workflow resource copying is unavailable.", "error");
+        return;
+      }
+
+      var abandonDuplicate = function (message) {
+        if (resourcesMod && typeof resourcesMod.deleteResourcesForWorkflow === "function") {
+          try {
+            resourcesMod.deleteResourcesForWorkflow(clone.id);
+          } catch (_cleanupErr) {}
+        }
+        if (runStore && runStore[clone.id]) delete runStore[clone.id];
+        showToast(message, "error");
+      };
+
+      if (sourceRunRecord) {
+        runStore[clone.id] = buildDuplicatedWorkflowRunStateRecord(
+          sourceRunRecord,
+          clone.id,
+          oldToNew,
+          resourceIdMap
+        );
+        var runSave = await saveWorkflowRunStateStore(runStore, {
+          source: "handleDuplicateWorkflow",
+          workflowId: clone.id
+        });
+        if (!isWorkflowRunStateStoreSaveOk(runSave)) {
+          abandonDuplicate("Workflow was not duplicated: its Run data could not be saved.");
+          return;
+        }
+      }
+
+      var dupNormWarnings = [];
+      clone = normalizeWorkflowForV1(clone, dupNormWarnings);
+      state.workflows.push(clone);
+      saveWorkflows();
+      renderWorkflowList();
+      selectWorkflow(clone.id);
+      renderLibraryList();
+      showToast("Workflow duplicated.", "success");
+    } finally {
+      workflowDuplicateInFlight = false;
     }
-    if (isLearningJourneyWorkflow(clone) || workflowRecordIsLearningJourney(clone)) {
-      // Sprint 105 M3 (S105-AD-004): strip run-derived LJ durations and run-generated
-      // source_context on duplicate while preserving original brief and brief-provided source.
-      clearLearningJourneyRunDerivedMetadata(clone, { save: false });
-    }
-    var dupNormWarnings = [];
-    clone = normalizeWorkflowForV1(clone, dupNormWarnings);
-    state.workflows.push(clone);
-    saveWorkflows();
-    renderWorkflowList();
-    selectWorkflow(clone.id);
-    renderLibraryList();
-    showToast("Workflow duplicated.", "success");
   }
 
   function handleRenameWorkflow() {

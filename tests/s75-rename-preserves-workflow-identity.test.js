@@ -238,9 +238,9 @@ test("Rename updates name in place and preserves identity, selection, runstate, 
   assert.ok(resources.every((row) => row.workflow_id === "wf-rename-1"));
 });
 
-test("Duplicate still creates a new workflow identity (unchanged contract)", () => {
+test("Duplicate creates a new workflow identity and an independent copy of its Run state", async () => {
   const wf = sampleWorkflow();
-  const { api } = boot({
+  const { api, windowStub } = boot({
     prompt: () => "should-not-be-used",
     seedStorage: {
       [WFKEY]: JSON.stringify([wf]),
@@ -249,13 +249,14 @@ test("Duplicate still creates a new workflow identity (unchanged contract)", () 
       })
     }
   });
+  windowStub.__PRISM_TEST_HARNESS__ = true;
 
   api.setWorkflowsForTest([JSON.parse(JSON.stringify(wf))]);
   api.setSelectedWorkflowIdForTest("wf-rename-1");
   api.saveWorkflowsForTest();
 
   const beforeCount = api.getWorkflowsForTest().length;
-  api.handleDuplicateWorkflowForTest();
+  await api.handleDuplicateWorkflowForTest();
   const after = api.getWorkflowsForTest();
   assert.equal(after.length, beforeCount + 1);
   const original = after.find((w) => w.id === "wf-rename-1");
@@ -270,9 +271,14 @@ test("Duplicate still creates a new workflow identity (unchanged contract)", () 
   );
   assert.equal(api.getSelectedWorkflowIdForTest(), clone.id);
 
+  // Full-copy contract: the duplicate owns its own Run record, keyed to its own step ids.
   const runStore = api.loadWorkflowRunStateStoreForTest();
-  assert.ok(runStore["wf-rename-1"]);
-  assert.equal(runStore[clone.id], undefined);
+  assert.equal(JSON.stringify(runStore["wf-rename-1"].stepCompleted), JSON.stringify({ "step-a": true }));
+  assert.ok(runStore[clone.id]);
+  assert.equal(
+    JSON.stringify(runStore[clone.id].stepCompleted),
+    JSON.stringify({ [clone.steps[0].id]: true })
+  );
 });
 
 test("Rename source no longer clones or mints a new workflow id", () => {

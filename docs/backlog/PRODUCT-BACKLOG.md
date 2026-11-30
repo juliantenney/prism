@@ -732,6 +732,23 @@ Educational QA should reconcile the responses a component **declares**, the resp
 **Status:** **Open — recorded 2026-11-27 (S104-D09), not sprint-allocated.**
 
 Review how finely a Learning Journey is divided into components at commissioning, and whether short or closely related components should be consolidated proportionately to the commissioned duration. Relates to the shared proportionality principles retained by Sprint 104 and to [PB-FA-025](#pb-fa-025--duration-fidelity-learner-workload-budgeting); no estimator work is implied.
+
+### PB-FA-043 — Workflow duplication: known limitations
+
+**Status:** **Delivered and live-accepted 2026-11-30; limitations below accepted as they stand. Not sprint-allocated; no further work required.**
+
+Duplicating a workflow now creates a complete, independent copy: definition, brief and prompts, `stageCaptures` (assembled Learning Journey design and commissions), run-derived Learning Journey metadata, persisted Run state (captures, completion), and every workflow-owned resource (capture payloads, authoring images, page video, additional files). Workflow id, step ids and resource ids are all new and internal references are remapped. Duplication is atomic: if resources or Run state cannot be copied, nothing is left behind. This supersedes the S105-AD-004 behaviour of duplicating without captures or run-derived metadata.
+
+**Known limitations (accepted):**
+
+1. **Constituents are not duplicated.** Duplicating a Learning Journey parent copies only that workflow; its component workflows stay owned by the original (`sourceWorkflowId`). The duplicate parent has no constituents until components are commissioned from it.
+2. **Constituent ownership is unchanged.** Duplicating a constituent keeps its `sourceWorkflowId` and `sourceCommissionId`, so the duplicate remains owned by the original parent and is deleted with it by cascade deletion. It also appears alongside the original in that parent's hierarchy.
+3. **Learner runtime state is not copied.** Learner draft responses and Learning Journal acknowledgements (keyed by workflow id in learner storage) are not carried over; the duplicate starts with no learner responses.
+4. **Stage validation state is re-derived,** not copied; it is recomputed from the copied captures when the duplicate is opened.
+5. **Unsaved in-session edits are not captured.** The copy reflects the persisted workflow and Run state, not unpersisted session-only backups.
+6. **Orphaned resources in a rare failure window.** If the final catalogue write fails after resources and Run state were copied, the copied resources are not rolled back.
+
+**Record:** `handleDuplicateWorkflow` in `app.js`; `cloneResourcesForWorkflow` in `lib/prism-workflow-resources.js`; tests in `tests/workflow-duplicate-full-copy.test.js`.
 ---
 
 ## 3. Lightweight future product ideas

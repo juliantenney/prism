@@ -590,7 +590,7 @@ test("S105 M3: reload persistence restores all 5 stages identically and fails cl
   }
 });
 
-test("S105 M3: origin-aware clear-run and clean workflow duplication (S105-AD-004) preserve brief source while clearing run-derived metadata", () => {
+test("S105 M3: origin-aware clear-run preserves brief source while clearing run-derived metadata; duplication is a full independent copy", async () => {
   const { api } = loadHarness();
 
   // Case A: Run-generated shared source workflow
@@ -607,20 +607,26 @@ test("S105 M3: origin-aware clear-run and clean workflow duplication (S105-AD-00
   assert.match(wfRunGen.workflowBriefResolution.resolvedFactors.source_context, /RUN_GENERATED_CORPUS/);
   assert.ok(api.readLearningJourneyAuthoritativeCommissionDurations(wfRunGen));
 
-  // Duplicate before clearing → duplicate MUST be completely clean (no run-generated source, no durations, remapped step IDs)
-  api.handleDuplicateWorkflow();
+  // Duplicate before clearing → full independent copy: run-derived durations and run-generated
+  // source are preserved (they belong to the copied captures), step IDs are remapped, and the
+  // copy shares no mutable state with the original.
+  const durationsBeforeDup = JSON.stringify(api.readLearningJourneyAuthoritativeCommissionDurations(wfRunGen));
+  await api.handleDuplicateWorkflow();
   const allAfterDupA = api.getWorkflowsForTest();
   const dupRunGen = allAfterDupA.find((w) => w.id !== wfRunGen.id);
   assert.ok(dupRunGen && dupRunGen.id !== wfRunGen.id);
   assert.equal(api.isProgressiveLearningJourneyWorkflowActive(dupRunGen), true);
   assert.notEqual(dupRunGen.steps[0].id, wfRunGen.steps[0].id);
   assert.equal(dupRunGen.steps[1].inputBindings[0].sourceStepId, dupRunGen.steps[0].id);
-  assert.equal(api.readLearningJourneyAuthoritativeCommissionDurations(dupRunGen), null);
   assert.equal(
-    String((dupRunGen.workflowBriefResolution.resolvedFactors || {}).source_context || ""),
-    ""
+    JSON.stringify(api.readLearningJourneyAuthoritativeCommissionDurations(dupRunGen)),
+    durationsBeforeDup
   );
-  assert.equal(api.readAcceptedLearningJourneyPageFromWorkflow(dupRunGen).ok, false);
+  assert.match(
+    String((dupRunGen.workflowBriefResolution.resolvedFactors || {}).source_context || ""),
+    /RUN_GENERATED_CORPUS/
+  );
+  assert.notEqual(dupRunGen.workflowBriefResolution, wfRunGen.workflowBriefResolution);
 
   // Clear run data on original run-generated workflow → removes captures, durations, AND run-generated source
   api.setSelectedWorkflowIdForTest(wfRunGen.id);
@@ -643,14 +649,18 @@ test("S105 M3: origin-aware clear-run and clean workflow duplication (S105-AD-00
   assert.equal(api.isLearningJourneySourceContextBriefProvided(wfBrief), true);
   assert.ok(api.readLearningJourneyAuthoritativeCommissionDurations(wfBrief));
 
-  // Duplicate → preserves brief-provided source_context, clears durations
-  api.handleDuplicateWorkflow();
+  // Duplicate → preserves brief-provided source_context and the copied durations
+  const briefDurationsBeforeDup = JSON.stringify(api.readLearningJourneyAuthoritativeCommissionDurations(wfBrief));
+  await api.handleDuplicateWorkflow();
   const allAfterDupB = api.getWorkflowsForTest();
   const dupBrief = allAfterDupB.find((w) => w.id !== wfBrief.id);
   assert.ok(dupBrief && dupBrief.id !== wfBrief.id);
   assert.equal(api.isLearningJourneySourceContextBriefProvided(dupBrief), true);
   assert.equal(api.readLearningJourneyBriefProvidedSourceContext(dupBrief), briefCorpus);
-  assert.equal(api.readLearningJourneyAuthoritativeCommissionDurations(dupBrief), null);
+  assert.equal(
+    JSON.stringify(api.readLearningJourneyAuthoritativeCommissionDurations(dupBrief)),
+    briefDurationsBeforeDup
+  );
 
   // Clear run data on brief-provided workflow → preserves brief-provided source_context, clears captures & durations
   api.setSelectedWorkflowIdForTest(wfBrief.id);

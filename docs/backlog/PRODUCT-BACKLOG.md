@@ -2,7 +2,7 @@
 
 **Canonical location:** `docs/backlog/PRODUCT-BACKLOG.md`  
 **Status:** Active — **alpha-use period** (Alpha development complete, 2026-09-02)  
-**Last updated:** 2026-11-30 (Northbridge Economics Learning Journey accepted as the Connect More demonstration exemplar, QA 86/100, no Critical or Major defects; development frozen until after Connect More. PB-FA-044 deferred editorial repair; PB-FA-045 potential improvement; PB-FA-046 outstanding assurance. Sprint 104 remains **CLOSED — COMPLETE WITH QUALIFICATIONS**). Earlier 2026-11-27: PB-FA-038 to PB-FA-043; PB-S-008 updated.  
+**Last updated:** 2026-11-30 (Northbridge accepted as the Connect More exemplar; development frozen. Backlog consolidation: Situated Task v2 migration remains [PB-FA-032](#pb-fa-032--situated-task-v2-migration--structured-progressive-capture-and-pipeline-alignment), with its Journal slices in [PB-FA-045](#pb-fa-045--structured-incoming-artefact-references-on-commissioned-workflows) and [PB-FA-046](#pb-fa-046--situated-task-producer-side-artefact-elicitation-guidance); Learning Journey editorial image orchestration is [PB-FA-047](#pb-fa-047--learning-journey-editorial-image-orchestration). PB-FA-044 remains the deferred Exhibit A repair.)  
 **Open sprint:** none. **Most recently closed:** [Sprint 104 — Workload Fidelity and Proportionate Authoring](../development/sprints/2026-11-24-sprint-104-workload-fidelity-and-proportionate-authoring/SPRINT-104-START-HERE.md) — **CLOSED — COMPLETE WITH QUALIFICATIONS** ([S104-D09](../development/sprints/2026-11-24-sprint-104-workload-fidelity-and-proportionate-authoring/decisions.md#s104-d09--sprint-104-closure-with-qualifications)); workload estimation disabled and not calibrated or validated; `PB-FA-025` remains open.  
 **Prior closed sprint:** [Sprint 105 — Learning Journey Progressive Capture and Assembly](../development/sprints/2026-11-25-sprint-105-learning-journey-progressive-capture-and-assembly/SPRINT-105-CLOSURE.md) — **CLOSED — COMPLETE**. Prior: [Sprint 103](../development/sprints/2026-11-23-sprint-103-learning-journey-runtime-continuity-and-commissioning-fidelity/SPRINT-103-CLOSURE.md) · [Sprint 102](../development/sprints/2026-11-20-sprint-102-learning-journey-owned-outcomes/SPRINT-102-CLOSURE.md) · [Sprint 101](../development/sprints/2026-11-19-sprint-101-practice-as-a-learning-journey-component/SPRINT-101-CLOSURE.md) · [Sprint 97](../development/sprints/2026-11-12-sprint-97-learning-journal-and-design-pattern-foundations/SPRINT-97-CLOSURE.md) (PB-FA-028 delivered).  
 **Architectural policy:** [S103-D01 — Learning Journey-first architecture](../development/sprints/2026-11-20-sprint-102-learning-journey-owned-outcomes/decisions.md#s103-d01--learning-journey-first-architecture) — **Accepted**; commissioning alignment verified in Sprint 103.
@@ -473,10 +473,11 @@ The extracted design should preserve educational intent, progression, learner ac
 
 **Readiness:** Proposed 2026-11-23 from inter-sprint backlog reconciliation. Approach and acceptance criteria not yet written — **not sprint-allocated**.
 
-### PB-FA-032 — Situated Task structured progressive capture and pipeline alignment
+### PB-FA-032 — Situated Task v2 migration — structured progressive capture and pipeline alignment
 
 **Status:** Proposed — unassigned. **Deferred until after Connect More.** **Not sprint-allocated. Not an S104 closure dependency.**  
-**Type:** Authoring pipeline & structured-capture architectural alignment.
+**Type:** Authoring pipeline & structured-capture architectural alignment.  
+**Also called:** Situated Task v2 migration. This is the home for that migration. Do not open a second Situated Task pipeline item.
 
 **Context:** Situated Task Stages 1–4 (*Situation*, *Activity*, *Support*, *Learning Return*) currently produce prose in a continuous conversation, with a structured JSON page artefact produced only at Stage 5 (*Design Page*). By contrast, Learning Journey (Sprint 105) and Practice/Interactive use structured progressive capture with per-stage validation, deterministic handoffs, and earlier feasibility checks.
 
@@ -494,6 +495,8 @@ The extracted design should preserve educational intent, progression, learner ac
 **Boundaries:** Backlog work only — do **not** undertake the pipeline migration before Connect More. This item is **not** a Sprint 104 closure dependency.
 
 **Readiness:** Recorded 2026-11-26 following C4 Situated Task authoring and QA review. Approach and acceptance criteria not yet written — **not sprint-allocated**.
+
+**Northbridge consolidation (2026-11-30):** the accepted demonstration fixes are not this migration. Situated Design Pages now always commission an editorial opening, and learner-facing bring-forward prose matches the other products. What remains under this item is the prose-stage pipeline itself. Two slices stay in their own entries so they are not redesigned twice: incoming learner artefacts are [PB-FA-045](#pb-fa-045--structured-incoming-artefact-references-on-commissioned-workflows); declaring an artefact a Situated Task produces is [PB-FA-046](#pb-fa-046--situated-task-producer-side-artefact-elicitation-guidance). Journey-level versus component editorial images are [PB-FA-047](#pb-fa-047--learning-journey-editorial-image-orchestration), not part of the Situated pipeline migration.
 
 ### PB-FA-033 — Expository downstream workload feasibility assessment
 
@@ -766,15 +769,25 @@ The accepted Northbridge Economics Learning Journey states the Exhibit A Pearson
 
 **Classification:** potential improvement.
 
-A commissioned child workflow is not given its declared incoming `artefact_references` as structured intake. `commissionToIntakeEnvelope` carries artefacts the commission produces. Northbridge authoring and review recognise an incoming reference only when `{commission_id}.{elicitation_id}` appears in specification text, which was sufficient for the accepted journey. A later improvement could pass the declared references through intake so authoring does not depend on that text. Do not treat this as required for the demonstration.
+A commissioned child workflow is not given its declared incoming `artefact_references` as structured intake. `commissionToIntakeEnvelope` carries artefacts the commission produces. Northbridge Practice authoring and review recognise an incoming reference only when `{commission_id}.{elicitation_id}` appears in specification text, which was sufficient for the accepted journey. The same gap applies to every commissioned consumer, including Situated Task. A later improvement could pass the declared references through intake once, and the [Situated Task v2 migration](#pb-fa-032--situated-task-v2-migration--structured-progressive-capture-and-pipeline-alignment) should use that contract rather than a second reference mechanism. Producer-side declaration of an artefact the component itself elicits stays in [PB-FA-046](#pb-fa-046--situated-task-producer-side-artefact-elicitation-guidance). Do not treat this as required for the demonstration.
 
 ### PB-FA-046 — Situated Task producer-side artefact elicitation guidance
 
 **Status:** **Open — outstanding assurance, recorded 2026-11-30. Not sprint-allocated.**
 
-**Classification:** outstanding assurance. Live testing did not show a failure.
+**Classification:** outstanding assurance. Live testing did not show a failure. This is the producer-side slice of the [Situated Task v2 migration](#pb-fa-032--situated-task-v2-migration--structured-progressive-capture-and-pipeline-alignment), not a separate Journal design.
 
-Situated Task Design Page bring-forward prose is aligned with the other products, and the assembled shell injects earlier learner work. The producer-side prompt that would tell a Situated Task how to declare an artefact it elicits was left unchanged, because live testing did not show a commissioned artefact failing to be produced. Revisit only if a later journey fails to elicit a commissioned Situated artefact. Not a Northbridge defect.
+Situated Task Design Page bring-forward prose is aligned with the other products, and the assembled shell injects earlier learner work. The producer-side prompt that would tell a Situated Task how to declare an artefact it elicits was left unchanged, because live testing did not show a commissioned artefact failing to be produced. When the v2 migration is planned, include that declaration in the same artefact contract the other products already use. Incoming references the task only displays stay in [PB-FA-045](#pb-fa-045--structured-incoming-artefact-references-on-commissioned-workflows). Revisit the prompt earlier only if a journey fails to elicit a commissioned Situated artefact. Not a Northbridge defect.
+
+### PB-FA-047 — Learning Journey editorial image orchestration
+
+**Status:** **Open — potential improvement, recorded 2026-11-30. Deferred until after Connect More. Not sprint-allocated. Not a Northbridge defect.**
+
+**Classification:** potential improvement.
+
+Northbridge C1, a Situated Task, omitted its editorial opening because that product's Design Page prompt commissioned one only when extra pedagogical visuals were required. That prompt defect is fixed and live-accepted: a newly authored Situated Design Page always commissions an editorial opening, separately from instructional visuals. The accepted exemplar was not regenerated for this record.
+
+What remains is orchestration, not that prompt. A Learning Journey commissions its own editorial opening, and Expository, Practice, Assessment Pack and Situated Task may each commission `editorial_opening_image` as well. Those policies differ (Practice may generate, skip or omit; the journey and Expository favour generate; Situated now always generates). The assembled shell has no single rule for which decorative openings the learner sees. A later pass should decide that once, without merging decorative openings into instructional graphics and without editing Northbridge for the demonstration. This is not the Situated Task pipeline migration ([PB-FA-032](#pb-fa-032--situated-task-v2-migration--structured-progressive-capture-and-pipeline-alignment)) and not the Journal reference work ([PB-FA-045](#pb-fa-045--structured-incoming-artefact-references-on-commissioned-workflows), [PB-FA-046](#pb-fa-046--situated-task-producer-side-artefact-elicitation-guidance)).
 ---
 
 ## 3. Lightweight future product ideas

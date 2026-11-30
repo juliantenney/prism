@@ -22,7 +22,7 @@
 | Baseline commit | `a7ad249` (Sprint 104 M1–M5 `c461770`–`f1f1269` + Sprint 105 M1–M4 `4b698db`–`a7ad249`) |
 | Canonical parent workflow | Fresh, deterministically assembled **90-minute Economics Learning Journey** (with regenerated C1 accepted at `91/100`; non-blocking residual observation ~12–15 min estimated workload vs 10 min commissioned; actual learner timings unmeasured) |
 | Demonstration exemplar | **Northbridge Economics Learning Journey** — live runtime accepted 2026-11-30; QA 86/100; no Critical or Major educational defects |
-| Outstanding (backlog, unallocated) | `PB-FA-044` Exhibit A correlation −0.87 → −0.86 (confirmed, deferred; do not edit the exemplar now); `PB-FA-045` structured incoming artefact references (potential improvement); `PB-FA-046` Situated producer-side elicitation guidance (outstanding assurance); `PB-S-008` regression baseline; `PB-FA-038`–`PB-FA-042` as recorded at Sprint 104 closure |
+| Outstanding (backlog, unallocated) | `PB-FA-044` Exhibit A correlation −0.87 → −0.86 (confirmed, deferred; do not edit the exemplar now); `PB-FA-032` Situated Task v2 migration, with Journal slices `PB-FA-045` (incoming references) and `PB-FA-046` (producer-side elicitation); `PB-FA-047` Learning Journey editorial image orchestration; `PB-S-008` regression baseline; `PB-FA-038`–`PB-FA-042` as recorded at Sprint 104 closure |
 
 ---
 

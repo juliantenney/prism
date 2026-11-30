@@ -1,7 +1,7 @@
 # Next sprint — active programme
 
-**Status:** **No sprint open. Sprint 104 CLOSED — COMPLETE WITH QUALIFICATIONS (`S104-D09`, 2026-11-27)** · [Sprint 105 CLOSED — COMPLETE](sprint-105-learning-journey-progressive-capture-and-assembly.md) (`4b698db`–`a7ad249`, `S105-D04`). Workload estimation is disabled and **not calibrated or validated**; estimator development deferred. Next sprint not yet chosen.  
-**Updated:** 2026-11-27 (Sprint 104 closed with qualifications)
+**Status:** **No sprint open. Development frozen until after Connect More.** Sprint 104 remains **CLOSED — COMPLETE WITH QUALIFICATIONS** (`S104-D09`, 2026-11-27). The Northbridge Economics Learning Journey is the accepted Connect More demonstration exemplar (QA **86/100**, no Critical or Major educational defects; live runtime passed, 2026-11-30). Workload estimation stays disabled and **not calibrated or validated**.  
+**Updated:** 2026-11-30 (Northbridge accepted; freeze holds)
 
 ---
 
@@ -18,14 +18,16 @@
 | Item | State |
 | ---- | ----- |
 | Active sprint | **None.** Sprint 104 closed with qualifications (`S104-D09`): pedagogical proportionality accepted; workload estimation disabled, not calibrated or validated; estimator development deferred (experimental work on `recovery/s104-m6-workload-estimator`). |
-| Priority | **Before Connect More (Wed 2 Dec 12:00)** |
+| Priority | **Frozen until after Connect More (Wed 2 Dec 12:00).** Northbridge is the accepted demonstration exemplar. No further fixes, enhancements or architectural changes before then. |
 | Baseline commit | `a7ad249` (Sprint 104 M1–M5 `c461770`–`f1f1269` + Sprint 105 M1–M4 `4b698db`–`a7ad249`) |
 | Canonical parent workflow | Fresh, deterministically assembled **90-minute Economics Learning Journey** (with regenerated C1 accepted at `91/100`; non-blocking residual observation ~12–15 min estimated workload vs 10 min commissioned; actual learner timings unmeasured) |
-| Outstanding (backlog, unallocated) | `PB-S-008` regression baseline consolidation; `PB-FA-038` selection declaration enforcement; `PB-FA-039` display-math edge case; `PB-FA-040` premature review instructions; `PB-FA-041` QA response reconciliation; `PB-FA-042` commissioning granularity and consolidation |
+| Demonstration exemplar | **Northbridge Economics Learning Journey** — live runtime accepted 2026-11-30; QA 86/100; no Critical or Major educational defects |
+| Outstanding (backlog, unallocated) | `PB-FA-044` Exhibit A correlation −0.87 → −0.86 (confirmed, deferred; do not edit the exemplar now); `PB-FA-045` structured incoming artefact references (potential improvement); `PB-FA-046` Situated producer-side elicitation guidance (outstanding assurance); `PB-S-008` regression baseline; `PB-FA-038`–`PB-FA-042` as recorded at Sprint 104 closure |
 
 ---
 
 ## Immediate next
 
-1. No sprint is currently open. Sprint 104 is closed; nothing is scheduled by this closure.
-2. Choosing, scoping or opening the next sprint is a separate decision.
+1. Development is frozen until after Connect More. Do not implement further fixes, enhancements or architectural changes.
+2. No sprint is open. Choosing the next sprint is a separate decision after the demonstration.
+3. The only named editorial repair is [PB-FA-044](../backlog/PRODUCT-BACKLOG.md#pb-fa-044--northbridge-exhibit-a-correlation-coefficient-deferred-editorial-repair). Leave the accepted exemplar unchanged.

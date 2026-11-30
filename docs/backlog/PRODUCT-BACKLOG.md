@@ -2,7 +2,7 @@
 
 **Canonical location:** `docs/backlog/PRODUCT-BACKLOG.md`  
 **Status:** Active — **alpha-use period** (Alpha development complete, 2026-09-02)  
-**Last updated:** 2026-11-27 (**Sprint 104 — Workload Fidelity and Proportionate Authoring CLOSED — COMPLETE WITH QUALIFICATIONS**, `S104-D09`; PB-FA-025 updated; PB-FA-038 to PB-FA-042 recorded; PB-S-008 updated). Earlier 2026-11-26: PB-FA-027 refined; PB-FA-036 and PB-FA-037 recorded; Sprint 105 CLOSED — COMPLETE [`4b698db`–`a7ad249`, `S105-D04`].  
+**Last updated:** 2026-11-30 (Northbridge Economics Learning Journey accepted as the Connect More demonstration exemplar, QA 86/100, no Critical or Major defects; development frozen until after Connect More. PB-FA-044 deferred editorial repair; PB-FA-045 potential improvement; PB-FA-046 outstanding assurance. Sprint 104 remains **CLOSED — COMPLETE WITH QUALIFICATIONS**). Earlier 2026-11-27: PB-FA-038 to PB-FA-043; PB-S-008 updated.  
 **Open sprint:** none. **Most recently closed:** [Sprint 104 — Workload Fidelity and Proportionate Authoring](../development/sprints/2026-11-24-sprint-104-workload-fidelity-and-proportionate-authoring/SPRINT-104-START-HERE.md) — **CLOSED — COMPLETE WITH QUALIFICATIONS** ([S104-D09](../development/sprints/2026-11-24-sprint-104-workload-fidelity-and-proportionate-authoring/decisions.md#s104-d09--sprint-104-closure-with-qualifications)); workload estimation disabled and not calibrated or validated; `PB-FA-025` remains open.  
 **Prior closed sprint:** [Sprint 105 — Learning Journey Progressive Capture and Assembly](../development/sprints/2026-11-25-sprint-105-learning-journey-progressive-capture-and-assembly/SPRINT-105-CLOSURE.md) — **CLOSED — COMPLETE**. Prior: [Sprint 103](../development/sprints/2026-11-23-sprint-103-learning-journey-runtime-continuity-and-commissioning-fidelity/SPRINT-103-CLOSURE.md) · [Sprint 102](../development/sprints/2026-11-20-sprint-102-learning-journey-owned-outcomes/SPRINT-102-CLOSURE.md) · [Sprint 101](../development/sprints/2026-11-19-sprint-101-practice-as-a-learning-journey-component/SPRINT-101-CLOSURE.md) · [Sprint 97](../development/sprints/2026-11-12-sprint-97-learning-journal-and-design-pattern-foundations/SPRINT-97-CLOSURE.md) (PB-FA-028 delivered).  
 **Architectural policy:** [S103-D01 — Learning Journey-first architecture](../development/sprints/2026-11-20-sprint-102-learning-journey-owned-outcomes/decisions.md#s103-d01--learning-journey-first-architecture) — **Accepted**; commissioning alignment verified in Sprint 103.
@@ -703,6 +703,8 @@ Running `node --test --test-concurrency=4 tests/*.test.js` at committed HEAD (`2
 
 **Sprint 104 closure note (2026-11-27):** this is the **pre-beta consolidation of the automated regression baseline**. Sprint 104 added focused, passing tests but deliberately did not repair unrelated failures; the full suite still carries pre-existing failures (97 of 5168 at the 2026-11-27 run, including A5 compose, S75 layout/selection, T-042, and the M1/M2/M3/M5.3/S95 browser tests, with Playwright suites failing on an unmodified tree in the development environment). Classify and consolidate before beta; do not weaken tests to pass. Not sprint-allocated.
 
+**2026-11-30 assurance note:** the Northbridge demonstration fixes were checked with focused suites only. The same pre-existing failures were seen again and not investigated, including `learner-renderer-vnext-compose-a5` and three Practice presentation assertions (`Purpose-driven editorial furniture`, Practice Design Page shape, integrated-performance double-counting). Outstanding assurance work. Not a Northbridge defect.
+
 ### PB-FA-038 — Mandatory selection declaration enforcement for newly authored captures
 
 **Status:** **Open — recorded 2026-11-27 (S104-D09), not sprint-allocated.**
@@ -749,6 +751,30 @@ Duplicating a workflow now creates a complete, independent copy: definition, bri
 6. **Orphaned resources in a rare failure window.** If the final catalogue write fails after resources and Run state were copied, the copied resources are not rolled back.
 
 **Record:** `handleDuplicateWorkflow` in `app.js`; `cloneResourcesForWorkflow` in `lib/prism-workflow-resources.js`; tests in `tests/workflow-duplicate-full-copy.test.js`.
+
+### PB-FA-044 — Northbridge Exhibit A correlation coefficient (deferred editorial repair)
+
+**Status:** **Confirmed defect — deferred. Do not edit the accepted exemplar before Connect More. Not sprint-allocated.**
+
+**Classification:** confirmed defect.
+
+The accepted Northbridge Economics Learning Journey states the Exhibit A Pearson correlation as approximately **−0.87**. The coefficient for that synthetic dataset is **−0.86**. After Connect More, correct the exemplar's Exhibit A and any learner-facing statements that repeat −0.87. Do not regenerate the journey and do not change it for the demonstration.
+
+### PB-FA-045 — Structured incoming artefact references on commissioned workflows
+
+**Status:** **Open — potential improvement, recorded 2026-11-30. Not sprint-allocated. Not a demonstrated Northbridge defect.**
+
+**Classification:** potential improvement.
+
+A commissioned child workflow is not given its declared incoming `artefact_references` as structured intake. `commissionToIntakeEnvelope` carries artefacts the commission produces. Northbridge authoring and review recognise an incoming reference only when `{commission_id}.{elicitation_id}` appears in specification text, which was sufficient for the accepted journey. A later improvement could pass the declared references through intake so authoring does not depend on that text. Do not treat this as required for the demonstration.
+
+### PB-FA-046 — Situated Task producer-side artefact elicitation guidance
+
+**Status:** **Open — outstanding assurance, recorded 2026-11-30. Not sprint-allocated.**
+
+**Classification:** outstanding assurance. Live testing did not show a failure.
+
+Situated Task Design Page bring-forward prose is aligned with the other products, and the assembled shell injects earlier learner work. The producer-side prompt that would tell a Situated Task how to declare an artefact it elicits was left unchanged, because live testing did not show a commissioned artefact failing to be produced. Revisit only if a later journey fails to elicit a commissioned Situated artefact. Not a Northbridge defect.
 ---
 
 ## 3. Lightweight future product ideas

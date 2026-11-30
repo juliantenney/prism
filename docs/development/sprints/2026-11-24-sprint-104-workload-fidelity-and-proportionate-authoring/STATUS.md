@@ -30,6 +30,25 @@
 
 ## Work log
 
+### 2026-11-30 — Northbridge accepted as the Connect More demonstration exemplar
+
+**Post-closure. Sprint 104 stays CLOSED. No further development until after Connect More.**
+
+The Northbridge Economics Learning Journey passed live runtime testing and is accepted as the Connect More demonstration exemplar. Learning Journey QA returned **86/100**, with **no Critical or Major educational defects**. Runtime functionality exercised in that acceptance passed.
+
+**Accepted in this commit** (fixes made during the pre-demonstration cycle; not a new sprint):
+
+- Situated Task editorial opening image is commissioned on every Design Page.
+- Learner-facing bring-forward prose for Situated Task, Practice and Assessment Pack names earlier work by title and educational use. The assembled Learning Journey shell still injects the earlier contribution at runtime.
+- Practice Design Learning Activities and Generate Activity Materials, and the GAM operational-suitability review, treat a declared `{commission_id}.{elicitation_id}` reference as runtime-provided. The review still checks every other particular of the material.
+- Practice canonical beat binding assigns `text` and `reference_table` to one explanatory beat when a grammar-legal sequence has no `explanation` or `criteria_exposition`. Single rendered placement is unchanged. A Learning Sequence may still name a material on later beats as continued availability. C10's existing captures validate without regeneration.
+
+**Deferred, not applied to the exemplar:** Exhibit A states the Pearson correlation as approximately **−0.87**. The correct coefficient for that synthetic data is **−0.86**. Recorded as [PB-FA-044](../../../backlog/PRODUCT-BACKLOG.md#pb-fa-044--northbridge-exhibit-a-correlation-coefficient-deferred-editorial-repair). Do not edit the accepted exemplar before Connect More.
+
+**Left in the backlog, classified and not scheduled:** [PB-FA-045](../../../backlog/PRODUCT-BACKLOG.md#pb-fa-045--structured-incoming-artefact-references-on-commissioned-workflows) (potential improvement), [PB-FA-046](../../../backlog/PRODUCT-BACKLOG.md#pb-fa-046--situated-task-producer-side-artefact-elicitation-guidance) (outstanding assurance; live testing did not show a missing commissioned artefact), and the existing [PB-S-008](../../../backlog/PRODUCT-BACKLOG.md#pb-s-008--full-suite-pre-existing-failures-technical-debt) regression baseline. The acceptance instruction did not supply any further itemised QA findings, so none are inferred.
+
+The untracked Sprint 90 ZIP and `recovery/s104-m6-workload-estimator` are untouched.
+
 ### 2026-11-27 — Sprint 104 CLOSED with qualifications (`S104-D09`)
 
 **Closure statement.** Sprint 104 is closed. The objective that was achieved is *proportionate, pedagogically sound authoring and publication under an authoritative duration contract*. The objective that was **not** achieved, and is explicitly deferred, is *calibrated deterministic workload estimation*. **Workload estimation has not been calibrated or validated, and nothing in this closure claims otherwise.**

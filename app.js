@@ -6755,7 +6755,23 @@
     var isAssessmentPack =
       (typeof workflowRecordIsAssessmentPack === "function" && workflowRecordIsAssessmentPack(wf)) ||
       product === "assessment_pack";
-    if (isInteractive) {
+    var isPracticeBf =
+      (typeof isPracticeWorkflow === "function" && isPracticeWorkflow(wf)) || product === "practice";
+    var isSituatedTaskBf =
+      (typeof isSituatedTaskWorkflow === "function" && isSituatedTaskWorkflow(wf)) ||
+      (typeof workflowRecordIsSituatedTask === "function" && workflowRecordIsSituatedTask(wf)) ||
+      product === "situated_task";
+    if (isSituatedTaskBf) {
+      lines.push(
+        "",
+        "Situated Task. Place any required bring-forward once, inside the existing section that introduces what the learner does now (and in activity.undertaking where the task depends on the earlier work). Do not create a stand-alone bring-forward, preparation or \"have available\" section and do not list earlier responses for the learner to have to hand. Name the earlier resource by published title and state how the earlier work is used in this task. Do not recreate the earlier experience's work."
+      );
+    } else if (isPracticeBf) {
+      lines.push(
+        "",
+        "Practice. Place any required bring-forward once, in the activity_preamble or learner_task of the first activity that needs the earlier work. Do not repeat it in other activities, materials, page_synthesis, study tips or sections, and do not create a stand-alone preparation or \"have available\" section. Do not ask learners to have, keep, copy, bring or locate their earlier responses and do not list earlier responses for them to have to hand. Name the earlier resource by published title and say how the earlier work is used in this activity."
+      );
+    } else if (isInteractive) {
       lines.push(
         "",
         "Interactive Resource. Place any required bring-forward in the first relevant activity's existing activity_preamble. Explain what learners should bring from their own earlier work and how they will use it in that activity. Name other journey resources by published title only. Do not repeat it on every activity. Do not add an overview banner. Do not require an overview field."
@@ -6768,7 +6784,7 @@
     } else if (isAssessmentPack) {
       lines.push(
         "",
-        "Assessment Pack. Where this stage produces learner_context.bring_forward, emit [{what, how_used}] only when the commission requires reuse of earlier learner work. what identifies the learner-owned earlier work to use and names any referenced journey resource by published title. how_used explains its educational role in the current assessment. Do not assume completion or known answers. Do not embed save/copy/transfer mechanics. Do not duplicate this copy in Design Page exposition. Do not populate bring_forward from dependency identifiers or journey order alone. Existing Grounding context remains the pack's topic or focus. Existing Bind commissioning instructions remain in force."
+        "Assessment Pack. Where this stage produces learner_context.bring_forward, emit [{what, how_used}] only when the commission requires reuse of earlier learner work. what identifies the learner-owned earlier work to use and names any referenced journey resource by published title. how_used explains its educational role in the current assessment; neither field may ask learners to have, keep, copy, bring or locate their earlier responses. Do not assume completion or known answers. Do not embed save/copy/transfer mechanics. Do not duplicate this copy in Design Page exposition. Do not populate bring_forward from dependency identifiers or journey order alone. Existing Grounding context remains the pack's topic or focus. Existing Bind commissioning instructions remain in force."
       );
     }
     return lines.join("\n");
@@ -6928,6 +6944,30 @@
     return false;
   }
 
+  /**
+   * Design Page stages of commissioned Situated Task and Practice workflows write
+   * learner-facing page prose but are not full commission-context
+   * delivery steps (the brief is carried by earlier stages / the same conversation).
+   * They receive only the shared bring-forward rule. Strict Design Page identity —
+   * never the looser output-name "page" match used by Practice v2 Episode Plan rows.
+   */
+  function isCommissionBringForwardOnlyStep(step, wf) {
+    if (!step || !wf) return false;
+    var cid = String(step.canonical_step_id || step.canonicalStepId || "")
+      .trim()
+      .toLowerCase();
+    var title = String(step.title || "")
+      .trim()
+      .toLowerCase();
+    if (cid !== "step_design_page" && title !== "design page") return false;
+    if (!readWorkflowCommissionContext(wf).hasCommissionContext) return false;
+    if (isLearningJourneyWorkflow(wf) || workflowRecordIsLearningJourney(wf)) return false;
+    // Assessment Pack is deliberately excluded (S94 contract): its bring-forward is owned by
+    // Interpret Evidence Purpose and carried by learner_context.bring_forward; the AP Design
+    // Page prompt itself forbids restating it, so no block is injected there.
+    return !!(isSituatedTaskWorkflow(wf) || workflowRecordIsSituatedTask(wf) || isPracticeWorkflow(wf));
+  }
+
   function composeCommissionNativePlanningBlocks(wf, step) {
     var blocks = [];
     if (!isCommissionNativePlanningStep(step, wf)) return blocks;
@@ -6992,12 +7032,17 @@
     if (!raw) return raw;
     var wp4 = isCommissionContextDeliveryStep(step, wf);
     var wp5 = isCommissionLearnerFacingCopyStep(step, wf);
-    if (!wp4 && !wp5) return raw;
+    // Situated Task Design Page is the learner-copy stage of a same-chat workflow. Stages 1–4
+    // already carry the commission brief, so it receives only the shared bring-forward rule.
+    var stDpBringForward = isCommissionBringForwardOnlyStep(step, wf);
+    if (!wp4 && !wp5 && !stDpBringForward) return raw;
     var opts = options && typeof options === "object" ? options : {};
-    var brief = composeCommissionedOriginalBrief(wf);
+    var brief = stDpBringForward ? "" : composeCommissionedOriginalBrief(wf);
     var blocks = [];
     if (wp4 || wp5) blocks.push(composeCommissionedContextHonourInstruction(wf));
-    if (wp5) blocks.push(composeCommissionedLearnerFacingBringForwardInstruction(wf));
+    if (wp5 || stDpBringForward) {
+      blocks.push(composeCommissionedLearnerFacingBringForwardInstruction(wf));
+    }
     // Expository & Situated Task Design Page: inject shared artefact producer requirement when commissioned.
     var stepCid = String((step && (step.canonical_step_id || step.canonicalStepId)) || "")
       .trim()

@@ -57,6 +57,8 @@ const DEFAULT_LIBS = [
   "lib/first-class-workflow-family.js",
   "lib/ld-practice-presentation-contracts.js",
   "lib/workflow-artefact-json-strict.js",
+  "lib/generation-failure-recovery.js",
+  "lib/generation-failure-diagnostics.js",
   "lib/commission-native-lo-bind.js",
   "lib/first-class-commission-intake.js",
   "lib/learning-journey-shared-source.js",

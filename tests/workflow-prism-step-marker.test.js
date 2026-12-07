@@ -480,6 +480,43 @@ test("sanitizePrismRunCapturedOutput: no STEP footer leaves string unchanged", (
   assert.equal(api.sanitizePrismRunCapturedOutput(s), s);
 });
 
+test("sanitizePrismRunCapturedOutput: keeps a complete fenced JSON block", () => {
+  const { api } = loadPrismTestApi();
+  const fenced = "```json\n{\n  \"learning_outcomes\": []\n}\n```";
+  assert.equal(api.sanitizePrismRunCapturedOutput(fenced), fenced);
+  assert.equal(
+    api.sanitizePrismRunCapturedOutput(fenced + "\nSTEP 2 OUTPUT: learning_outcomes\nextra footer"),
+    fenced
+  );
+});
+
+test("sanitizePrismRunCapturedOutput: leaves unfenced JSON unchanged", () => {
+  const { api } = loadPrismTestApi();
+  const raw = "{\n  \"artifact_type\": \"page\",\n  \"title\": \"Practice\"\n}";
+  assert.equal(api.sanitizePrismRunCapturedOutput(raw), raw);
+  assert.equal(
+    api.sanitizePrismRunCapturedOutput(raw + "\nSTEP 4 OUTPUT: page"),
+    raw
+  );
+});
+
+test("sanitizePrismRunCapturedOutput: does not repair an incomplete fence", () => {
+  const { api } = loadPrismTestApi();
+  const open = "```json\n{\n  \"a\": 1\n";
+  assert.equal(api.sanitizePrismRunCapturedOutput(open), open);
+  const bare = "```\n{\n  \"a\": 1\n}\n```";
+  assert.equal(api.sanitizePrismRunCapturedOutput(bare), "```\n{\n  \"a\": 1\n}");
+});
+
+test("sanitizePrismRunCapturedOutput: strips a runner footer from prose", () => {
+  const { api } = loadPrismTestApi();
+  const prose = "Normalized section\n\nKeep this paragraph.";
+  assert.equal(
+    api.sanitizePrismRunCapturedOutput(prose + "\nSTEP 1 OUTPUT: normalized_content"),
+    prose
+  );
+});
+
 test("buildWorkflowStepInstructions: upstream injection has no STEP OUTPUT footer", () => {
   const { api } = loadPrismTestApi();
   const wf = {

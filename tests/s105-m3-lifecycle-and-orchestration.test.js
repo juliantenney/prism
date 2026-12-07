@@ -1049,7 +1049,7 @@ test("S105 M4 live-acceptance regression: progressive Stage 4 Run Next uses stru
   badS4.commissions[9].allocated_minutes = 4; // total 85 != 90
   lis[3].ta.value = JSON.stringify(badS4, null, 2);
   api.syncWorkflowRunCapturedOutputToState(lis[3].li, { source: "user_input" });
-  assert.match(lis[3].statusEl.textContent, /validation errors/i, "invalid Stage 4 must display validation errors, not Step complete");
+  assert.equal(api.workflowRunStepHasBlockingCaptureErrors("s4"), true);
   assert.doesNotMatch(lis[3].statusEl.textContent, /Step complete/i);
 
   // Set run index to Step 4 (index 3) and click Next
@@ -1130,10 +1130,10 @@ test("S105 M4 live-acceptance regression: progressive Stage 4 Run Next uses stru
   setActiveStepLis(legLis.map((x) => x.li));
   legLis[3].ta.value = "Prose Step 4 output without any COMMISSION_DURATIONS marker block.";
   api.syncWorkflowRunCapturedOutputToState(legLis[3].li, { source: "user_input" });
-  assert.match(
-    legLis[3].statusEl.textContent,
-    /validation errors/i,
-    "legacy S104 LJ missing COMMISSION_DURATIONS must display validation errors, never Step complete"
+  assert.equal(
+    api.workflowRunStepHasBlockingCaptureErrors(legacyS104Wf.steps[3].id),
+    true,
+    "legacy S104 LJ missing COMMISSION_DURATIONS must stay blocked"
   );
   assert.doesNotMatch(legLis[3].statusEl.textContent, /Step complete/i);
   api.setCurrentWorkflowRunIndexForTest(3);

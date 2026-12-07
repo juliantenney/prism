@@ -2497,6 +2497,46 @@ textarea:focus {
   color: #b45309;
 }
 
+.workflow-run-generation-recovery {
+  margin-top: 0.45rem;
+  padding: 0.65rem 0.75rem;
+  border: 1px solid #e2e8f0;
+  border-left: 3px solid #64748b;
+  border-radius: var(--radius-md);
+  background: #f8fafc;
+  color: #1e293b;
+  font-size: 0.875rem;
+  line-height: 1.45;
+}
+
+.workflow-run-generation-recovery p {
+  margin: 0 0 0.35rem;
+}
+
+.workflow-run-generation-recovery-heading {
+  font-weight: 650;
+}
+
+.workflow-run-generation-support-quiet {
+  margin-top: 0.35rem;
+}
+
+.workflow-run-generation-support-quiet .helper-text {
+  margin: 0.3rem 0 0;
+}
+
+.workflow-run-generation-recovery-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-top: 0.45rem;
+}
+
+.workflow-run-generation-recovery .helper-text {
+  margin-top: 0.4rem;
+  margin-bottom: 0;
+}
+
 .workflow-run-workload-feasibility-warning {
   margin-top: 0.4rem;
   padding: 0;

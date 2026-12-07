@@ -7503,6 +7503,7 @@
         if (
           (state.workflowRunLjInvalidatedSteps && state.workflowRunLjInvalidatedSteps[sid]) ||
           (state.workflowRunLjStageValidation && state.workflowRunLjStageValidation[sid]) ||
+          (state.workflowRunGenerationInability && state.workflowRunGenerationInability[sid]) ||
           (stage === "design_page" &&
             state.workflowRunPageValidation &&
             state.workflowRunPageValidation[sid])
@@ -7597,6 +7598,7 @@
     }
     if (wid && downstreamStepIds.length) {
       // Protect against stale in-flight async writes landing after invalidation.
+      // This run-capture epoch does not purge generation diagnostic history.
       if (typeof bumpWorkflowRunClearEpoch === "function") {
         bumpWorkflowRunClearEpoch(wid);
       }
@@ -33270,6 +33272,8 @@
   }
 
   function clearWorkflowRunCaptureState(options) {
+    // In-memory capture reset only. Diagnostic rings, retained prompt bodies, and
+    // recovery prompt snapshots stay until explicit Clear run data or workflow deletion.
     var opts = options && typeof options === "object" ? options : {};
     var wid = String(opts.workflowId || state.selectedWorkflowId || "").trim();
     if (wid) {
@@ -33297,6 +33301,14 @@
     state.workflowRunCaptureRefs = {};
     state.workflowRunStepCompleted = {};
     state.workflowRunGamSuitabilityReviewRaw = {};
+    state.workflowRunGenerationRecoveryByStep = {};
+    state.workflowRunGenerationInability = {};
+    state.workflowRunGenerationRecoveryToken = {};
+    state.workflowRunGenerationRecoveryPending = {};
+    state.workflowRunGenerationSupportQuiet = {};
+    state.workflowRunGenerationSupportLookup = {};
+    state.workflowRunGenerationRecoveryAwaitingPaste = {};
+    state.workflowRunGenerationSupportEpoch = (state.workflowRunGenerationSupportEpoch || 0) + 1;
     resetWorkflowRunValidationState();
     if (opts.resetIndex !== false) {
       state.currentWorkflowRunIndex = 0;
@@ -33434,11 +33446,21 @@
       resourcesMod && typeof resourcesMod.deleteRunCaptureTextResourcesForWorkflow === "function"
         ? resourcesMod.deleteRunCaptureTextResourcesForWorkflow(wid)
         : Promise.resolve({ ok: true, deleted_count: 0 });
+    // Explicit Clear run data removes diagnostic history. Ordinary capture-state
+    // resets and stage invalidation do not.
+    var diagnosticsMod = getGenerationFailureDiagnosticsMod();
+    var purgeDiagnostics =
+      diagnosticsMod && typeof diagnosticsMod.clearGenerationDiagnosticsForWorkflow === "function"
+        ? diagnosticsMod.clearGenerationDiagnosticsForWorkflow(wid)
+        : Promise.resolve({ ok: true, deleted_count: 0 });
     return Promise.all([
       Promise.resolve(purgeImages).catch(function () {
         return { ok: false };
       }),
       Promise.resolve(purgeCaptures).catch(function () {
+        return { ok: false };
+      }),
+      Promise.resolve(purgeDiagnostics).catch(function () {
         return { ok: false };
       })
     ]).then(function () {
@@ -33531,6 +33553,7 @@
         state.workflowRunLjStageValidation[sid]) ||
       (state.workflowRunLjInvalidatedSteps &&
         state.workflowRunLjInvalidatedSteps[sid]) ||
+      (state.workflowRunGenerationInability && state.workflowRunGenerationInability[sid]) ||
       gamMaterialsVerificationBlocksAdvance(sid) ||
       workflowRunLearnerPageFramingGateMessage(sid)
     );
@@ -33578,7 +33601,11 @@
     return "Step complete";
   }
 
-  /** Strip trailing Copilot STEP N OUTPUT restatement and orphan closing ``` fences (not part of artefact body for bindings). */
+  /**
+   * Strip a trailing Copilot STEP N OUTPUT footer, then drop only an orphan closing fence.
+   * A complete ```json block is kept, including when a runner footer follows it.
+   * The shape matches stripTrailingStepFooter in the strict-JSON contract.
+   */
   function sanitizePrismRunCapturedOutput(raw) {
     var s = String(raw || "");
     var re = /\r?\nSTEP\s*\d+\s*OUTPUT:[\s\S]*$/i;
@@ -33587,6 +33614,9 @@
       prev = s;
       s = s.replace(re, "");
     } while (s !== prev);
+    if (/^```json\s*\r?\n[\s\S]*\r?\n```\s*$/i.test(String(s).trim())) {
+      return String(s).trimEnd();
+    }
     var fenceLine = /\r?\n```[a-zA-Z0-9_-]*\s*$/;
     do {
       prev = s;
@@ -33627,6 +33657,651 @@
     return String(result.text != null ? result.text : s);
   }
 
+  var generationRecoveryPromptBuildDepth = 0;
+
+  function readGenerationRecoveryModel(stepId) {
+    var map = state.workflowRunGenerationRecoveryByStep;
+    if (!map || !map[stepId]) return null;
+    return map[stepId];
+  }
+
+  function writeGenerationRecoveryModel(stepId, model) {
+    state.workflowRunGenerationRecoveryByStep = state.workflowRunGenerationRecoveryByStep || {};
+    state.workflowRunGenerationRecoveryByStep[stepId] = model;
+  }
+
+  function bumpGenerationRecoveryToken(stepId) {
+    state.workflowRunGenerationRecoveryToken = state.workflowRunGenerationRecoveryToken || {};
+    var next = (state.workflowRunGenerationRecoveryToken[stepId] || 0) + 1;
+    state.workflowRunGenerationRecoveryToken[stepId] = next;
+    return next;
+  }
+
+  function generationRecoveryTokenCurrent(stepId, token) {
+    return (state.workflowRunGenerationRecoveryToken || {})[stepId] === token;
+  }
+
+  function generationRecoveryIngressForSource(source) {
+    var s = String(source || "");
+    if (s === "user_input" || s === "next_click") return "submission";
+    if (s === "sync_all_dom") return "hydration";
+    return "revalidation";
+  }
+
+  function generationRecoveryAwaitingReplacementPaste(stepId) {
+    return (state.workflowRunGenerationRecoveryAwaitingPaste || {})[stepId] === true;
+  }
+
+  function clearGenerationRecoveryAwaitingReplacementPaste(stepId) {
+    if (state.workflowRunGenerationRecoveryAwaitingPaste) {
+      delete state.workflowRunGenerationRecoveryAwaitingPaste[stepId];
+    }
+  }
+
+  /**
+   * After a successful revised-prompt copy, empty the visible paste field only.
+   * Stored capture, recovery, diagnostics, and the consecutive count stay as they are.
+   * Clearing is refused when the rejected response was not retained.
+   */
+  function clearVisibleFailedCaptureAfterRevisedPromptCopy(li, stepId) {
+    var sid = String(stepId || "").trim();
+    var model = readGenerationRecoveryModel(sid);
+    if (!model || model.active !== true) return false;
+    if (!model.retention || model.retention.mayClaimRetention !== true) return false;
+    var ta =
+      li && typeof li.querySelector === "function"
+        ? li.querySelector('[data-field="runStepOutput"]')
+        : null;
+    if (!ta) return false;
+    state.workflowRunGenerationRecoveryAwaitingPaste =
+      state.workflowRunGenerationRecoveryAwaitingPaste || {};
+    state.workflowRunGenerationRecoveryAwaitingPaste[sid] = true;
+    ta.value = "";
+    return true;
+  }
+
+  function clearProgressiveGenerationRecoveryState(stepId) {
+    clearGenerationRecoveryAwaitingReplacementPaste(stepId);
+    var prev = readGenerationRecoveryModel(stepId);
+    var keepQuiet = (state.workflowRunGenerationSupportQuiet || {})[stepId] === true;
+    if (prev && prev.retention && prev.retention.mayClaimRetention === true) keepQuiet = true;
+    if (keepQuiet) {
+      state.workflowRunGenerationSupportQuiet = state.workflowRunGenerationSupportQuiet || {};
+      state.workflowRunGenerationSupportQuiet[stepId] = true;
+    }
+    bumpGenerationRecoveryToken(stepId);
+    writeGenerationRecoveryModel(stepId, {
+      active: false,
+      classification: "",
+      consecutiveUnsuccessfulCount: 0,
+      lastCountedSubmission: null,
+      recoveryPromptText: "",
+      retention: null,
+      hardRetryLimit: false,
+      claimsPreviousSavedUnchanged: false
+    });
+    if (state.workflowRunGenerationRecoveryPending) {
+      delete state.workflowRunGenerationRecoveryPending[stepId];
+    }
+  }
+
+  function progressiveDownstreamWasInvalidated(wf, progStageIdx) {
+    if (!wf || !state.workflowRunLjInvalidatedSteps) return false;
+    var steps = Array.isArray(wf.steps) ? wf.steps : [];
+    var i;
+    for (i = 0; i < steps.length; i += 1) {
+      var st = steps[i];
+      if (!st || !st.id) continue;
+      var stage = resolveProgressiveLearningJourneyStageForStep(st, wf);
+      var idx = LJ_PROGRESSIVE_STAGE_ORDER.indexOf(stage);
+      if (idx > progStageIdx && state.workflowRunLjInvalidatedSteps[String(st.id).trim()]) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  function rejectProgressiveLearningJourneyStageCapture(wf, sid, progressiveLjStage, progStageIdx) {
+    if (state.workflowRunWorkloadFeasibilityWarnings) {
+      delete state.workflowRunWorkloadFeasibilityWarnings[sid];
+    }
+    clearToastConditionState(buildWorkloadToastDedupeKey(wf && wf.id, sid));
+    if (state.workflowRunStepCompleted && state.workflowRunStepCompleted[sid]) {
+      delete state.workflowRunStepCompleted[sid];
+    }
+    if (state.workflowRunCaptureRefs && state.workflowRunCaptureRefs[sid]) {
+      delete state.workflowRunCaptureRefs[sid];
+    }
+    if (wf && wf.stageCaptures && typeof wf.stageCaptures === "object") {
+      delete wf.stageCaptures[progressiveLjStage];
+    }
+    if (progStageIdx < 4) {
+      invalidateDownstreamLearningJourneyStages(wf, progStageIdx, {
+        clearRunDerivedMetadata: true
+      });
+    } else if (wf) {
+      clearCachedLearningJourneyAssembledSnapshotForWorkflow(wf.id);
+    }
+  }
+
+  function captureGenerationPromptSnapshotFromCopiedInstructions(stepRow, wf, copiedText) {
+    var diagnostics = getGenerationFailureDiagnosticsMod();
+    var recovery = getGenerationFailureRecoveryMod();
+    if (!diagnostics || typeof diagnostics.saveGenerationPromptSnapshot !== "function") return;
+    if (!wf || !stepRow) return;
+    var text = String(copiedText == null ? "" : copiedText);
+    var marker = recovery && recovery.RECOVERY_PROMPT_MARKER;
+    if (marker && text.indexOf(marker) !== -1) return;
+    var wid = String(wf.id || "").trim();
+    var sid = String(stepRow.id || "").trim();
+    if (!wid || !sid || !String(text).trim()) return;
+    diagnostics.saveGenerationPromptSnapshot({
+      workflowId: wid,
+      stepId: sid,
+      promptText: text,
+      assembledAt: new Date().toISOString()
+    });
+  }
+
+  function assembleProgressiveGenerationRecovery(spec, model, token, ingress) {
+    var sid = spec.stepId;
+    var wf = spec.wf;
+    var livePrompt = "";
+    generationRecoveryPromptBuildDepth += 1;
+    try {
+      var stepIndex = 0;
+      if (wf && Array.isArray(wf.steps)) {
+        var i;
+        for (i = 0; i < wf.steps.length; i += 1) {
+          if (String(wf.steps[i] && wf.steps[i].id) === sid) {
+            stepIndex = i;
+            break;
+          }
+        }
+      }
+      livePrompt = String(buildWorkflowStepInstructions(spec.stepRow, stepIndex, spec.li) || "");
+    } catch (_buildErr) {
+      livePrompt = "";
+    } finally {
+      generationRecoveryPromptBuildDepth -= 1;
+    }
+    if (!generationRecoveryTokenCurrent(sid, token)) {
+      return Promise.resolve(readGenerationRecoveryModel(sid));
+    }
+    var diagnostics = getGenerationFailureDiagnosticsMod();
+    var recovery = getGenerationFailureRecoveryMod();
+    var workflowId = String((wf && wf.id) || state.selectedWorkflowId || "").trim();
+    var snapshotPromise =
+      diagnostics && typeof diagnostics.readGenerationPromptSnapshot === "function"
+        ? diagnostics.readGenerationPromptSnapshot({ workflowId: workflowId, stepId: sid })
+        : Promise.resolve({ promptText: "" });
+    return snapshotPromise.then(function (snapshot) {
+      if (!generationRecoveryTokenCurrent(sid, token)) return readGenerationRecoveryModel(sid);
+      var snapshotText = snapshot && typeof snapshot.promptText === "string" ? snapshot.promptText : "";
+      var assembled =
+        recovery && typeof recovery.assembleGenerationRecoveryPrompt === "function"
+          ? recovery.assembleGenerationRecoveryPrompt({
+              originalAssembledPrompt: snapshotText,
+              reconstructedPromptText: livePrompt,
+              upstreamChanged: !!(snapshotText && livePrompt && snapshotText !== livePrompt),
+              findings: spec.findings || {},
+              attemptIndex: Math.max(0, (model.consecutiveUnsuccessfulCount || 1) - 1)
+            })
+          : { ok: false, recoveryPromptText: "", promptSource: null };
+      var promptForRecord =
+        assembled && assembled.promptSource && assembled.promptSource.promptText
+          ? assembled.promptSource.promptText
+          : snapshotText || livePrompt;
+      var promptOrigin = "missing";
+      var originName = assembled && assembled.promptSource ? assembled.promptSource.source : "";
+      if (originName === "snapshot") promptOrigin = "copied_snapshot";
+      else if (originName === "reconstructed") promptOrigin = "reconstructed";
+      else if (promptForRecord) promptOrigin = "reconstructed";
+      var recordPromise = Promise.resolve(null);
+      if (
+        ingress === "submission" &&
+        diagnostics &&
+        typeof diagnostics.recordGenerationDiagnosticAttempt === "function" &&
+        workflowId
+      ) {
+        recordPromise = diagnostics.recordGenerationDiagnosticAttempt({
+          workflowId: workflowId,
+          stepId: sid,
+          ingress: "submission",
+          classification: spec.classification,
+          submittedResponse: String(spec.submittedResponse == null ? "" : spec.submittedResponse),
+          promptText: promptForRecord || "",
+          promptSource: promptOrigin,
+          findings: spec.findings || {},
+          workflowFamily: generationRecoveryWorkflowFamily(wf),
+          stageId: spec.stageId || "",
+          validationContext: { stage: spec.stageId || "" }
+        });
+      }
+      return recordPromise.then(function (stored) {
+        if (!generationRecoveryTokenCurrent(sid, token)) return readGenerationRecoveryModel(sid);
+        var current = readGenerationRecoveryModel(sid) || model;
+        current.recoveryPromptText = assembled && assembled.ok ? assembled.recoveryPromptText : "";
+        current.promptSource = assembled && assembled.promptSource ? assembled.promptSource : null;
+        current.assemblyOk = !!(assembled && assembled.ok);
+        if (stored) {
+          current.retention = {
+            mayClaimRetention: stored.mayClaimRetention === true,
+            persistence: stored.persistence || "",
+            message: stored.message || ""
+          };
+        } else {
+          current.retention = null;
+        }
+        writeGenerationRecoveryModel(sid, current);
+        if (spec.li) {
+          try {
+            updateRunStepOutputStatus(spec.li);
+          } catch (_statusErr) {}
+        }
+        return current;
+      });
+    });
+  }
+
+  function generationRecoveryWorkflowFamily(wf) {
+    if (!wf || typeof wf !== "object") return "workflow";
+    if (isLearningJourneyWorkflow(wf) || workflowRecordIsLearningJourney(wf)) return "learning_journey";
+    if (typeof workflowRecordIsAssessmentPack === "function" && workflowRecordIsAssessmentPack(wf)) {
+      return "assessment_pack";
+    }
+    if (
+      (typeof isSituatedTaskWorkflow === "function" && isSituatedTaskWorkflow(wf)) ||
+      (typeof workflowRecordIsSituatedTask === "function" && workflowRecordIsSituatedTask(wf))
+    ) {
+      return "situated_task";
+    }
+    var product = String(wf.product || wf.productId || "")
+      .trim()
+      .toLowerCase();
+    return product || "workflow";
+  }
+
+  function blockingStoreableCaptureFindings(stepId) {
+    var pairs = [
+      ["workflowRunLjStageValidation", "progressive_lj_stage"],
+      ["workflowRunStrictJsonValidation", "strict_json"],
+      ["workflowRunPageValidation", "page_structure"],
+      ["workflowRunEpisodePlanValidation", "episode_plan"],
+      ["workflowRunPageMaterialsClosureValidation", "page_materials_closure"],
+      ["workflowRunLearnerPageFramingValidation", "learner_page_framing"],
+      ["workflowRunGamFormatValidation", "gam_format"],
+      ["workflowRunLjSharedSourceValidation", "lj_shared_source"],
+      ["workflowRunLjDurationValidation", "lj_duration"]
+    ];
+    var i;
+    for (i = 0; i < pairs.length; i += 1) {
+      var bucket = state[pairs[i][0]];
+      var message = bucket && bucket[stepId] ? String(bucket[stepId]).trim() : "";
+      if (message) {
+        return {
+          message: message,
+          errors: [],
+          validator_id: pairs[i][1],
+          validator_version: null
+        };
+      }
+    }
+    return null;
+  }
+
+  /**
+   * Shared recovery recorder for every storeable family.
+   * Progressive Learning Journey calls this directly. Other families use
+   * applySharedGenerationRecoveryForStoreableStep after their existing validators.
+   */
+  function noteProgressiveLearningJourneyGenerationOutcome(spec) {
+    if (generationRecoveryPromptBuildDepth > 0) return Promise.resolve(null);
+    var sid = spec.stepId;
+    var ingress = generationRecoveryIngressForSource(spec.source);
+    var prev = readGenerationRecoveryModel(sid) || {};
+    var count =
+      typeof prev.consecutiveUnsuccessfulCount === "number" ? prev.consecutiveUnsuccessfulCount : 0;
+    var last = Object.prototype.hasOwnProperty.call(prev, "lastCountedSubmission")
+      ? prev.lastCountedSubmission
+      : null;
+    var raw = String(spec.submittedResponse == null ? "" : spec.submittedResponse);
+    if (ingress === "submission" && raw !== String(last == null ? "" : last)) {
+      count += 1;
+      last = raw;
+    }
+    var recovery = getGenerationFailureRecoveryMod();
+    var guidance =
+      recovery && typeof recovery.buildRecoveryUserGuidance === "function"
+        ? recovery.buildRecoveryUserGuidance({
+            consecutiveUnsuccessfulCount: count,
+            classification: spec.classification
+          })
+        : {
+            headline: "Let's try again",
+            guidance: "",
+            hardRetryLimit: false,
+            recommendSupport: false
+          };
+    var inabilityText = "";
+    if (spec.classification === "inability_report" && recovery && typeof recovery.formatInabilityReportForUser === "function") {
+      var inabilityUi = recovery.formatInabilityReportForUser(spec.inabilityReport || spec.findings || {});
+      if (inabilityUi && inabilityUi.ok) inabilityText = inabilityUi.body || "";
+    }
+    var work =
+      recovery && typeof recovery.buildWorkStatusMessage === "function"
+        ? recovery.buildWorkStatusMessage({
+            classification: spec.classification,
+            stepComplete: false,
+            hasAuthoritativeCapture: false,
+            canClaimPriorAcceptRemains: false,
+            downstreamInvalidated: !!spec.downstreamInvalidated
+          })
+        : { text: "This step is not complete yet.", claimsPreviousSavedUnchanged: false };
+    var disclosure =
+      recovery && typeof recovery.buildSupportDownloadDisclosure === "function"
+        ? recovery.buildSupportDownloadDisclosure()
+        : { text: "", automaticTransmission: false };
+    var token = bumpGenerationRecoveryToken(sid);
+    var model = {
+      active: true,
+      classification: spec.classification,
+      consecutiveUnsuccessfulCount: count,
+      lastCountedSubmission: last == null ? null : String(last),
+      headline: guidance.headline || "Let's try again",
+      guidance: inabilityText
+        ? inabilityText + (guidance.guidance ? "\n\n" + guidance.guidance : "")
+        : guidance.guidance || "",
+      recommendSupport: !!guidance.recommendSupport,
+      hardRetryLimit: false,
+      workStatus: work.text || "",
+      claimsPreviousSavedUnchanged: work.claimsPreviousSavedUnchanged === true,
+      disclosure: disclosure.text || "",
+      recoveryPromptText: "",
+      promptSource: null,
+      retention: null,
+      findings: spec.findings || null
+    };
+    writeGenerationRecoveryModel(sid, model);
+    var pending = assembleProgressiveGenerationRecovery(spec, model, token, ingress);
+    state.workflowRunGenerationRecoveryPending = state.workflowRunGenerationRecoveryPending || {};
+    state.workflowRunGenerationRecoveryPending[sid] = pending;
+    return pending;
+  }
+
+  function applySharedGenerationRecoveryForStoreableStep(spec) {
+    if (!spec || !spec.sid || spec.progressive) return;
+    // Run mode only collects a paste on capture-producing steps. An output name
+    // or a strict-JSON kind is not enough: Define Learning Outcomes, Model
+    // Knowledge, and Generate Learning Content are not pasted back.
+    if (!spec.capturesRunOutput) return;
+    var sid = spec.sid;
+    var raw = String(spec.raw == null ? "" : spec.raw);
+    if (!String(raw).trim()) {
+      if (state.workflowRunGenerationInability) delete state.workflowRunGenerationInability[sid];
+      clearProgressiveGenerationRecoveryState(sid);
+      return;
+    }
+    var recovery = getGenerationFailureRecoveryMod();
+    var inability =
+      recovery && typeof recovery.recognizeGenerationInabilityReport === "function"
+        ? recovery.recognizeGenerationInabilityReport(raw)
+        : null;
+    if (inability && inability.recognized) {
+      state.workflowRunGenerationInability = state.workflowRunGenerationInability || {};
+      state.workflowRunGenerationInability[sid] = inability.parsed || true;
+      if (state.workflowRunStepCompleted && state.workflowRunStepCompleted[sid]) {
+        delete state.workflowRunStepCompleted[sid];
+      }
+      noteProgressiveLearningJourneyGenerationOutcome({
+        wf: spec.wf,
+        stepRow: spec.stepRow,
+        li: spec.li,
+        stepId: sid,
+        source: spec.source,
+        stageId: "",
+        classification: "inability_report",
+        submittedResponse: raw,
+        findings: {
+          message: String((inability.parsed && inability.parsed.summary) || ""),
+          errors: [],
+          validator_id: "generation_inability_report",
+          validator_version: null
+        },
+        inabilityReport: inability,
+        downstreamInvalidated: false
+      });
+      return;
+    }
+    if (state.workflowRunGenerationInability) delete state.workflowRunGenerationInability[sid];
+    var findings = blockingStoreableCaptureFindings(sid);
+    if (findings) {
+      noteProgressiveLearningJourneyGenerationOutcome({
+        wf: spec.wf,
+        stepRow: spec.stepRow,
+        li: spec.li,
+        stepId: sid,
+        source: spec.source,
+        stageId: "",
+        classification: "validation_failure",
+        submittedResponse: raw,
+        findings: findings,
+        downstreamInvalidated: false
+      });
+      return;
+    }
+    clearProgressiveGenerationRecoveryState(sid);
+  }
+
+  function generationSupportDisclosureText() {
+    var recovery = getGenerationFailureRecoveryMod();
+    if (recovery && typeof recovery.buildSupportDownloadDisclosure === "function") {
+      var disclosure = recovery.buildSupportDownloadDisclosure();
+      return disclosure && disclosure.text ? disclosure.text : "";
+    }
+    return "Support information may contain your content and AI responses.";
+  }
+
+  function downloadGenerationSupport(stepId) {
+    var diagnostics = getGenerationFailureDiagnosticsMod();
+    var workflowId = String(state.selectedWorkflowId || "").trim();
+    if (!diagnostics || typeof diagnostics.exportGenerationDiagnostics !== "function" || !workflowId) {
+      showToast("Support information could not be prepared.", "error");
+      return;
+    }
+    diagnostics.exportGenerationDiagnostics({ workflowId: workflowId, stepId: stepId }).then(function (result) {
+      if (result && result.ok && result.export) {
+        triggerDownload(result.export, "prism-generation-diagnostics-" + stepId);
+      } else {
+        showToast("Support information could not be prepared.", "error");
+      }
+    });
+  }
+
+  function removeNamedStepChild(li, role) {
+    if (!li || typeof li.querySelector !== "function") return;
+    var node = li.querySelector('[data-role="' + role + '"]');
+    if (node && typeof node.getAttribute === "function" && node.getAttribute("data-role") !== role) return;
+    if (node && node.parentNode && typeof node.parentNode.removeChild === "function") {
+      node.parentNode.removeChild(node);
+    }
+  }
+
+  function placeAfterStatus(li, node) {
+    var statusEl = li && typeof li.querySelector === "function"
+      ? li.querySelector('[data-role="run-step-output-status"]')
+      : null;
+    if (
+      statusEl &&
+      typeof statusEl.getAttribute === "function" &&
+      statusEl.getAttribute("data-role") !== "run-step-output-status"
+    ) {
+      statusEl = null;
+    }
+    if (statusEl && statusEl.parentNode && typeof statusEl.parentNode.insertBefore === "function") {
+      statusEl.parentNode.insertBefore(node, statusEl.nextSibling);
+    } else if (li && typeof li.appendChild === "function") {
+      li.appendChild(node);
+    }
+  }
+
+  function ensureGenerationSupportQuietLookup(stepId, li) {
+    state.workflowRunGenerationSupportQuiet = state.workflowRunGenerationSupportQuiet || {};
+    if (typeof state.workflowRunGenerationSupportQuiet[stepId] === "boolean") return;
+    state.workflowRunGenerationSupportLookup = state.workflowRunGenerationSupportLookup || {};
+    if (state.workflowRunGenerationSupportLookup[stepId]) return;
+    var diagnostics = getGenerationFailureDiagnosticsMod();
+    var workflowId = String(state.selectedWorkflowId || "").trim();
+    if (!diagnostics || typeof diagnostics.exportGenerationDiagnostics !== "function" || !workflowId) {
+      state.workflowRunGenerationSupportQuiet[stepId] = false;
+      return;
+    }
+    var seenEpoch = state.workflowRunGenerationSupportEpoch || 0;
+    state.workflowRunGenerationSupportLookup[stepId] = diagnostics
+      .exportGenerationDiagnostics({ workflowId: workflowId, stepId: stepId })
+      .then(function (result) {
+        delete state.workflowRunGenerationSupportLookup[stepId];
+        if ((state.workflowRunGenerationSupportEpoch || 0) !== seenEpoch) return false;
+        if (typeof state.workflowRunGenerationSupportQuiet[stepId] === "boolean") {
+          return state.workflowRunGenerationSupportQuiet[stepId];
+        }
+        var steps = result && result.export && result.export.steps;
+        var has = false;
+        if (Array.isArray(steps)) {
+          var i;
+          for (i = 0; i < steps.length; i += 1) {
+            if (steps[i] && Array.isArray(steps[i].attempts) && steps[i].attempts.length) has = true;
+          }
+        }
+        state.workflowRunGenerationSupportQuiet[stepId] = has;
+        if (li) {
+          try {
+            updateRunStepOutputStatus(li);
+          } catch (_quietErr) {}
+        }
+        return has;
+      })
+      .catch(function () {
+        delete state.workflowRunGenerationSupportLookup[stepId];
+        if ((state.workflowRunGenerationSupportEpoch || 0) !== seenEpoch) return false;
+        if (typeof state.workflowRunGenerationSupportQuiet[stepId] !== "boolean") {
+          state.workflowRunGenerationSupportQuiet[stepId] = false;
+        }
+        return false;
+      });
+  }
+
+  function renderQuietGenerationSupport(li, stepId) {
+    removeNamedStepChild(li, "generation-support-download");
+    var available = (state.workflowRunGenerationSupportQuiet || {})[stepId] === true;
+    if (!available) {
+      ensureGenerationSupportQuietLookup(stepId, li);
+      return;
+    }
+    if (!document || typeof document.createElement !== "function") return;
+    var quiet = document.createElement("div");
+    quiet.setAttribute("data-role", "generation-support-download");
+    quiet.className = "workflow-run-generation-support-quiet";
+    var downloadBtn = document.createElement("button");
+    downloadBtn.type = "button";
+    downloadBtn.className = "btn ghost small";
+    downloadBtn.textContent = "Download support information";
+    downloadBtn.addEventListener("click", function () {
+      downloadGenerationSupport(stepId);
+    });
+    var note = document.createElement("p");
+    note.className = "helper-text";
+    note.textContent = generationSupportDisclosureText();
+    quiet.appendChild(downloadBtn);
+    quiet.appendChild(note);
+    placeAfterStatus(li, quiet);
+  }
+
+  function renderGenerationRecoveryPanel(li) {
+    if (!li || typeof li.querySelector !== "function") return;
+    var sid = String(li.getAttribute("data-step-id") || "").trim();
+    var model = readGenerationRecoveryModel(sid);
+    if (!model || model.active !== true) {
+      removeNamedStepChild(li, "generation-recovery");
+      renderQuietGenerationSupport(li, sid);
+      return;
+    }
+    removeNamedStepChild(li, "generation-support-download");
+    removeNamedStepChild(li, "generation-recovery");
+    if (!document || typeof document.createElement !== "function") return;
+    var panel = document.createElement("div");
+    panel.setAttribute("data-role", "generation-recovery");
+    panel.setAttribute("role", "region");
+    panel.setAttribute("aria-label", "Let's try again");
+    panel.className = "workflow-run-generation-recovery";
+    function addParagraph(text, className) {
+      if (!text) return;
+      var p = document.createElement("p");
+      if (className) p.className = className;
+      p.textContent = text;
+      panel.appendChild(p);
+    }
+    var heading = document.createElement("p");
+    heading.className = "workflow-run-generation-recovery-heading";
+    var headingStrong = document.createElement("strong");
+    headingStrong.textContent = model.headline || "Let's try again";
+    heading.appendChild(headingStrong);
+    panel.appendChild(heading);
+    String(model.guidance || "")
+      .split(/\n\n/)
+      .forEach(function (part) {
+        addParagraph(part);
+      });
+    addParagraph(model.workStatus);
+    if (model.retention && model.retention.persistence === "failed") {
+      addParagraph("PRISM couldn't save the support information. You can still copy the revised prompt.", "helper-text");
+    }
+    var actions = document.createElement("div");
+    actions.className = "workflow-run-generation-recovery-actions";
+    var copyBtn = document.createElement("button");
+    copyBtn.type = "button";
+    copyBtn.className = "btn primary small";
+    copyBtn.textContent = "Copy revised prompt";
+    copyBtn.addEventListener("click", function () {
+      var latest = readGenerationRecoveryModel(sid);
+      var text = latest && latest.recoveryPromptText ? latest.recoveryPromptText : "";
+      if (!text) {
+        showToast("The revised prompt is still being prepared.", "error");
+        return;
+      }
+      if (!window.Utils || typeof window.Utils.copyText !== "function") {
+        showToast("The revised prompt could not be copied.", "error");
+        return;
+      }
+      window.Utils.copyText(text).then(function (ok) {
+        if (!ok) {
+          showToast("The revised prompt could not be copied.", "error");
+          return;
+        }
+        copyBtn.textContent = "✓ Copied";
+        clearVisibleFailedCaptureAfterRevisedPromptCopy(li, sid);
+      });
+    });
+    var downloadBtn = document.createElement("button");
+    downloadBtn.type = "button";
+    downloadBtn.className = "btn ghost small";
+    downloadBtn.textContent = "Download support information";
+    var disclosure = generationSupportDisclosureText();
+    if (disclosure) downloadBtn.setAttribute("aria-describedby", "generation-recovery-disclosure-" + sid);
+    downloadBtn.addEventListener("click", function () {
+      downloadGenerationSupport(sid);
+    });
+    actions.appendChild(copyBtn);
+    actions.appendChild(downloadBtn);
+    panel.appendChild(actions);
+    var disclosureEl = document.createElement("p");
+    disclosureEl.className = "helper-text";
+    disclosureEl.id = "generation-recovery-disclosure-" + sid;
+    disclosureEl.textContent = disclosure;
+    panel.appendChild(disclosureEl);
+    placeAfterStatus(li, panel);
+  }
+
   function syncWorkflowRunCapturedOutputToState(li, options) {
     var opts = options && typeof options === "object" ? options : {};
     var source = String(opts.source || "system").trim() || "system";
@@ -33648,6 +34323,12 @@
       }
     }
     var raw = String(ta.value || "");
+    if (generationRecoveryAwaitingReplacementPaste(sid)) {
+      if (!String(raw || "").trim()) {
+        return;
+      }
+      clearGenerationRecoveryAwaitingReplacementPaste(sid);
+    }
     var prevStoredRaw =
       sid && state.workflowRunCapturedOutputsRaw
         ? String(state.workflowRunCapturedOutputsRaw[sid] || "")
@@ -34111,6 +34792,8 @@
           !workflowRunCaptureJsonSemanticallyEquivalent(prevStoredRaw, progRawText) ||
           !workflowRunCaptureJsonSemanticallyEquivalent(prevStoredFinal, finalizedCapture);
         if (!String(progRawText || "").trim()) {
+          if (state.workflowRunGenerationInability) delete state.workflowRunGenerationInability[sid];
+          clearProgressiveGenerationRecoveryState(sid);
           delete state.workflowRunLjStageValidation[sid];
           delete state.workflowRunLjSharedSourceValidation[sid];
           delete state.workflowRunLjDurationValidation[sid];
@@ -34159,6 +34842,44 @@
             }
           }
         } else {
+          var recoveryModForInability = getGenerationFailureRecoveryMod();
+          var inabilityReport =
+            recoveryModForInability &&
+            typeof recoveryModForInability.recognizeGenerationInabilityReport === "function"
+              ? recoveryModForInability.recognizeGenerationInabilityReport(progRawText)
+              : null;
+          if (inabilityReport && inabilityReport.recognized) {
+            state.workflowRunGenerationInability = state.workflowRunGenerationInability || {};
+            state.workflowRunGenerationInability[sid] = inabilityReport.parsed || true;
+            delete state.workflowRunLjStageValidation[sid];
+            delete state.workflowRunLjSharedSourceValidation[sid];
+            delete state.workflowRunLjDurationValidation[sid];
+            if (state.workflowRunStrictJsonValidation) delete state.workflowRunStrictJsonValidation[sid];
+            if (progressiveLjStage === "design_page" && state.workflowRunPageValidation) {
+              delete state.workflowRunPageValidation[sid];
+            }
+            rejectProgressiveLearningJourneyStageCapture(wf, sid, progressiveLjStage, progStageIdx);
+            var inabilityFindings = {
+              message: String((inabilityReport.parsed && inabilityReport.parsed.summary) || ""),
+              errors: [],
+              validator_id: "generation_inability_report",
+              validator_version: null
+            };
+            noteProgressiveLearningJourneyGenerationOutcome({
+              wf: wf,
+              stepRow: stepRow,
+              li: li,
+              stepId: sid,
+              source: source,
+              stageId: progressiveLjStage,
+              classification: "inability_report",
+              submittedResponse: progRawText,
+              findings: inabilityFindings,
+              inabilityReport: inabilityReport,
+              downstreamInvalidated: progressiveDownstreamWasInvalidated(wf, progStageIdx)
+            });
+          } else {
+          if (state.workflowRunGenerationInability) delete state.workflowRunGenerationInability[sid];
           var progGate = parseAndValidateProgressiveLearningJourneyStageCapture(
             progRawText,
             stepRow,
@@ -34196,7 +34917,28 @@
             } else {
               clearCachedLearningJourneyAssembledSnapshotForWorkflow(wf.id);
             }
+            var progErrFindings = {
+              message: progErrMsg,
+              errors: progGate && Array.isArray(progGate.errors) ? progGate.errors.slice() : [],
+              code: progGate && progGate.code ? String(progGate.code) : "",
+              validator_id: "progressive_lj_stage",
+              validator_version: null
+            };
+            noteProgressiveLearningJourneyGenerationOutcome({
+              wf: wf,
+              stepRow: stepRow,
+              li: li,
+              stepId: sid,
+              source: source,
+              stageId: progressiveLjStage,
+              classification: "validation_failure",
+              submittedResponse: progRawText,
+              findings: progErrFindings,
+              downstreamInvalidated: progressiveDownstreamWasInvalidated(wf, progStageIdx)
+            });
           } else {
+            if (state.workflowRunGenerationInability) delete state.workflowRunGenerationInability[sid];
+            clearProgressiveGenerationRecoveryState(sid);
             delete state.workflowRunLjStageValidation[sid];
             delete state.workflowRunLjInvalidatedSteps[sid];
             delete state.workflowRunLjSharedSourceValidation[sid];
@@ -34252,6 +34994,7 @@
               clearToastConditionState(buildWorkloadToastDedupeKey(wf && wf.id, sid));
             }
           }
+        }
         }
       } else {
       var sharedCaptureText = String(
@@ -34338,6 +35081,16 @@
       }
       }
     }
+    applySharedGenerationRecoveryForStoreableStep({
+      wf: wf,
+      stepRow: stepRow,
+      li: li,
+      sid: sid,
+      source: source,
+      raw: raw,
+      capturesRunOutput: isWorkflowStepRunCaptureProducer(stepRow || {}, wf || {}),
+      progressive: isProgLjStepForSync
+    });
     updateRunStepOutputStatus(li);
     var liveFinalNow =
       sid && state.workflowRunCapturedOutputs
@@ -34377,7 +35130,8 @@
         (state.workflowRunLjStageValidation &&
           state.workflowRunLjStageValidation[sid]) ||
         (state.workflowRunLjInvalidatedSteps &&
-          state.workflowRunLjInvalidatedSteps[sid])
+          state.workflowRunLjInvalidatedSteps[sid]) ||
+        (state.workflowRunGenerationInability && state.workflowRunGenerationInability[sid])
       );
       var persistedRawNow =
         sid && state.workflowRunCapturedOutputsRaw
@@ -34412,9 +35166,15 @@
         (isWorkflowStepDesignPageRow(stepRow) ||
           !!resolveProgressiveLearningJourneyStageForStep(stepRow, wf)) &&
         (isLearningJourneyWorkflow(wf) || workflowRecordIsLearningJourney(wf));
+      // Inability reports are never accepted artefacts. Ordinary invalid captures
+      // on non-LJ families keep their existing persistence (PB-FA-049).
+      var inabilityBlocksAcceptedPersist = !!(
+        state.workflowRunGenerationInability && state.workflowRunGenerationInability[sid]
+      );
       var shouldPersist =
         (captureChanged || !captureDurablyCurrent) &&
         !ljDesignPageBlocked &&
+        !inabilityBlocksAcceptedPersist &&
         (!hasBlockingValidationError || hasNonEmptyAcceptedCaptureNow);
       if (shouldPersist) {
         var persistWid = String(state.selectedWorkflowId || "").trim();
@@ -34574,6 +35334,8 @@
         : "";
     var ljInvalidatedMsg =
       sid && state.workflowRunLjInvalidatedSteps ? state.workflowRunLjInvalidatedSteps[sid] : "";
+    var generationInability =
+      sid && state.workflowRunGenerationInability ? state.workflowRunGenerationInability[sid] : null;
     var gamSuitabilityErr =
       sid && state.workflowRunGamSuitabilityReviewValidation
         ? state.workflowRunGamSuitabilityReviewValidation[sid]
@@ -34593,7 +35355,7 @@
       body.length > 0
     );
     var hasBlockingErr =
-      !!(
+      (!!(
         strictErr ||
         episodePlanErr ||
         pageErr ||
@@ -34603,7 +35365,9 @@
         ljStageErr ||
         ljSharedSourceErr ||
         ljDurationErr
-      ) && body.length > 0;
+      ) ||
+        !!generationInability) &&
+      body.length > 0;
     var blockingMessage = String(
       strictErr ||
       episodePlanErr ||
@@ -34616,8 +35380,12 @@
       ljDurationErr ||
       ""
     ).trim();
+    var recoveryModel = readGenerationRecoveryModel(sid);
+    var recoveryPanelActive = !!(recoveryModel && recoveryModel.active === true);
     var text = "";
-    if (hasBlockingErr) {
+    if (recoveryPanelActive) {
+      text = "";
+    } else if (hasBlockingErr) {
       text = blockingMessage
         ? "This result has validation errors: " + blockingMessage
         : "This result has validation errors.";
@@ -34633,7 +35401,10 @@
       }
     }
     statusEl.textContent = text;
-    if (hasBlockingErr && blockingMessage) {
+    if (recoveryPanelActive) {
+      if (typeof statusEl.removeAttribute === "function") statusEl.removeAttribute("title");
+      else statusEl.title = "";
+    } else if (hasBlockingErr && blockingMessage) {
       if (typeof statusEl.setAttribute === "function") {
         statusEl.setAttribute("title", blockingMessage);
       } else {
@@ -34651,7 +35422,10 @@
       statusEl.title = "";
     }
     statusEl.classList.toggle("hidden", !text);
-    statusEl.classList.toggle("workflow-run-step-output-status--error", hasBlockingErr);
+    statusEl.classList.toggle(
+      "workflow-run-step-output-status--error",
+      hasBlockingErr && !recoveryPanelActive
+    );
     statusEl.classList.toggle(
       "workflow-run-step-output-status--warning",
       !hasBlockingErr && !!statusLevelWarn
@@ -34694,6 +35468,7 @@
       workloadNote.hidden = true;
     }
     refreshGamSuitabilityReviewUi(li);
+    renderGenerationRecoveryPanel(li);
   }
 
   function refreshWorkflowRunStepOutputStatusDisplays() {
@@ -39415,6 +40190,7 @@
     var sid = String(li.getAttribute("data-step-id") || "").trim();
     var ta = li.querySelector('[data-field="runStepOutput"]');
     if (!sid || !ta) return false;
+    if (generationRecoveryAwaitingReplacementPaste(sid)) return false;
     var captureText = resolveWorkflowRunCaptureTextForStep(sid);
     if (!String(captureText || "").trim()) return false;
     var domText = String(ta.value || "");
@@ -41927,6 +42703,7 @@
                 effectiveStep.id || li.getAttribute("data-step-id") || ""
               );
               state.workflowRunCopiedStepId = copiedStepId;
+              captureGenerationPromptSnapshotFromCopiedInstructions(effectiveStep, liveWf, filled);
               setCopyBtnCopiedState(true);
               if (els.workflowRunCopyBtn) {
                 els.workflowRunCopyBtn.textContent = "✓ Copied";
@@ -42371,7 +43148,9 @@
       (state.workflowRunCapturedOutputsRaw && state.workflowRunCapturedOutputsRaw[stepIdForRun]) || "";
     var sanStored =
       (state.workflowRunCapturedOutputs && state.workflowRunCapturedOutputs[stepIdForRun]) || "";
-    userNotesTextarea.value = String(sanStored || rawStored || "");
+    userNotesTextarea.value = generationRecoveryAwaitingReplacementPaste(stepIdForRun)
+      ? ""
+      : String(sanStored || rawStored || "");
     userNotesTextarea.addEventListener("input", function () {
       syncWorkflowRunCapturedOutputToState(li, { source: "user_input" });
     });
@@ -43035,6 +43814,20 @@
           cloneResult = await resourcesMod.cloneResourcesForWorkflow(sourceId, clone.id, {
             remapSlotKey: function (slotKey) {
               return remapDuplicatedRunCaptureSlotKey(slotKey, oldToNew);
+            },
+            excludeSlotKey: function (slotKey) {
+              var diagnosticsForClone = getGenerationFailureDiagnosticsMod();
+              if (
+                diagnosticsForClone &&
+                typeof diagnosticsForClone.isDiagnosticSlotKey === "function"
+              ) {
+                return diagnosticsForClone.isDiagnosticSlotKey(slotKey);
+              }
+              var key = String(slotKey || "");
+              return (
+                key.indexOf("run_capture_failed:") === 0 ||
+                key.indexOf("run_capture_prompt:") === 0
+              );
             }
           });
         } catch (cloneErr) {
@@ -43154,11 +43947,21 @@
     var deleteRelatedPrompts = !!confirmation.deleteRelatedPrompts;
 
     var resourcesMod = getWorkflowResourcesMod();
+    var diagnosticsMod = getGenerationFailureDiagnosticsMod();
     var i;
     for (i = 0; i < deleteIds.length; i += 1) {
       var purgeId = deleteIds[i];
       var purgeResult;
       try {
+        // Diagnostic cleanup runs before the full resource delete. If that later
+        // delete fails, diagnostics may already be gone while the workflow remains.
+        // Sprint 106 records that limitation and does not add a transactional delete.
+        if (
+          diagnosticsMod &&
+          typeof diagnosticsMod.clearGenerationDiagnosticsForWorkflow === "function"
+        ) {
+          await diagnosticsMod.clearGenerationDiagnosticsForWorkflow(purgeId);
+        }
         purgeResult =
           resourcesMod && typeof resourcesMod.deleteResourcesForWorkflow === "function"
             ? await resourcesMod.deleteResourcesForWorkflow(purgeId)
@@ -63338,6 +64141,18 @@
     return typeof PRISM_WORKFLOW_RESOURCES !== "undefined" ? PRISM_WORKFLOW_RESOURCES : null;
   }
 
+  function getGenerationFailureDiagnosticsMod() {
+    return typeof PRISM_GENERATION_FAILURE_DIAGNOSTICS !== "undefined"
+      ? PRISM_GENERATION_FAILURE_DIAGNOSTICS
+      : null;
+  }
+
+  function getGenerationFailureRecoveryMod() {
+    return typeof PRISM_GENERATION_FAILURE_RECOVERY !== "undefined"
+      ? PRISM_GENERATION_FAILURE_RECOVERY
+      : null;
+  }
+
   function normalizeAdditionalResourceRefRow(item, idx) {
     var row = item && typeof item === "object" ? item : {};
     var externalUrl = String(row.external_url || row.externalUrl || "").trim();
@@ -69701,6 +70516,43 @@
     prismTestApi.importWorkflowsAndPrompts = importWorkflowsAndPrompts;
     prismTestApi.setWorkflowsForTest = function (workflows) {
       state.workflows = Array.isArray(workflows) ? workflows.slice() : [];
+    };
+    prismTestApi.getGenerationRecoveryModelForTest = function (stepId) {
+      return readGenerationRecoveryModel(String(stepId || "").trim());
+    };
+    prismTestApi.awaitGenerationRecoveryForTest = function (stepId) {
+      var sid = String(stepId || "").trim();
+      var pending = (state.workflowRunGenerationRecoveryPending || {})[sid];
+      return pending || Promise.resolve(readGenerationRecoveryModel(sid));
+    };
+    prismTestApi.captureGenerationPromptSnapshotFromCopiedInstructionsForTest = function (
+      stepRow,
+      wf,
+      copiedText
+    ) {
+      captureGenerationPromptSnapshotFromCopiedInstructions(stepRow, wf, copiedText);
+    };
+    prismTestApi.clearWorkflowRunDataForTest = function (workflowId) {
+      return executeClearWorkflowRunData(workflowId);
+    };
+    prismTestApi.forgetGenerationRecoverySessionForTest = function () {
+      state.workflowRunGenerationRecoveryByStep = {};
+      state.workflowRunGenerationInability = {};
+      state.workflowRunGenerationRecoveryToken = {};
+      state.workflowRunGenerationRecoveryPending = {};
+      state.workflowRunGenerationSupportQuiet = {};
+      state.workflowRunGenerationSupportLookup = {};
+      state.workflowRunGenerationRecoveryAwaitingPaste = {};
+      state.workflowRunGenerationSupportEpoch = (state.workflowRunGenerationSupportEpoch || 0) + 1;
+    };
+    prismTestApi.clearVisibleFailedCaptureAfterRevisedPromptCopyForTest =
+      clearVisibleFailedCaptureAfterRevisedPromptCopy;
+    prismTestApi.awaitGenerationSupportQuietForTest = function (stepId) {
+      var sid = String(stepId || "").trim();
+      var pending = (state.workflowRunGenerationSupportLookup || {})[sid];
+      return Promise.resolve(pending || null).then(function () {
+        return (state.workflowRunGenerationSupportQuiet || {})[sid] === true;
+      });
     };
     prismTestApi.getWorkflowsForTest = function () {
       return Array.isArray(state.workflows) ? state.workflows.slice() : [];

@@ -33,7 +33,7 @@ test("1. Shared indicative duration helper matches S104 benchmark table and edge
     [20, "15–25 minutes", 25, false],
     [30, "20–40 minutes", 40, false],
     [45, "35–55 minutes", 55, false],
-    [90, "75–105 minutes", 105, false]
+    [90, "1 hr 15 min – 1 hr 45 min", 105, false]
   ];
 
   benchmarks.forEach(([mins, expectedLabel, expectedUpper, expectedShort]) => {
@@ -59,7 +59,9 @@ test("1. Shared indicative duration helper matches S104 benchmark table and edge
 
   // Extended duration
   const ext = indicative.computeIndicativeDuration(180);
-  assert.equal(ext.label, "155–205 minutes");
+  assert.equal(ext.lowMinutes, 155);
+  assert.equal(ext.highMinutes, 205);
+  assert.equal(ext.label, "2 hr 35 min – 3 hr 25 min");
   assert.equal(ext.upperBoundaryMinutes, 205);
 
   // Invalid inputs

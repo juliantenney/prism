@@ -10262,6 +10262,7 @@
             // Persist recovered graphics refs only (never write hydrated Design Page bodies
             // or assembled pages back into lightweight runstate — that risks quota failure).
             if (
+              opts.persistRecoveredGraphics !== false &&
               next &&
               (next.graphicsEvidenceSource === "workflow_resources_owner_store" ||
                 next.graphicsEvidenceSource === "workflow_resources_owner_store_fallback") &&
@@ -10292,22 +10293,24 @@
           opts.visualJobsWorkspaceMod || getUtilitiesVisualJobsWorkspaceMod() || null,
         ownerStoreHydrated: true,
         diagnosticsPath: preparationPath,
-        publishDiagnostics: true
+        publishDiagnostics: opts.publishDiagnostics !== false
       });
-      publishLjProductionStatusDiagnostics({
-        at: Date.now(),
-        path: preparationPath,
-        sourceLearningJourneyWorkflowId: String(sourceWorkflowId || "").trim(),
-        selectedWorkflowId: String(state.selectedWorkflowId || "").trim(),
-        ownerStoreHydrated: true,
-        candidateConstituentWorkflowIds: Object.keys(candidateIds),
-        hydrateTrace: hydrateTrace,
-        commissions:
-          derived && derived.diagnostics && Array.isArray(derived.diagnostics.commissions)
-            ? derived.diagnostics.commissions
-            : [],
-        byCommissionId: (derived && derived.byCommissionId) || {}
-      });
+      if (opts.publishDiagnostics !== false) {
+        publishLjProductionStatusDiagnostics({
+          at: Date.now(),
+          path: preparationPath,
+          sourceLearningJourneyWorkflowId: String(sourceWorkflowId || "").trim(),
+          selectedWorkflowId: String(state.selectedWorkflowId || "").trim(),
+          ownerStoreHydrated: true,
+          candidateConstituentWorkflowIds: Object.keys(candidateIds),
+          hydrateTrace: hydrateTrace,
+          commissions:
+            derived && derived.diagnostics && Array.isArray(derived.diagnostics.commissions)
+              ? derived.diagnostics.commissions
+              : [],
+          byCommissionId: (derived && derived.byCommissionId) || {}
+        });
+      }
       return {
         byCommissionId: (derived && derived.byCommissionId) || {},
         runStateByWorkflowId: enriched,
@@ -69759,7 +69762,169 @@
     return { assets: [] };
   }
 
+  function resolveLearningJourneyUnifiedShellLib() {
+    var roots = [];
+    if (typeof globalThis !== "undefined") roots.push(globalThis);
+    if (typeof window !== "undefined") roots.push(window);
+    var i;
+    for (i = 0; i < roots.length; i += 1) {
+      if (roots[i] && roots[i].PRISM_LEARNING_JOURNEY_UNIFIED_SHELL) {
+        return roots[i].PRISM_LEARNING_JOURNEY_UNIFIED_SHELL;
+      }
+    }
+    if (typeof require === "function") {
+      try {
+        return require("./lib/learning-journey-unified-shell.js");
+      } catch (_err) {}
+    }
+    return null;
+  }
+
+  function utilitiesCurrentViewIsLearningJourneyCommissioningPreview() {
+    var ctx = state.learningJourneyCommissioningPreviewContext;
+    var html = String(state.utilitiesLastHtml || "");
+    if (!ctx || !ctx.page || html.indexOf("lj-commissioning-preview") < 0) return false;
+    var ljDesignMod = resolveLearningJourneyDesignPageLib();
+    return !!(
+      ljDesignMod &&
+      typeof ljDesignMod.isLearningJourneyDesignPage === "function" &&
+      ljDesignMod.isLearningJourneyDesignPage(ctx.page)
+    );
+  }
+
+  /**
+   * Learning Journey Open renders the learner shell. It reads production status
+   * and existing constituent packages. It does not generate components, change
+   * commissioning status, or replace the in-app commissioning preview.
+   */
+  function openLearningJourneyLearnerPreview() {
+    var ctx = state.learningJourneyCommissioningPreviewContext;
+    var page = ctx && ctx.page;
+    var shellMod = resolveLearningJourneyUnifiedShellLib();
+    if (!page || !shellMod || typeof shellMod.buildLearningJourneyUnifiedShellHtml !== "function") {
+      showToast("Learning Journey preview is unavailable.", "error");
+      return Promise.resolve({ ok: false, code: "lj_shell_unavailable" });
+    }
+    var sourceWorkflowId = String(
+      (ctx && ctx.sourceWorkflowId) || state.selectedWorkflowId || ""
+    ).trim();
+    var previewHtmlBefore = String(state.utilitiesLastHtml || "");
+    return prepareLearningJourneyPreviewProductionByCommissionId(page, sourceWorkflowId, {
+      workflows: state.workflows || [],
+      diagnosticsPath: "learning_journey_learner_open",
+      publishDiagnostics: false,
+      persistRecoveredGraphics: false
+    }).then(function (prepared) {
+      var byCommissionId =
+        prepared && prepared.byCommissionId && typeof prepared.byCommissionId === "object"
+          ? prepared.byCommissionId
+          : {};
+      var include =
+        typeof shellMod.learningJourneyPreviewIncludesConstituent === "function"
+          ? shellMod.learningJourneyPreviewIncludesConstituent
+          : function () {
+              return false;
+            };
+      var ready = [];
+      Object.keys(byCommissionId).forEach(function (commissionId) {
+        var row = byCommissionId[commissionId];
+        if (!include(row)) return;
+        ready.push({
+          commissionId: String((row && row.commissionId) || commissionId).trim(),
+          constituentWorkflowId: String(
+            (row && (row.constituentWorkflowId || row.openWorkflowId)) || ""
+          ).trim()
+        });
+      });
+      var chain = Promise.resolve([]);
+      ready.forEach(function (row) {
+        chain = chain.then(function (acc) {
+          return buildConstituentLearnerPackageModel(row.constituentWorkflowId, {
+            workflows: state.workflows || []
+          }).then(
+            function (built) {
+              if (built && built.ok && built.package) {
+                acc.push({
+                  commissionId: row.commissionId,
+                  learnerPackage: built.package,
+                  productId: built.productId,
+                  title: built.title
+                });
+              }
+              return acc;
+            },
+            function () {
+              return acc;
+            }
+          );
+        });
+      });
+      return chain.then(function (constituents) {
+        var preparedResources =
+          typeof shellMod.prepareUnifiedShellResources === "function"
+            ? shellMod.prepareUnifiedShellResources(constituents)
+            : { resources: [] };
+        var resources =
+          preparedResources && Array.isArray(preparedResources.resources)
+            ? preparedResources.resources
+            : [];
+        var needsRuntime = resources.length > 0;
+        var runtimePromise = needsRuntime
+          ? resolveUnifiedShellRuntimeScriptSource()
+          : Promise.resolve({
+              ok: true,
+              runtimeScript:
+                "window.PRISM_LEARNER_RENDERER_VNEXT=window.PRISM_LEARNER_RENDERER_VNEXT||{mountLearnerResource:function(){return{ok:false,unmount:function(){}};}};"
+            });
+        return runtimePromise.then(function (runtime) {
+          if (needsRuntime && (!runtime || !runtime.ok || !runtime.runtimeScript)) {
+            showToast(
+              (runtime && runtime.message) || "Could not load the learning journey preview.",
+              "error"
+            );
+            return { ok: false, code: (runtime && runtime.code) || "runtime_unavailable" };
+          }
+          var manifest =
+            state.utilitiesOutputWorkspace && state.utilitiesOutputWorkspace.visualAssetManifest
+              ? state.utilitiesOutputWorkspace.visualAssetManifest
+              : null;
+          var builtShell = shellMod.buildLearningJourneyUnifiedShellHtml(page, resources, {
+            runtimeScript: runtime && runtime.runtimeScript ? runtime.runtimeScript : "",
+            includeUnavailablePlaceholders: true,
+            learnerRecordScope: "preview",
+            learnerRecordScopeId: sourceWorkflowId || "journey",
+            visualAssets: manifest
+          });
+          if (!builtShell || !builtShell.ok || !builtShell.html) {
+            showToast("Could not open the learning journey preview.", "error");
+            return {
+              ok: false,
+              code: (builtShell && builtShell.code) || "preview_build_failed"
+            };
+          }
+          if (String(state.utilitiesLastHtml || "") !== previewHtmlBefore) {
+            state.utilitiesLastHtml = previewHtmlBefore;
+          }
+          var newTab = window.open("", "_blank");
+          if (!newTab || !newTab.document) {
+            showToast("Popup blocked. Allow popups and try again.", "error");
+            return { ok: false, code: "popup_blocked", html: builtShell.html };
+          }
+          newTab.document.open();
+          newTab.document.write(builtShell.html);
+          newTab.document.close();
+          showToast("Opened the learning journey.", "success");
+          return { ok: true, code: "opened" };
+        });
+      });
+    });
+  }
+
   function handleUtilitiesOpenInNewTab() {
+    if (utilitiesCurrentViewIsLearningJourneyCommissioningPreview()) {
+      openLearningJourneyLearnerPreview();
+      return;
+    }
     resolveUtilitiesExportHtmlForDownload().then(function (resolved) {
       if (!resolved || !resolved.ok || !resolved.html) {
         showToast(

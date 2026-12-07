@@ -354,7 +354,8 @@ test("S105 M1: complete 5-stage progressive assembly produces immutable final LJ
     "allocated_minutes",
     "continuity",
     "design_intent",
-    "journal"
+    "journal",
+    "phase_realisation"
   ]);
 
   // Journal merges Stage 4 structure + Stage 5 framing, stripping decision_basis

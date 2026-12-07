@@ -7,6 +7,8 @@
 **Prior closed sprint:** [Sprint 105 — Learning Journey Progressive Capture and Assembly](../development/sprints/2026-11-25-sprint-105-learning-journey-progressive-capture-and-assembly/SPRINT-105-CLOSURE.md) — **CLOSED — COMPLETE**. Prior: [Sprint 103](../development/sprints/2026-11-23-sprint-103-learning-journey-runtime-continuity-and-commissioning-fidelity/SPRINT-103-CLOSURE.md) · [Sprint 102](../development/sprints/2026-11-20-sprint-102-learning-journey-owned-outcomes/SPRINT-102-CLOSURE.md) · [Sprint 101](../development/sprints/2026-11-19-sprint-101-practice-as-a-learning-journey-component/SPRINT-101-CLOSURE.md) · [Sprint 97](../development/sprints/2026-11-12-sprint-97-learning-journal-and-design-pattern-foundations/SPRINT-97-CLOSURE.md) (PB-FA-028 delivered).  
 **Architectural policy:** [S103-D01 — Learning Journey-first architecture](../development/sprints/2026-11-20-sprint-102-learning-journey-owned-outcomes/decisions.md#s103-d01--learning-journey-first-architecture) — **Accepted**; commissioning alignment verified in Sprint 103.
 
+**Accepted presentation (2026-12-07):** The published Learning Journey overview keeps the journey introduction, editorial image, and overall duration, and lists each component's title, indicative duration, and full existing introduction. Northbridge was republished and this enhancement was live-accepted. Introductions start open when the published sequence has 12 or fewer components, and closed when it has more. That threshold is a presentation default, not an educational constraint. [PB-FA-050](#pb-fa-050--learning-journey-phase-preservation-and-realisation) remains open and unallocated.
+
 This file answers: **what might we actually choose to work on next?**
 
 It is **not** a catalogue of every historical observation. Sprint debt ledgers and governance records remain historical evidence; they are not automatically planning obligations.
@@ -824,6 +826,16 @@ What remains is orchestration and visual storytelling, not that prompt. A Learni
 Investigation for [PB-FA-048](#pb-fa-048--generation-failure-recovery-and-diagnostics) found that progressive Learning Journey (and LJ Design Page) paths intentionally refuse durable persistence of invalid captures, while many non-LJ storeable steps may still durable-write a non-empty invalid paste into accepted `final`/`raw` slots when blocking validation errors are present. Validation maps remain ephemeral in all cases. This inconsistency is **out of scope** for Sprint 106 recovery/diagnostics work unless a later explicit decision pulls it in. Sprint 106 must not rely on invalid payloads in accepted slots as diagnostic history.
 
 **Related:** Sprint 106 ledger `S106-AD-005`; capture persist gate in `app.js` (`shouldPersist` / `ljDesignPageBlocked`).
+
+### PB-FA-050 — Learning Journey phase preservation and realisation
+
+**Status:** **Open — unallocated.** Recorded 2026-12-07 from the accepted phase-architecture review. Not implemented. The published overview enhancement was live-accepted separately and does not deliver this item. Do not open a sprint for this item from this record.
+
+**Classification:** architectural preservation. Flat published presentation remains valid without it.
+
+Stage 2 owns structured developmental phases (`developmental_phases[]` with `phase_id`, title, purpose, indicative minutes, scaffolding, and dependencies). Stage 3 elements carry an explicit `phase_id`. Stage 4 commissions reference elements through `element_ids` and do not carry a phase id. Deterministic assembly currently discards that structured information: the published page keeps sections and commissions, and drops phases, element membership, and `element_ids`.
+
+A later projection must be deterministic and must not infer phase structure from learner-facing prose, week labels, or arbitrary groups. PRISM stays agnostic about the number, purpose, names, duration, and granularity of phases. The generation process owns the educational design. Cross-phase commissions and non-contiguous phase membership are valid today and need an explicit architectural decision before grouped navigation can rely on them. Where structured phase information is absent, a flat sequence remains the backwards-compatible presentation. Republication of an already assembled page cannot recover phases. A progressive workflow that still holds its stage captures could, after that decision, project them on a later publication without a new generation.
 
 ---
 

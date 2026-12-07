@@ -25,6 +25,8 @@ Sprint 107 acceptance evidence, architectural decisions, and accepted limitation
 | Closed | [PB-FA-032](../backlog/PRODUCT-BACKLOG.md#pb-fa-032--situated-task-v2-migration--structured-progressive-capture-and-pipeline-alignment) and [PB-FA-046](../backlog/PRODUCT-BACKLOG.md#pb-fa-046--situated-task-producer-side-artefact-elicitation-guidance). New Situated Tasks use `s107_v1`. Stored workflows without that version stay monolithic |
 | Next substantive activity | [PB-FA-047](../backlog/PRODUCT-BACKLOG.md#pb-fa-047--learning-journey-editorial-image-orchestration), Learning Journey editorial image orchestration and visual storytelling. Reserved for next week's vibe coding day. The complete development process happens in that session. Do not investigate, plan in detail, or implement now |
 | Open, unallocated, low priority | [PB-FA-045](../backlog/PRODUCT-BACKLOG.md#pb-fa-045--structured-incoming-artefact-references-on-commissioned-workflows) · [PB-FA-049](../backlog/PRODUCT-BACKLOG.md#pb-fa-049--non-lj-accepted-capture-persistence-on-validation-failure-assurance) |
+| Live-accepted | Published Learning Journey overview, 2026-12-07, on republished Northbridge. The 12-component disclosure threshold remains a presentation default |
+| Recorded, not started | [PB-FA-050](../backlog/PRODUCT-BACKLOG.md#pb-fa-050--learning-journey-phase-preservation-and-realisation). Phase preservation and grouped navigation. Not authorised for implementation |
 | Minor outstanding correction | [PB-FA-044](../backlog/PRODUCT-BACKLOG.md#pb-fa-044--northbridge-exhibit-a-correlation-coefficient-deferred-editorial-repair) |
 | January strategic activity | [PB-FA-027](../backlog/PRODUCT-BACKLOG.md#pb-fa-027--learning-design-extraction-technology-independent-educational-designs), including the lecture-capture transcript use case |
 | Baseline failures | [PB-S-008](../backlog/PRODUCT-BACKLOG.md#pb-s-008--full-suite-pre-existing-failures-technical-debt) records the two Sprint 107 closure-pack failures. Tests and production code were not changed |
@@ -37,4 +39,4 @@ Sprint 107 acceptance evidence, architectural decisions, and accepted limitation
 
 1. Do not open Sprint 108.
 2. Leave PB-FA-047 untouched until next week's vibe coding day.
-3. Leave PB-FA-045, PB-FA-049, PB-FA-044, and PB-FA-027 as recorded above.
+3. Leave PB-FA-045, PB-FA-049, PB-FA-044, PB-FA-027, and PB-FA-050 as recorded above.

@@ -2,8 +2,8 @@
 
 **Canonical location:** `docs/backlog/PRODUCT-BACKLOG.md`  
 **Status:** Active — **alpha-use period** (Alpha development complete, 2026-09-02)  
-**Last updated:** 2026-12-07 ([Sprint 107](../sprints/sprint-107-situated-task-v2.md) **CLOSED — COMPLETE**, [S107-D04](../development/sprints/2026-12-07-sprint-107-situated-task-v2/decisions.md#s107-d04--accept-m3-close-sprint-107). [PB-FA-032](#pb-fa-032--situated-task-v2-migration--structured-progressive-capture-and-pipeline-alignment) is delivered. [PB-FA-049](#pb-fa-049--non-lj-accepted-capture-persistence-on-validation-failure-assurance) and [PB-FA-047](#pb-fa-047--learning-journey-editorial-image-orchestration) remain open and unallocated. No further development is authorised.)  
-**Open sprint:** None. **Most recently closed:** [Sprint 107 — Situated Task v2](../development/sprints/2026-12-07-sprint-107-situated-task-v2/SPRINT-107-CLOSURE.md) — **CLOSED — COMPLETE** ([S107-D04](../development/sprints/2026-12-07-sprint-107-situated-task-v2/decisions.md#s107-d04--accept-m3-close-sprint-107)). **Prior closed:** [Sprint 106 — Generation Failure Recovery and Diagnostics](../development/sprints/2026-12-07-sprint-106-generation-failure-recovery-and-diagnostics/SPRINT-106-CLOSURE.md) — **CLOSED — COMPLETE** ([S106-D07](../development/sprints/2026-12-07-sprint-106-generation-failure-recovery-and-diagnostics/decisions.md#s106-d07--accept-m5-close-sprint-106)); [Sprint 104 — Workload Fidelity and Proportionate Authoring](../development/sprints/2026-11-24-sprint-104-workload-fidelity-and-proportionate-authoring/SPRINT-104-START-HERE.md) — **CLOSED — COMPLETE WITH QUALIFICATIONS** ([S104-D09](../development/sprints/2026-11-24-sprint-104-workload-fidelity-and-proportionate-authoring/decisions.md#s104-d09--sprint-104-closure-with-qualifications)); workload estimation disabled and not calibrated or validated; `PB-FA-025` remains open. Do not start a next sprint from this backlog.  
+**Last updated:** 2026-12-07, post-closure backlog reconciliation. [Sprint 107](../sprints/sprint-107-situated-task-v2.md) remains **CLOSED — COMPLETE** ([S107-D04](../development/sprints/2026-12-07-sprint-107-situated-task-v2/decisions.md#s107-d04--accept-m3-close-sprint-107)). [PB-FA-032](#pb-fa-032--situated-task-v2-migration--structured-progressive-capture-and-pipeline-alignment) and [PB-FA-046](#pb-fa-046--situated-task-producer-side-artefact-elicitation-guidance) are closed as delivered. [PB-FA-047](#pb-fa-047--learning-journey-editorial-image-orchestration) is reserved for next week's vibe coding day and is not started. [PB-FA-045](#pb-fa-045--structured-incoming-artefact-references-on-commissioned-workflows) and [PB-FA-049](#pb-fa-049--non-lj-accepted-capture-persistence-on-validation-failure-assurance) stay open, unallocated, and low priority. Do not open Sprint 108.  
+**Open sprint:** None. **Most recently closed:** [Sprint 107 — Situated Task v2](../development/sprints/2026-12-07-sprint-107-situated-task-v2/SPRINT-107-CLOSURE.md) — **CLOSED — COMPLETE** ([S107-D04](../development/sprints/2026-12-07-sprint-107-situated-task-v2/decisions.md#s107-d04--accept-m3-close-sprint-107)). **Prior closed:** [Sprint 106 — Generation Failure Recovery and Diagnostics](../development/sprints/2026-12-07-sprint-106-generation-failure-recovery-and-diagnostics/SPRINT-106-CLOSURE.md) — **CLOSED — COMPLETE** ([S106-D07](../development/sprints/2026-12-07-sprint-106-generation-failure-recovery-and-diagnostics/decisions.md#s106-d07--accept-m5-close-sprint-106)); [Sprint 104 — Workload Fidelity and Proportionate Authoring](../development/sprints/2026-11-24-sprint-104-workload-fidelity-and-proportionate-authoring/SPRINT-104-START-HERE.md) — **CLOSED — COMPLETE WITH QUALIFICATIONS** ([S104-D09](../development/sprints/2026-11-24-sprint-104-workload-fidelity-and-proportionate-authoring/decisions.md#s104-d09--sprint-104-closure-with-qualifications)); workload estimation disabled and not calibrated or validated; `PB-FA-025` remains open. Do not open Sprint 108 from this backlog.  
 **Prior closed sprint:** [Sprint 105 — Learning Journey Progressive Capture and Assembly](../development/sprints/2026-11-25-sprint-105-learning-journey-progressive-capture-and-assembly/SPRINT-105-CLOSURE.md) — **CLOSED — COMPLETE**. Prior: [Sprint 103](../development/sprints/2026-11-23-sprint-103-learning-journey-runtime-continuity-and-commissioning-fidelity/SPRINT-103-CLOSURE.md) · [Sprint 102](../development/sprints/2026-11-20-sprint-102-learning-journey-owned-outcomes/SPRINT-102-CLOSURE.md) · [Sprint 101](../development/sprints/2026-11-19-sprint-101-practice-as-a-learning-journey-component/SPRINT-101-CLOSURE.md) · [Sprint 97](../development/sprints/2026-11-12-sprint-97-learning-journal-and-design-pattern-foundations/SPRINT-97-CLOSURE.md) (PB-FA-028 delivered).  
 **Architectural policy:** [S103-D01 — Learning Journey-first architecture](../development/sprints/2026-11-20-sprint-102-learning-journey-owned-outcomes/decisions.md#s103-d01--learning-journey-first-architecture) — **Accepted**; commissioning alignment verified in Sprint 103.
 
@@ -388,8 +388,8 @@ Author and publish Expository resources with a coherent editorial hierarchy, so 
 
 ### PB-FA-027 — Learning Design Extraction: technology-independent educational designs
 
-**Status:** **Retain — open.** **Not sprint-allocated.**  
-**Priority:** Medium (future capability / proposed enhancement; not an immediate implementation priority).
+**Status:** **Retain — open.** Strategic development activity for January 2027. **Not sprint-allocated.** Do not start it from the December reconciliation.  
+**Priority:** Strategic for January, including the lecture-capture transcript use case below. Not current implementation work.
 
 **Objective:** Enable a **custom workflow** that takes an existing PRISM Learning Journey and extracts a **generic, technology-independent learning design** that an educator can implement using other tools, platforms or methods — including face-to-face delivery.
 
@@ -419,6 +419,8 @@ The extracted design should preserve educational intent, progression, learner ac
 
 **Illustrative use case:** Given the completed Learning Journey *The Decision That Went Wrong*, PRISM extracts a design that an educator could implement as a face-to-face seminar, blended workshop, Moodle course, Xerte resource or another suitable format, while preserving the essential progression from initial judgement through evidence appraisal, reconsideration, stakeholder evaluation and independent recommendation.
 
+**Lecture-capture transcript use case (retained 2026-12-07):** A lecture-capture transcript is another source for the same extraction: a technology-independent learning design an educator can implement elsewhere, including face-to-face, without reproducing the recording or a PRISM package. This use case is part of the January activity. It is not specified or implemented here.
+
 **Acceptance criterion (eventual implementation):** An educator unfamiliar with PRISM can use the extracted specification to plan an alternative implementation without reproducing the original technology, while retaining the essential learning activities, dependencies, assessment and pedagogical intent evident in the source.
 
 **Experimental approach:** Use existing custom workflow functionality to compare extraction from an accepted but unrealised Learning Journey Design Page with extraction from a completed journey. Evaluate granularity, fidelity and usefulness to educators. Custom workflow authoring and evaluation are productive use of existing functionality and need not require a development sprint.
@@ -427,7 +429,7 @@ The extracted design should preserve educational intent, progression, learner ac
 
 **Boundaries:** No core application changes, formal schema adoption or dedicated integration work without separate authorisation and planning. Distinct from assisted brief development ([PB-FA-026](#pb-fa-026--assisted-brief-development-from-teaching-intention-to-learning-experience)) — that item helps authors *compose* a commission; this item *abstracts* a design from an accepted or completed journey. Distinct from unified Learning Journey shell delivery ([PB-FA-022](#pb-fa-022--learning-journey-continuity-contract)–[PB-FA-024](#pb-fa-024--unified-learning-journey-experience--compatibility)) and from Course Home reconciliation ([PB-FA-016](#pb-fa-016--course-home--course-assembly)). Not a runnable-package export substitute.
 
-**Readiness:** Proposed 2026-11-10; custom-workflow clarification 2026-11-23; source maturity and downstream reuse refined 2026-11-26 — **not sprint-allocated**. Not implemented.
+**Readiness:** Proposed 2026-11-10; custom-workflow clarification 2026-11-23; source maturity and downstream reuse refined 2026-11-26. Post-closure reconciliation (2026-12-07) retains this as January strategic work, still **not sprint-allocated** and not implemented.
 
 ### PB-FA-030 — Practice interaction surfaces
 
@@ -475,7 +477,7 @@ The extracted design should preserve educational intent, progression, learner ac
 
 ### PB-FA-032 — Situated Task v2 migration — structured progressive capture and pipeline alignment
 
-**Status:** **Delivered** — Sprint 107 **CLOSED — COMPLETE** (`S107-D04`, 2026-12-07). [Closure record](../development/sprints/2026-12-07-sprint-107-situated-task-v2/SPRINT-107-CLOSURE.md). New standalone and commissioned Situated Tasks use `s107_v1`. Stored workflows without that version stay monolithic.  
+**Status:** **Delivered and closed** — Sprint 107 **CLOSED — COMPLETE** (`S107-D04`, 2026-12-07). [Closure record](../development/sprints/2026-12-07-sprint-107-situated-task-v2/SPRINT-107-CLOSURE.md). Confirmed again in the 2026-12-07 post-closure reconciliation. No further work. New standalone and commissioned Situated Tasks use `s107_v1`. Stored workflows without that version stay monolithic. Acceptance evidence, architectural decisions, and `S107-AD-001` stand.  
 **Type:** Authoring pipeline & structured-capture architectural alignment.  
 **Also called:** Situated Task v2 migration. This is the home for that migration. Do not open a second Situated Task pipeline item.  
 **Plan:** [SPRINT-107-PLAN.md](../development/sprints/2026-12-07-sprint-107-situated-task-v2/SPRINT-107-PLAN.md)
@@ -709,6 +711,13 @@ Running `node --test --test-concurrency=4 tests/*.test.js` at committed HEAD (`2
 
 **2026-11-30 assurance note:** the Northbridge demonstration fixes were checked with focused suites only. The same pre-existing failures were seen again and not investigated, including `learner-renderer-vnext-compose-a5` and three Practice presentation assertions (`Purpose-driven editorial furniture`, Practice Design Page shape, integrated-performance double-counting). Outstanding assurance work. Not a Northbridge defect.
 
+**Sprint 107 closure reconciliation (2026-12-07):** The Sprint 107 closure pack reported two failures. Tests and production code were not changed for this note. The earlier baseline records above remain. These two are additional observations from that pack, recorded in [SPRINT-107-CLOSURE.md](../development/sprints/2026-12-07-sprint-107-situated-task-v2/SPRINT-107-CLOSURE.md):
+
+1. `2. LJ prompt guidance contains Situated Task centre-of-gravity discriminator` in `tests/s92-situated-task-slice3-lj-commission.test.js` expects the sentence `facilitated workshop reasoning remains Interactive` in `TEMPLATES.learning_commissions`. That sentence is not in `lib/learning-journey-sibling-prompts.js`. Sprint 107 did not edit that file.
+2. `5. Hybrid: placed alongside sections; unplaced in consolidated record region` in `tests/s92-situated-task-record-placement-page-kind.test.js` failed its order assertion. The test builds its own page. Sprint 107 did not edit the learner renderer.
+
+The closure pack otherwise passed 167 tests and identified no Sprint 107 regression. Do not weaken either test to clear this item.
+
 ### PB-FA-038 — Mandatory selection declaration enforcement for newly authored captures
 
 **Status:** **Open — recorded 2026-11-27 (S104-D09), not sprint-allocated.**
@@ -758,37 +767,37 @@ Duplicating a workflow now creates a complete, independent copy: definition, bri
 
 ### PB-FA-044 — Northbridge Exhibit A correlation coefficient (deferred editorial repair)
 
-**Status:** **Confirmed defect — deferred. Do not edit the accepted exemplar before Connect More. Not sprint-allocated.**
+**Status:** **Open — minor outstanding correction. Not sprint-allocated.**
 
-**Classification:** confirmed defect.
+**Classification:** confirmed defect, retained as a minor correction.
 
-The accepted Northbridge Economics Learning Journey states the Exhibit A Pearson correlation as approximately **−0.87**. The coefficient for that synthetic dataset is **−0.86**. After Connect More, correct the exemplar's Exhibit A and any learner-facing statements that repeat −0.87. Do not regenerate the journey and do not change it for the demonstration.
+The accepted Northbridge Economics Learning Journey states the Exhibit A Pearson correlation as approximately **−0.87**. The coefficient for that synthetic dataset is **−0.86**. Correct the exemplar's Exhibit A and any learner-facing statements that repeat −0.87 when that text is next edited. Do not regenerate the journey for this correction. Post-closure reconciliation (2026-12-07) leaves the defect as recorded.
 
 ### PB-FA-045 — Structured incoming artefact references on commissioned workflows
 
-**Status:** **Open — potential improvement, recorded 2026-11-30. Not sprint-allocated. Not a demonstrated Northbridge defect.**
+**Status:** **Open — unallocated — low priority.** Potential architectural refinement, recorded 2026-11-30. Not a demonstrated functional defect. Not sprint-allocated.
 
 **Classification:** potential improvement.
 
-A commissioned child workflow is not given its declared incoming `artefact_references` as structured intake. `commissionToIntakeEnvelope` carries artefacts the commission produces. Northbridge Practice authoring and review recognise an incoming reference only when `{commission_id}.{elicitation_id}` appears in specification text, which was sufficient for the accepted journey. The same gap applies to every commissioned consumer, including Situated Task. A later improvement could pass the declared references through intake once. Sprint 107 did not add that intake; Situated Task consumers stayed on the existing brief and Design Page bring-forward (`S107-D04`). Producer-side declaration of an artefact the component itself elicits is delivered with [PB-FA-046](#pb-fa-046--situated-task-producer-side-artefact-elicitation-guidance). Do not treat this as required for the demonstration.
+A commissioned child workflow is not given its declared incoming `artefact_references` as structured intake. `commissionToIntakeEnvelope` carries artefacts the commission produces. Northbridge Practice authoring and review recognise an incoming reference only when `{commission_id}.{elicitation_id}` appears in specification text, which was sufficient for the accepted journey. The same gap applies to every commissioned consumer, including Situated Task. A later improvement could pass the declared references through intake once. Sprint 107 did not add that intake; Situated Task consumers stayed on the existing brief and Design Page bring-forward (`S107-D04`). Existing commissioning and bring-forward were successfully exercised in Northbridge, including the two Sprint 107 re-commissions. Producer-side declaration of an artefact the component itself elicits is closed with [PB-FA-046](#pb-fa-046--situated-task-producer-side-artefact-elicitation-guidance). Post-closure reconciliation (2026-12-07) retains this item as low priority.
 
 ### PB-FA-046 — Situated Task producer-side artefact elicitation guidance
 
-**Status:** **Delivered with [PB-FA-032](#pb-fa-032--situated-task-v2-migration--structured-progressive-capture-and-pipeline-alignment)** — Sprint 107 **CLOSED — COMPLETE** (`S107-D04`, 2026-12-07).
+**Status:** **Closed — delivered through [PB-FA-032](#pb-fa-032--situated-task-v2-migration--structured-progressive-capture-and-pipeline-alignment).** Sprint 107 **CLOSED — COMPLETE** (`S107-D04`, 2026-12-07). No separate implementation is required.
 
-**Classification:** outstanding assurance, now discharged. This was the producer-side slice of the Situated Task v2 migration, not a separate Journal design.
+**Classification:** outstanding assurance, discharged. This was the producer-side slice of the Situated Task v2 migration, not a separate Journal design.
 
-Learning Return on a progressive Situated Task receives the existing elicitation composer. The assembler copies `record.entries[].artefact` (`elicitation_id`, `response_kind: constructed_text`) onto the published page. Live acceptance of two re-commissioned Northbridge tasks confirmed producer identity, persistence of new responses, and downstream consumption. Incoming references the task only displays stay in [PB-FA-045](#pb-fa-045--structured-incoming-artefact-references-on-commissioned-workflows). Not a Northbridge defect.
+Learning Return on a progressive Situated Task receives the existing producer declaration. Deterministic assembly copies `record.entries[].artefact` (`elicitation_id`, `response_kind: constructed_text`) onto the published page. Live acceptance of two re-commissioned Northbridge tasks confirmed the Journal path: producer identity, persistence of new responses, access to earlier learner work, and downstream consumption. Post-closure reconciliation (2026-12-07) closes this item on that evidence. Incoming references the task only displays stay in [PB-FA-045](#pb-fa-045--structured-incoming-artefact-references-on-commissioned-workflows). Not a Northbridge defect.
 
 ### PB-FA-047 — Learning Journey editorial image orchestration
 
-**Status:** **Outstanding — open and unallocated.** Open potential improvement, recorded 2026-11-30. Not a Northbridge defect. Left unallocated by Sprint 106 (`S106-D07`) and left open by Sprint 107 closure (`S107-D04`). Not part of the delivered Situated Task v2 migration.
+**Status:** **Reserved for next week's vibe coding day.** This is the intended next substantive development activity. Open potential improvement, recorded 2026-11-30. Not a Northbridge defect. Left unallocated by Sprint 106 (`S106-D07`) and left open by Sprint 107 closure (`S107-D04`). Post-closure reconciliation (2026-12-07) reserves it, including visual storytelling in the assembled journey. Do not commence investigation, detailed sprint planning, or implementation until that session. Do not open Sprint 108 for it now. Not part of the delivered Situated Task v2 migration.
 
 **Classification:** potential improvement.
 
 Northbridge C1, a Situated Task, omitted its editorial opening because that product's Design Page prompt commissioned one only when extra pedagogical visuals were required. That prompt defect is fixed and live-accepted: a newly authored Situated Design Page always commissions an editorial opening, separately from instructional visuals. The accepted exemplar was not regenerated for this record.
 
-What remains is orchestration, not that prompt. A Learning Journey commissions its own editorial opening, and Expository, Practice, Assessment Pack and Situated Task may each commission `editorial_opening_image` as well. Those policies differ (Practice may generate, skip or omit; the journey and Expository favour generate; Situated now always generates). The assembled shell has no single rule for which decorative openings the learner sees. A later pass should decide that once, without merging decorative openings into instructional graphics and without editing Northbridge for the demonstration. This is not the Situated Task pipeline migration ([PB-FA-032](#pb-fa-032--situated-task-v2-migration--structured-progressive-capture-and-pipeline-alignment)) and not the Journal reference work ([PB-FA-045](#pb-fa-045--structured-incoming-artefact-references-on-commissioned-workflows), [PB-FA-046](#pb-fa-046--situated-task-producer-side-artefact-elicitation-guidance)). **Do not begin under Sprint 106 or Sprint 107.**
+What remains is orchestration and visual storytelling, not that prompt. A Learning Journey commissions its own editorial opening, and Expository, Practice, Assessment Pack and Situated Task may each commission `editorial_opening_image` as well. Those policies differ (Practice may generate, skip or omit; the journey and Expository favour generate; Situated now always generates). The assembled shell has no single rule for which decorative openings the learner sees. The reserved session should decide that once, without merging decorative openings into instructional graphics and without editing Northbridge for the demonstration. This is not the Situated Task pipeline migration ([PB-FA-032](#pb-fa-032--situated-task-v2-migration--structured-progressive-capture-and-pipeline-alignment)) and not the Journal reference work ([PB-FA-045](#pb-fa-045--structured-incoming-artefact-references-on-commissioned-workflows), [PB-FA-046](#pb-fa-046--situated-task-producer-side-artefact-elicitation-guidance)). **Do not begin under Sprint 106 or Sprint 107, and do not begin before the reserved session.**
 
 ### PB-FA-048 — Generation Failure Recovery and Diagnostics
 
@@ -808,7 +817,7 @@ What remains is orchestration, not that prompt. A Learning Journey commissions i
 
 ### PB-FA-049 — Non-LJ accepted-capture persistence on validation failure (assurance)
 
-**Status:** **Open — unallocated.** Architectural assurance only, recorded 2026-12-07. Left open by Sprint 106 closure (`S106-D07`) and by Sprint 107 closure (`S107-D04`). Do not treat delivery of PB-FA-048, or PB-FA-032, as a fix. Progressive Situated Tasks refuse a durable accept of an invalid capture. That rule does not close this item for other families or for legacy Situated pastes.
+**Status:** **Open — unallocated — low priority.** Architectural assurance only, recorded 2026-12-07. Left open by Sprint 106 closure (`S106-D07`) and by Sprint 107 closure (`S107-D04`). Do not treat delivery of PB-FA-048, or PB-FA-032, as a fix. Progressive Situated Tasks refuse a durable accept of an invalid capture. That rule does not close this item for other families or for legacy Situated pastes. Post-closure reconciliation (2026-12-07): there are currently no other PRISM users, and the product owner's legacy workflows have been deleted, so there is no immediate requirement for retrospective compatibility work. Retain the recorded issue for future assurance review, particularly before wider adoption.
 
 **Classification:** architectural assurance / consistency debt.
 
@@ -1127,7 +1136,7 @@ These IDs are **no longer live planning items**. Historical detail remains in pr
 
 ## Related
 
-- Programme pointer: [docs/sprints/NEXT-SPRINT.md](../sprints/NEXT-SPRINT.md) — **No sprint open. Sprint 107 CLOSED — COMPLETE (`S107-D04`). Do not start a next sprint from this note.**  
+- Programme pointer: [docs/sprints/NEXT-SPRINT.md](../sprints/NEXT-SPRINT.md) — **No sprint open. Sprint 107 CLOSED — COMPLETE (`S107-D04`).** PB-FA-047 is reserved for next week's vibe coding day and is not started. Do not open Sprint 108 from this note.  
 - Architectural policy: [S103-D01 — Learning Journey-first architecture](../development/sprints/2026-11-20-sprint-102-learning-journey-owned-outcomes/decisions.md#s103-d01--learning-journey-first-architecture) — **Accepted**; commissioning alignment verified in Sprint 103  
 - Alpha close: [SPRINT-82-CLOSURE.md](../development/sprints/2026-09-01-sprint-82-maths-entry-and-alpha-completion/SPRINT-82-CLOSURE.md) · [S82-D04](../development/sprints/2026-09-01-sprint-82-maths-entry-and-alpha-completion/decisions.md#s82-d04--alpha-development-complete)  
 - Legacy notes (non-planning): [ideas.md](ideas.md) · [known-issues.md](known-issues.md) · [future-directions.md](future-directions.md)  

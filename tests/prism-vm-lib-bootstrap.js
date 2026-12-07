@@ -71,6 +71,7 @@ const DEFAULT_LIBS = [
   "lib/learning-journey-sibling-prompts.js",
   "lib/situated-task-design-page.js",
   "lib/situated-task-sibling-prompts.js",
+  "lib/situated-task-assemble.js",
   "lib/episode-plan-v1-vocabulary.js",
   "lib/episode-plan-v1-archetype-grammar.js",
   "lib/episode-plan-population-contract.js",
@@ -154,6 +155,7 @@ function runPrismLibScriptsInSandbox(sandbox, repoRoot, libs, options) {
       "PrismLearningJourneySiblingPrompts",
       "PRISM_SITUATED_TASK_DESIGN_PAGE",
       "PrismSituatedTaskSiblingPrompts",
+      "PRISM_SITUATED_TASK_ASSEMBLE",
       "PRISM_EPISODE_PLAN_V1_VOCABULARY",
       "PRISM_EPISODE_PLAN_V1_ARCHETYPE_GRAMMAR",
       "PRISM_EPISODE_PLAN_POPULATION",
@@ -491,6 +493,9 @@ function loadPrismAppJsTestApi(options) {
     Array.isArray(opts.libs) && opts.libs.length ? opts.libs.slice() : PEDAGOGICAL_ICON_LIBS.slice();
   if (Array.isArray(opts.extraLibs) && opts.extraLibs.length) {
     libs = libs.concat(opts.extraLibs);
+  }
+  if (libs.indexOf("lib/situated-task-assemble.js") === -1) {
+    libs.push("lib/situated-task-assemble.js");
   }
   runPrismLibScriptsInSandbox(sandbox, root, libs, {
     skipLearnerRendererVNextInject: !!opts.skipLearnerRendererVNextInject,

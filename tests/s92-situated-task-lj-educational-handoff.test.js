@@ -186,7 +186,9 @@ test("live resolveStepPromptText materialises commission handoff into Situation 
 
   const designResolved = api.resolveStepPromptText(designStep, wf);
   assert.ok(designResolved && designResolved.text);
-  assert.match(designResolved.text, /standalone vs commissioned handoff/i);
-  assert.match(designResolved.text, /honour it/i);
+  assert.match(designResolved.text, /editorial realisation/);
+  assert.match(designResolved.text, /LEARNER-FACING BRING-FORWARD/);
+  assert.doesNotMatch(designResolved.text, /Learners should conduct the investigation designed previously/);
+  assert.doesNotMatch(designResolved.text, /The investigation question and plan come directly from c6/);
   assert.doesNotMatch(designResolved.text, /learner-state transfer is provided/i);
 });

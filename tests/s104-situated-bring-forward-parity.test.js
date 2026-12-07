@@ -132,7 +132,7 @@ test("commissioned Situated Task Design Page receives the shared bring-forward r
   // Same-chat stage: Stages 1-4 own the brief. The Design Page gets the rule only.
   assert.equal(countHeading(text, "COMMISSION SPECIFICATION"), 0);
   assert.equal(countHeading(text, HONOUR_HEADING), 0);
-  assert.match(text, /You are producing the Situated Task Design Page for PRISM/);
+  assert.match(text, /editorial realisation/);
 
   // Idempotent and stored body untouched.
   assert.equal(api.resolveStepPromptText(dp, wf).text, text);

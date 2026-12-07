@@ -6112,6 +6112,28 @@
     return null;
   }
 
+  function resolveSituatedTaskAssembleLib() {
+    var roots = [];
+    if (typeof globalThis !== "undefined") roots.push(globalThis);
+    if (typeof window !== "undefined") roots.push(window);
+    if (typeof self !== "undefined") roots.push(self);
+    var i;
+    for (i = 0; i < roots.length; i += 1) {
+      if (roots[i] && roots[i].PRISM_SITUATED_TASK_ASSEMBLE) {
+        return roots[i].PRISM_SITUATED_TASK_ASSEMBLE;
+      }
+    }
+    if (typeof require === "function") {
+      try {
+        return require("./lib/situated-task-assemble.js");
+      } catch (_err) {}
+      try {
+        return require("../lib/situated-task-assemble.js");
+      } catch (_err2) {}
+    }
+    return null;
+  }
+
   function isSituatedTaskWorkflow(wf) {
     return firstClassPromptRoute(wf) === "situated_task";
   }
@@ -6120,17 +6142,81 @@
     return firstClassPublishRoute(wf) === "situated_task_page";
   }
 
+  function isSituatedLearningReturnStep(step) {
+    var cid = String((step && (step.canonical_step_id || step.canonicalStepId)) || "")
+      .trim()
+      .toLowerCase();
+    var title = String((step && step.title) || "")
+      .trim()
+      .toLowerCase();
+    return cid === "step_situated_learning_return" || title === "learning return";
+  }
+
+  function readSituatedProgressiveCaptureVersion(wf) {
+    if (!wf || typeof wf !== "object") return "";
+    var assembleLib = resolveSituatedTaskAssembleLib();
+    if (assembleLib && typeof assembleLib.readProgressiveCaptureVersion === "function") {
+      return String(assembleLib.readProgressiveCaptureVersion(wf) || "").trim();
+    }
+    var outSpec = wf.outputSpec && typeof wf.outputSpec === "object" ? wf.outputSpec : null;
+    var seed = wf.deliverySeed && typeof wf.deliverySeed === "object" ? wf.deliverySeed : null;
+    var brief =
+      wf.workflowBriefResolution && typeof wf.workflowBriefResolution === "object"
+        ? wf.workflowBriefResolution
+        : null;
+    var resolved =
+      brief && brief.resolvedFactors && typeof brief.resolvedFactors === "object"
+        ? brief.resolvedFactors
+        : null;
+    return String(
+      (outSpec && (outSpec.progressiveCaptureVersion || outSpec.progressive_capture_version)) ||
+        (seed && (seed.progressive_capture_version || seed.progressiveCaptureVersion)) ||
+        (resolved &&
+          (resolved.progressive_capture_version || resolved.progressiveCaptureVersion)) ||
+        wf.progressive_capture_version ||
+        wf.progressiveCaptureVersion ||
+        ""
+    ).trim();
+  }
+
+  function isProgressiveSituatedTaskWorkflowActive(wf) {
+    if (!wf || typeof wf !== "object") return false;
+    if (!isSituatedTaskWorkflow(wf) && !workflowRecordIsSituatedTask(wf)) return false;
+    var assembleLib = resolveSituatedTaskAssembleLib();
+    if (assembleLib && typeof assembleLib.isProgressiveSituatedTaskWorkflow === "function") {
+      return assembleLib.isProgressiveSituatedTaskWorkflow(wf) === true;
+    }
+    return readSituatedProgressiveCaptureVersion(wf) === "s107_v1";
+  }
+
+  function situatedProgressiveStageOrder() {
+    var assembleLib = resolveSituatedTaskAssembleLib();
+    if (assembleLib && Array.isArray(assembleLib.STAGE_ORDER) && assembleLib.STAGE_ORDER.length) {
+      return assembleLib.STAGE_ORDER;
+    }
+    return ["situation", "activity", "support", "learning_return", "design_page"];
+  }
+
+  function resolveProgressiveSituatedTaskStageForStep(step, wf) {
+    if (!isProgressiveSituatedTaskWorkflowActive(wf)) return "";
+    var siblingLib = resolveSituatedTaskSiblingPromptsLib();
+    if (!siblingLib || typeof siblingLib.resolveStageFromStepIdentity !== "function") return "";
+    var stage = siblingLib.resolveStageFromStepIdentity(step || {});
+    if (situatedProgressiveStageOrder().indexOf(stage) === -1) return "";
+    return stage;
+  }
+
   function resolveSituatedTaskSiblingPromptBodyForStep(step, wf) {
     if (!isSituatedTaskWorkflow(wf) && !workflowRecordIsSituatedTask(wf)) return "";
     var siblingLib = resolveSituatedTaskSiblingPromptsLib();
     if (!siblingLib || typeof siblingLib.resolveTemplate !== "function") return "";
+    var progressive = isProgressiveSituatedTaskWorkflowActive(wf);
+    var stage = siblingLib.resolveStageFromStepIdentity
+      ? siblingLib.resolveStageFromStepIdentity(step || {})
+      : "";
     return String(
-      siblingLib.resolveTemplate(step || {}) ||
-        siblingLib.resolveTemplate(
-          siblingLib.resolveStageFromStepIdentity
-            ? siblingLib.resolveStageFromStepIdentity(step || {})
-            : ""
-        ) ||
+      siblingLib.resolveTemplate(step || {}, { progressive: progressive }) ||
+        siblingLib.resolveTemplate(stage, { progressive: progressive }) ||
         ""
     ).trim();
   }
@@ -6631,7 +6717,7 @@
    * requires constructed-text artefacts, instruct the owning learner-facing stage to declare them.
    * Interactive / Practice → DLA response_fulfilment binding.
    * Expository → Design Page learner_artefacts.produces[] (shared contract; not activities).
-   * Situated Task → Design Page situated_learning.record.entries[].artefact binding.
+   * Situated Task → Learning Return record.entries[].artefact, copied onto situated_learning.record.entries[].
    * Empty when not required or product cannot host the declaration.
    */
   function composeCommissionedLearnerArtefactProducerInstruction(wf) {
@@ -6680,8 +6766,8 @@
       );
     } else if (isSituatedTask) {
       lines.push(
-        "For EACH required elicitation_id below, bind the corresponding situated_learning.record.entries[] item on the Design Page:",
-        '- Add artefact: { elicitation_id: \"<exact id>\", response_kind: \"constructed_text\" } (with optional label/prompt) onto the matching situated_learning.record.entries[] entry.',
+        "For EACH required elicitation_id below, bind the corresponding Learning Return record.entries[] item. Assembly copies that binding onto situated_learning.record.entries[].",
+        '- Add artefact: { elicitation_id: \"<exact id>\", response_kind: \"constructed_text\" } (with optional label/prompt) onto the matching record.entries[] entry.',
         "- Preserve elicitation_id EXACTLY as listed (spelling and case).",
         "- Keep situated_learning.record.entries[].entry_id stable and learner-meaningful; do NOT invent Interactive activities[] or persistence fields.",
         "- The record entry must collect authentic learner wording; do not summarise, invent, or auto-improve the contribution.",
@@ -7035,9 +7121,12 @@
     // Situated Task Design Page is the learner-copy stage of a same-chat workflow. Stages 1–4
     // already carry the commission brief, so it receives only the shared bring-forward rule.
     var stDpBringForward = isCommissionBringForwardOnlyStep(step, wf);
-    if (!wp4 && !wp5 && !stDpBringForward) return raw;
+    var stLearningReturnProducer =
+      isProgressiveSituatedTaskWorkflowActive(wf) && isSituatedLearningReturnStep(step);
+    if (!wp4 && !wp5 && !stDpBringForward && !stLearningReturnProducer) return raw;
     var opts = options && typeof options === "object" ? options : {};
-    var brief = stDpBringForward ? "" : composeCommissionedOriginalBrief(wf);
+    var brief =
+      stDpBringForward || stLearningReturnProducer ? "" : composeCommissionedOriginalBrief(wf);
     var blocks = [];
     if (wp4 || wp5) blocks.push(composeCommissionedContextHonourInstruction(wf));
     if (wp5 || stDpBringForward) {
@@ -7067,6 +7156,10 @@
     ) {
       var dpArtefactInstruction = composeCommissionedLearnerArtefactProducerInstruction(wf);
       if (dpArtefactInstruction) blocks.push(dpArtefactInstruction);
+    }
+    if (stLearningReturnProducer) {
+      var lrArtefactInstruction = composeCommissionedLearnerArtefactProducerInstruction(wf);
+      if (lrArtefactInstruction) blocks.push(lrArtefactInstruction);
     }
     Array.prototype.push.apply(blocks, composeCommissionNativePlanningBlocks(wf, step));
     if (opts.originalBriefTokenPresent) {
@@ -8097,6 +8190,12 @@
       return { ok: true, skipped: true };
     }
     var opts = options && typeof options === "object" ? options : {};
+    if (isProgressiveSituatedTaskWorkflowActive(wf)) {
+      return revalidateProgressiveSituatedTaskCapturesAfterHydration(
+        String(wf.id || (typeof workflowOrId === "string" ? workflowOrId : "") || "").trim(),
+        opts
+      );
+    }
     state.workflowRunWorkloadFeasibilityWarnings =
       state.workflowRunWorkloadFeasibilityWarnings || {};
     var steps = Array.isArray(wf.steps) ? wf.steps : [];
@@ -8134,6 +8233,702 @@
       clearToastConditionState(buildWorkloadToastDedupeKey(wf.id, sid));
     }
     return { ok: true, warnings: warnings };
+  }
+
+  function collectAcceptedProgressiveSituatedTaskStageCaptures(wf, options) {
+    var out = {};
+    var stepIdByStage = {};
+    var rawByStage = {};
+    if (!wf || typeof wf !== "object") {
+      return { captures: out, stepIdByStage: stepIdByStage, rawByStage: rawByStage };
+    }
+    var opts = options && typeof options === "object" ? options : {};
+    var includeDesignPage = opts.includeDesignPage === true;
+    var externalCaptures = opts.captures && typeof opts.captures === "object" ? opts.captures : null;
+    var externalRaw =
+      opts.capturesRaw && typeof opts.capturesRaw === "object" ? opts.capturesRaw : null;
+    var ignoreLiveInvalidation = !!externalCaptures || opts.ignoreLiveInvalidation === true;
+    var siblingLib = resolveSituatedTaskSiblingPromptsLib();
+    var steps = Array.isArray(wf.steps) ? wf.steps : [];
+    var preloaded =
+      !externalCaptures && wf.stageCaptures && typeof wf.stageCaptures === "object"
+        ? wf.stageCaptures
+        : null;
+    if (preloaded) {
+      Object.keys(preloaded).forEach(function (k) {
+        if (!includeDesignPage && k === "design_page") return;
+        var parsedPre = parseLearningJourneyStageJsonLoose(preloaded[k]);
+        if (parsedPre) out[k] = parsedPre;
+      });
+    }
+    var i;
+    for (i = 0; i < steps.length; i += 1) {
+      var s = steps[i];
+      if (!s || typeof s !== "object") continue;
+      var stage =
+        siblingLib && typeof siblingLib.resolveStageFromStepIdentity === "function"
+          ? siblingLib.resolveStageFromStepIdentity(s)
+          : "";
+      if (!stage) continue;
+      if (!includeDesignPage && stage === "design_page") continue;
+      var sid = String(s.id || "").trim();
+      if (sid) stepIdByStage[stage] = sid;
+      if (!ignoreLiveInvalidation && sid) {
+        if (
+          (state.workflowRunLjInvalidatedSteps && state.workflowRunLjInvalidatedSteps[sid]) ||
+          (state.workflowRunLjStageValidation && state.workflowRunLjStageValidation[sid]) ||
+          (state.workflowRunGenerationInability && state.workflowRunGenerationInability[sid]) ||
+          (stage === "design_page" &&
+            state.workflowRunPageValidation &&
+            state.workflowRunPageValidation[sid])
+        ) {
+          delete out[stage];
+          continue;
+        }
+      }
+      var raw = "";
+      if (externalCaptures || externalRaw) {
+        if (sid && externalRaw && externalRaw[sid]) raw = String(externalRaw[sid]);
+        if (!raw && sid && externalCaptures && externalCaptures[sid]) {
+          raw = String(externalCaptures[sid]);
+        }
+      } else if (sid && typeof readWorkflowRunCaptureTextForStepId === "function") {
+        try {
+          raw = readWorkflowRunCaptureTextForStepId(sid);
+        } catch (_readErr) {
+          raw = "";
+        }
+      }
+      if (!raw && !externalCaptures && s.capturedOutput) {
+        raw = String(s.capturedOutput);
+      }
+      if (String(raw || "").trim()) {
+        rawByStage[stage] = String(raw);
+        var ext = extractLearningJourneyProgressiveStageJson(raw);
+        if (ext.ok && ext.parsed) out[stage] = ext.parsed;
+        else delete out[stage];
+      }
+    }
+    return { captures: out, stepIdByStage: stepIdByStage, rawByStage: rawByStage };
+  }
+
+  function invalidateDownstreamSituatedTaskStages(wf, fromStageIndex, options) {
+    if (!wf || typeof wf !== "object" || !isProgressiveSituatedTaskWorkflowActive(wf)) {
+      return { ok: false, invalidatedStepIds: [] };
+    }
+    var opts = options && typeof options === "object" ? options : {};
+    var idx = Number(fromStageIndex);
+    if (!isFinite(idx) || idx < 0) return { ok: false, invalidatedStepIds: [] };
+    var order = situatedProgressiveStageOrder();
+    var wid = String(wf.id || "").trim();
+    var steps = Array.isArray(wf.steps) ? wf.steps : [];
+    var sourceStageName = order[idx] || "upstream";
+    var downstreamStepIds = [];
+    var i;
+    for (i = 0; i < steps.length; i += 1) {
+      var st = steps[i];
+      if (!st || !st.id) continue;
+      var stStage = resolveProgressiveSituatedTaskStageForStep(st, wf);
+      var stIdx = order.indexOf(stStage);
+      if (stIdx > idx) downstreamStepIds.push(String(st.id).trim());
+    }
+    if (wid && downstreamStepIds.length) {
+      // This run-capture epoch does not purge generation diagnostic history.
+      if (typeof bumpWorkflowRunClearEpoch === "function") bumpWorkflowRunClearEpoch(wid);
+      if (typeof invalidateWorkflowRunCapturePersistChains === "function") {
+        invalidateWorkflowRunCapturePersistChains(wid);
+      }
+    }
+    state.workflowRunLjInvalidatedSteps = state.workflowRunLjInvalidatedSteps || {};
+    state.workflowRunLjStageValidation = state.workflowRunLjStageValidation || {};
+    var store = wid && typeof loadWorkflowRunStateStore === "function" ? loadWorkflowRunStateStore() : null;
+    var rec = store && wid && store[wid] && typeof store[wid] === "object" ? store[wid] : null;
+    var storeMutated = false;
+    var liSteps = typeof getWorkflowStepElements === "function" ? getWorkflowStepElements() : [];
+    downstreamStepIds.forEach(function (dsid) {
+      if (!dsid) return;
+      var hadDownstreamState = !!(
+        (state.workflowRunCapturedOutputs && String(state.workflowRunCapturedOutputs[dsid] || "").trim()) ||
+        (state.workflowRunCapturedOutputsRaw &&
+          String(state.workflowRunCapturedOutputsRaw[dsid] || "").trim()) ||
+        (state.workflowRunCaptureRefs && state.workflowRunCaptureRefs[dsid]) ||
+        (state.workflowRunStepCompleted && state.workflowRunStepCompleted[dsid]) ||
+        (rec &&
+          ((rec.capturedOutputs && rec.capturedOutputs[dsid]) ||
+            (rec.capturedOutputsRaw && rec.capturedOutputsRaw[dsid]) ||
+            (rec.captureRefs && rec.captureRefs[dsid]) ||
+            (rec.stepCompleted && rec.stepCompleted[dsid])))
+      );
+      if (state.workflowRunCapturedOutputs) delete state.workflowRunCapturedOutputs[dsid];
+      if (state.workflowRunCapturedOutputsRaw) delete state.workflowRunCapturedOutputsRaw[dsid];
+      if (state.workflowRunCaptureRefs) delete state.workflowRunCaptureRefs[dsid];
+      if (state.workflowRunStepCompleted) delete state.workflowRunStepCompleted[dsid];
+      if (state.workflowRunPageValidation) delete state.workflowRunPageValidation[dsid];
+      if (state.workflowRunStrictJsonValidation) delete state.workflowRunStrictJsonValidation[dsid];
+      if (state.workflowRunLjStageValidation) delete state.workflowRunLjStageValidation[dsid];
+      if (state.workflowRunWorkloadFeasibilityWarnings) {
+        delete state.workflowRunWorkloadFeasibilityWarnings[dsid];
+      }
+      if (hadDownstreamState) {
+        state.workflowRunLjInvalidatedSteps[dsid] =
+          "Upstream stage " + sourceStageName + " changed; re-run this step.";
+      } else {
+        delete state.workflowRunLjInvalidatedSteps[dsid];
+      }
+      if (opts.clearDom !== false && liSteps.length) {
+        var li =
+          liSteps.find(function (node) {
+            return String(node.getAttribute("data-step-id") || "").trim() === dsid;
+          }) || null;
+        if (li) {
+          var ta = li.querySelector('[data-field="runStepOutput"]');
+          if (ta && ta.value) ta.value = "";
+          if (typeof updateRunStepOutputStatus === "function") updateRunStepOutputStatus(li);
+        }
+      }
+      if (rec) {
+        if (rec.capturedOutputs && Object.prototype.hasOwnProperty.call(rec.capturedOutputs, dsid)) {
+          delete rec.capturedOutputs[dsid];
+          storeMutated = true;
+        }
+        if (
+          rec.capturedOutputsRaw &&
+          Object.prototype.hasOwnProperty.call(rec.capturedOutputsRaw, dsid)
+        ) {
+          delete rec.capturedOutputsRaw[dsid];
+          storeMutated = true;
+        }
+        if (rec.captureRefs && Object.prototype.hasOwnProperty.call(rec.captureRefs, dsid)) {
+          delete rec.captureRefs[dsid];
+          storeMutated = true;
+        }
+        if (rec.stepCompleted && Object.prototype.hasOwnProperty.call(rec.stepCompleted, dsid)) {
+          delete rec.stepCompleted[dsid];
+          storeMutated = true;
+        }
+      }
+    });
+    if (wf.stageCaptures && typeof wf.stageCaptures === "object") {
+      for (i = idx + 1; i < order.length; i += 1) delete wf.stageCaptures[order[i]];
+    }
+    if (storeMutated && wid && typeof saveWorkflowRunStateStore === "function") {
+      try {
+        saveWorkflowRunStateStore(store, {
+          source: "invalidateDownstreamSituatedTaskStages",
+          workflowId: wid
+        });
+      } catch (_storeErr) {}
+    }
+    if (wid && state.workflowRunUnsavedByWorkflow && state.workflowRunUnsavedByWorkflow[wid]) {
+      downstreamStepIds.forEach(function (dsid) {
+        delete state.workflowRunUnsavedByWorkflow[wid][dsid];
+      });
+    }
+    clearCachedLearningJourneyAssembledSnapshotForWorkflow(wid);
+    return { ok: true, invalidatedStepIds: downstreamStepIds, sourceStage: sourceStageName };
+  }
+
+  function situatedDownstreamWasInvalidated(wf, stageIdx) {
+    if (!wf || !state.workflowRunLjInvalidatedSteps) return false;
+    var order = situatedProgressiveStageOrder();
+    var steps = Array.isArray(wf.steps) ? wf.steps : [];
+    var i;
+    for (i = 0; i < steps.length; i += 1) {
+      var st = steps[i];
+      if (!st || !st.id) continue;
+      var stage = resolveProgressiveSituatedTaskStageForStep(st, wf);
+      var idx = order.indexOf(stage);
+      if (idx > stageIdx && state.workflowRunLjInvalidatedSteps[String(st.id).trim()]) return true;
+    }
+    return false;
+  }
+
+  function rejectProgressiveSituatedTaskStageCapture(wf, sid, stageName, stageIdx) {
+    if (state.workflowRunWorkloadFeasibilityWarnings) {
+      delete state.workflowRunWorkloadFeasibilityWarnings[sid];
+    }
+    clearToastConditionState(buildWorkloadToastDedupeKey(wf && wf.id, sid));
+    if (state.workflowRunStepCompleted && state.workflowRunStepCompleted[sid]) {
+      delete state.workflowRunStepCompleted[sid];
+    }
+    if (state.workflowRunCaptureRefs && state.workflowRunCaptureRefs[sid]) {
+      delete state.workflowRunCaptureRefs[sid];
+    }
+    if (wf && wf.stageCaptures && typeof wf.stageCaptures === "object") {
+      delete wf.stageCaptures[stageName];
+    }
+    if (stageIdx < 4) {
+      invalidateDownstreamSituatedTaskStages(wf, stageIdx, {});
+    } else if (wf) {
+      clearCachedLearningJourneyAssembledSnapshotForWorkflow(wf.id);
+    }
+  }
+
+  function parseAndValidateProgressiveSituatedTaskStageCapture(raw, step, wf, options) {
+    var assembleLib = resolveSituatedTaskAssembleLib();
+    var stage = resolveProgressiveSituatedTaskStageForStep(step, wf);
+    if (!assembleLib || !stage) {
+      return {
+        ok: false,
+        errors: ["situated_stage_validator_unavailable"],
+        message: "Situated Task stage validator is unavailable."
+      };
+    }
+    var opts = options && typeof options === "object" ? options : {};
+    var order = situatedProgressiveStageOrder();
+    var stageIdx = order.indexOf(stage);
+    var collected = collectAcceptedProgressiveSituatedTaskStageCaptures(wf, {
+      includeDesignPage: true,
+      captures: opts.captures,
+      capturesRaw: opts.capturesRaw
+    });
+    var upstream = collected.captures || {};
+    var missing = [];
+    var u;
+    for (u = 0; u < stageIdx; u += 1) {
+      if (!upstream[order[u]]) missing.push(order[u]);
+    }
+    if (missing.length) {
+      return {
+        ok: false,
+        errors: missing.map(function (name) {
+          return "missing_upstream_stage:" + name;
+        }),
+        message: "Earlier Situated Task stage is missing or not accepted: " + missing.join(", ")
+      };
+    }
+    var validator = null;
+    var validatorOptions = { situation: upstream.situation || null };
+    if (stage === "situation") validator = assembleLib.validateSituationPartial;
+    else if (stage === "activity") validator = assembleLib.validateActivityPartial;
+    else if (stage === "support") validator = assembleLib.validateSupportPartial;
+    else if (stage === "learning_return") validator = assembleLib.validateLearningReturnPartial;
+    else if (stage === "design_page") {
+      validator = assembleLib.validateDesignPagePartial;
+      validatorOptions.learningReturn = upstream.learning_return || null;
+    }
+    if (typeof validator !== "function") {
+      return { ok: false, errors: ["unknown_situated_stage"], message: "Unknown Situated Task stage." };
+    }
+    var gate = validator(raw, validatorOptions);
+    if (!gate || !gate.ok) {
+      var gateErrors = (gate && gate.errors) || ["invalid_situated_stage_capture"];
+      return {
+        ok: false,
+        errors: gateErrors,
+        message: gateErrors.join("; ")
+      };
+    }
+    var warnings = [];
+    var assembledPage = null;
+    if (stage === "design_page") {
+      var partials = {
+        situation: upstream.situation,
+        activity: upstream.activity,
+        support: upstream.support,
+        learning_return: upstream.learning_return,
+        design_page: gate.value
+      };
+      var commission = readWorkflowCommissionContext(wf);
+      var assembled = assembleLib.assembleSituatedTaskPageFromPartials(partials, {
+        requiredLearnerArtefacts: commission.requiredLearnerArtefacts || []
+      });
+      if (!assembled || !assembled.ok) {
+        var asmErrors = (assembled && assembled.errors) || ["situated_task_assembly_failed"];
+        return { ok: false, errors: asmErrors, message: asmErrors.join("; ") };
+      }
+      assembledPage = assembled.page;
+      appendSituatedTaskWorkloadFeasibilityWarnings(assembledPage, warnings, wf);
+    }
+    return {
+      ok: true,
+      errors: [],
+      warnings: warnings,
+      parsed: gate.value,
+      page: assembledPage,
+      json: JSON.stringify(gate.value, null, 2),
+      message: ""
+    };
+  }
+
+  function clearDurableSituatedStageCapture(wf, sid) {
+    var widClr = String((wf && wf.id) || "").trim();
+    if (!widClr || !sid || typeof loadWorkflowRunStateStore !== "function") return;
+    var stClr = loadWorkflowRunStateStore();
+    var recClr = stClr && stClr[widClr] ? stClr[widClr] : null;
+    if (!recClr) return;
+    if (recClr.capturedOutputs) delete recClr.capturedOutputs[sid];
+    if (recClr.capturedOutputsRaw) delete recClr.capturedOutputsRaw[sid];
+    if (recClr.captureRefs) delete recClr.captureRefs[sid];
+    if (recClr.stepCompleted) delete recClr.stepCompleted[sid];
+    if (typeof saveWorkflowRunStateStore === "function") {
+      try {
+        saveWorkflowRunStateStore(stClr, {
+          source: "progressiveSituatedStageCleared",
+          workflowId: widClr
+        });
+      } catch (_eClr) {}
+    }
+  }
+
+  function applyProgressiveSituatedTaskCaptureLifecycle(spec) {
+    var wf = spec.wf;
+    var sid = spec.sid;
+    var stage = spec.stage;
+    var stageIdx = spec.stageIdx;
+    var rawText = String(spec.raw || "");
+    var captureChanged =
+      !workflowRunCaptureJsonSemanticallyEquivalent(spec.prevStoredRaw, rawText) ||
+      !workflowRunCaptureJsonSemanticallyEquivalent(spec.prevStoredFinal, spec.finalizedCapture);
+    state.workflowRunLjStageValidation = state.workflowRunLjStageValidation || {};
+    state.workflowRunLjInvalidatedSteps = state.workflowRunLjInvalidatedSteps || {};
+    if (!String(rawText || "").trim()) {
+      if (state.workflowRunGenerationInability) delete state.workflowRunGenerationInability[sid];
+      clearProgressiveGenerationRecoveryState(sid);
+      delete state.workflowRunLjStageValidation[sid];
+      if (state.workflowRunWorkloadFeasibilityWarnings) {
+        delete state.workflowRunWorkloadFeasibilityWarnings[sid];
+      }
+      if (stage === "design_page" && state.workflowRunPageValidation) {
+        delete state.workflowRunPageValidation[sid];
+      }
+      if (state.workflowRunStepCompleted && state.workflowRunStepCompleted[sid]) {
+        delete state.workflowRunStepCompleted[sid];
+      }
+      if (state.workflowRunCaptureRefs && state.workflowRunCaptureRefs[sid]) {
+        delete state.workflowRunCaptureRefs[sid];
+      }
+      if (wf.stageCaptures && typeof wf.stageCaptures === "object") delete wf.stageCaptures[stage];
+      if (captureChanged || String(spec.prevStoredRaw || "").trim()) {
+        clearDurableSituatedStageCapture(wf, sid);
+        if (stageIdx < 4) invalidateDownstreamSituatedTaskStages(wf, stageIdx, {});
+        else clearCachedLearningJourneyAssembledSnapshotForWorkflow(wf.id);
+      }
+      return;
+    }
+    var recoveryMod = getGenerationFailureRecoveryMod();
+    var inabilityReport =
+      recoveryMod && typeof recoveryMod.recognizeGenerationInabilityReport === "function"
+        ? recoveryMod.recognizeGenerationInabilityReport(rawText)
+        : null;
+    if (inabilityReport && inabilityReport.recognized) {
+      state.workflowRunGenerationInability = state.workflowRunGenerationInability || {};
+      state.workflowRunGenerationInability[sid] = inabilityReport.parsed || true;
+      delete state.workflowRunLjStageValidation[sid];
+      if (state.workflowRunStrictJsonValidation) delete state.workflowRunStrictJsonValidation[sid];
+      if (stage === "design_page" && state.workflowRunPageValidation) {
+        delete state.workflowRunPageValidation[sid];
+      }
+      rejectProgressiveSituatedTaskStageCapture(wf, sid, stage, stageIdx);
+      noteProgressiveLearningJourneyGenerationOutcome({
+        wf: wf,
+        stepRow: spec.stepRow,
+        li: spec.li,
+        stepId: sid,
+        source: spec.source,
+        stageId: stage,
+        classification: "inability_report",
+        submittedResponse: rawText,
+        findings: {
+          message: String((inabilityReport.parsed && inabilityReport.parsed.summary) || ""),
+          errors: [],
+          validator_id: "generation_inability_report",
+          validator_version: null
+        },
+        inabilityReport: inabilityReport,
+        downstreamInvalidated: situatedDownstreamWasInvalidated(wf, stageIdx)
+      });
+      return;
+    }
+    if (state.workflowRunGenerationInability) delete state.workflowRunGenerationInability[sid];
+    var gate = parseAndValidateProgressiveSituatedTaskStageCapture(rawText, spec.stepRow, wf);
+    if (!gate || !gate.ok) {
+      var errMsg = String(
+        (gate && (gate.message || (gate.errors || []).join("; "))) ||
+          "Invalid Situated Task stage capture."
+      );
+      state.workflowRunLjStageValidation[sid] = errMsg;
+      if (state.workflowRunWorkloadFeasibilityWarnings) {
+        delete state.workflowRunWorkloadFeasibilityWarnings[sid];
+      }
+      clearToastConditionState(buildWorkloadToastDedupeKey(wf && wf.id, sid));
+      if (stage === "design_page") {
+        state.workflowRunPageValidation = state.workflowRunPageValidation || {};
+        state.workflowRunPageValidation[sid] = errMsg;
+      }
+      if (state.workflowRunStepCompleted && state.workflowRunStepCompleted[sid]) {
+        delete state.workflowRunStepCompleted[sid];
+      }
+      if (state.workflowRunCaptureRefs && state.workflowRunCaptureRefs[sid]) {
+        delete state.workflowRunCaptureRefs[sid];
+      }
+      if (wf.stageCaptures && typeof wf.stageCaptures === "object") delete wf.stageCaptures[stage];
+      if (stageIdx < 4) invalidateDownstreamSituatedTaskStages(wf, stageIdx, {});
+      else clearCachedLearningJourneyAssembledSnapshotForWorkflow(wf.id);
+      noteProgressiveLearningJourneyGenerationOutcome({
+        wf: wf,
+        stepRow: spec.stepRow,
+        li: spec.li,
+        stepId: sid,
+        source: spec.source,
+        stageId: stage,
+        classification: "validation_failure",
+        submittedResponse: rawText,
+        findings: {
+          message: errMsg,
+          errors: gate && Array.isArray(gate.errors) ? gate.errors.slice() : [],
+          validator_id: "progressive_situated_stage",
+          validator_version: null
+        },
+        downstreamInvalidated: situatedDownstreamWasInvalidated(wf, stageIdx)
+      });
+      return;
+    }
+    clearProgressiveGenerationRecoveryState(sid);
+    delete state.workflowRunLjStageValidation[sid];
+    delete state.workflowRunLjInvalidatedSteps[sid];
+    if (state.workflowRunStrictJsonValidation) delete state.workflowRunStrictJsonValidation[sid];
+    if (stage === "design_page" && state.workflowRunPageValidation) {
+      delete state.workflowRunPageValidation[sid];
+    }
+    if (gate.json && spec.ta && gate.json !== spec.raw) {
+      spec.ta.value = gate.json;
+      state.workflowRunCapturedOutputsRaw[sid] = gate.json;
+      state.workflowRunCapturedOutputs[sid] = gate.json;
+    }
+    wf.stageCaptures = wf.stageCaptures && typeof wf.stageCaptures === "object" ? wf.stageCaptures : {};
+    wf.stageCaptures[stage] = gate.parsed;
+    if (stageIdx < 4 && captureChanged && String(spec.prevStoredRaw || "").trim()) {
+      invalidateDownstreamSituatedTaskStages(wf, stageIdx, {});
+    }
+    if (stage === "design_page") {
+      var stageWarnings = Array.isArray(gate.warnings) ? gate.warnings : [];
+      if (stageWarnings.length) {
+        var joined = stageWarnings.join("\n\n");
+        state.workflowRunWorkloadFeasibilityWarnings =
+          state.workflowRunWorkloadFeasibilityWarnings || {};
+        state.workflowRunWorkloadFeasibilityWarnings[sid] = joined;
+        notifyWorkloadAdvisoryToast(wf && wf.id, sid, joined, {
+          fromHydration: !!(spec.options && (spec.options.fromHydration || spec.options.source === "hydration"))
+        });
+      } else if (state.workflowRunWorkloadFeasibilityWarnings) {
+        delete state.workflowRunWorkloadFeasibilityWarnings[sid];
+        clearToastConditionState(buildWorkloadToastDedupeKey(wf && wf.id, sid));
+      }
+    } else if (state.workflowRunWorkloadFeasibilityWarnings) {
+      delete state.workflowRunWorkloadFeasibilityWarnings[sid];
+    }
+  }
+
+  function revalidateProgressiveSituatedTaskCapturesAfterHydration(workflowId, options) {
+    var wid = String(workflowId || "").trim();
+    if (!wid) return { ok: false, skipped: true };
+    var wf = findWorkflowById(wid);
+    if (!wf || !isProgressiveSituatedTaskWorkflowActive(wf)) return { ok: true, skipped: true };
+    var opts = options && typeof options === "object" ? options : {};
+    state.workflowRunLjStageValidation = state.workflowRunLjStageValidation || {};
+    state.workflowRunLjInvalidatedSteps = state.workflowRunLjInvalidatedSteps || {};
+    state.workflowRunPageValidation = state.workflowRunPageValidation || {};
+    state.workflowRunWorkloadFeasibilityWarnings = state.workflowRunWorkloadFeasibilityWarnings || {};
+    var steps = Array.isArray(wf.steps) ? wf.steps : [];
+    var stepByStage = {};
+    steps.forEach(function (st) {
+      var sg = resolveProgressiveSituatedTaskStageForStep(st, wf);
+      if (sg && st && st.id) stepByStage[sg] = st;
+    });
+    var priorValid = true;
+    var results = {};
+    situatedProgressiveStageOrder().forEach(function (stage) {
+      var st = stepByStage[stage];
+      if (!st || !st.id) return;
+      var sid = String(st.id).trim();
+      var raw =
+        (opts.capturesRaw && opts.capturesRaw[sid]) ||
+        (opts.captures && opts.captures[sid]) ||
+        (state.workflowRunCapturedOutputsRaw && state.workflowRunCapturedOutputsRaw[sid]) ||
+        (state.workflowRunCapturedOutputs && state.workflowRunCapturedOutputs[sid]) ||
+        "";
+      if (!String(raw || "").trim()) {
+        delete state.workflowRunLjStageValidation[sid];
+        delete state.workflowRunWorkloadFeasibilityWarnings[sid];
+        if (stage === "design_page") delete state.workflowRunPageValidation[sid];
+        priorValid = false;
+        results[stage] = { ok: false, empty: true };
+        return;
+      }
+      if (!priorValid) {
+        state.workflowRunLjStageValidation[sid] =
+          "Upstream stage missing or invalid; re-validate after fixing earlier stages.";
+        delete state.workflowRunWorkloadFeasibilityWarnings[sid];
+        if (stage === "design_page") {
+          state.workflowRunPageValidation[sid] = state.workflowRunLjStageValidation[sid];
+        }
+        if (state.workflowRunStepCompleted) delete state.workflowRunStepCompleted[sid];
+        results[stage] = { ok: false, blockedByUpstream: true };
+        return;
+      }
+      var check = parseAndValidateProgressiveSituatedTaskStageCapture(raw, st, wf, {
+        captures: opts.captures,
+        capturesRaw: opts.capturesRaw,
+        fromHydration: true
+      });
+      if (!check.ok) {
+        state.workflowRunLjStageValidation[sid] = String(
+          check.message || (check.errors || []).join("; ") || "Invalid stage capture"
+        );
+        delete state.workflowRunWorkloadFeasibilityWarnings[sid];
+        if (stage === "design_page") {
+          state.workflowRunPageValidation[sid] = state.workflowRunLjStageValidation[sid];
+        }
+        if (state.workflowRunStepCompleted) delete state.workflowRunStepCompleted[sid];
+        priorValid = false;
+        results[stage] = { ok: false, errors: check.errors || [] };
+      } else {
+        delete state.workflowRunLjStageValidation[sid];
+        delete state.workflowRunLjInvalidatedSteps[sid];
+        if (stage === "design_page") delete state.workflowRunPageValidation[sid];
+        var stageWarnings = Array.isArray(check.warnings) ? check.warnings.slice() : [];
+        if (stage === "design_page" && stageWarnings.length) {
+          var joinedStageWarn = stageWarnings.join("\n\n");
+          state.workflowRunWorkloadFeasibilityWarnings[sid] = joinedStageWarn;
+          notifyWorkloadAdvisoryToast(wf.id, sid, joinedStageWarn, { fromHydration: true });
+        } else {
+          delete state.workflowRunWorkloadFeasibilityWarnings[sid];
+          clearToastConditionState(buildWorkloadToastDedupeKey(wf.id, sid));
+        }
+        results[stage] = { ok: true, warnings: stageWarnings };
+      }
+    });
+    return { ok: priorValid, results: results };
+  }
+
+  function readAcceptedSituatedTaskPageFromWorkflow(wf, options) {
+    var workflow = wf && typeof wf === "object" ? wf : null;
+    if (!workflow || !isProgressiveSituatedTaskWorkflowActive(workflow)) {
+      return { ok: false, code: "not_progressive_situated_task", callsModel: true };
+    }
+    var assembleLib = resolveSituatedTaskAssembleLib();
+    if (!assembleLib || typeof assembleLib.assembleSituatedTaskPageFromPartials !== "function") {
+      return { ok: false, code: "situated_assemble_module_unavailable", callsModel: true };
+    }
+    var opts = options && typeof options === "object" ? options : {};
+    var collected = collectAcceptedProgressiveSituatedTaskStageCaptures(workflow, {
+      includeDesignPage: true,
+      captures: opts.captures,
+      capturesRaw: opts.capturesRaw
+    });
+    var stagePartials = collected.captures || {};
+    var stageStepIds = collected.stepIdByStage || {};
+    var useLiveStateGuards = !opts.captures && !opts.capturesRaw;
+    var order = situatedProgressiveStageOrder();
+    var missingStages = [];
+    var staleStages = [];
+    var sIdx;
+    for (sIdx = 0; sIdx < order.length; sIdx += 1) {
+      var stName = order[sIdx];
+      var stSid = stageStepIds[stName] || "";
+      if (
+        useLiveStateGuards &&
+        stSid &&
+        state.workflowRunLjInvalidatedSteps &&
+        state.workflowRunLjInvalidatedSteps[stSid]
+      ) {
+        staleStages.push(stName);
+        continue;
+      }
+      if (
+        useLiveStateGuards &&
+        stSid &&
+        ((state.workflowRunLjStageValidation && state.workflowRunLjStageValidation[stSid]) ||
+          (stName === "design_page" &&
+            state.workflowRunPageValidation &&
+            state.workflowRunPageValidation[stSid]))
+      ) {
+        return {
+          ok: false,
+          code: "invalid_progressive_stage:" + stName,
+          errors: ["invalid_progressive_stage:" + stName],
+          callsModel: true,
+          progressive: true
+        };
+      }
+      if (!stagePartials[stName]) missingStages.push(stName);
+    }
+    if (staleStages.length) {
+      return {
+        ok: false,
+        code: "stale_progressive_stages:" + staleStages.join(","),
+        errors: staleStages.map(function (n) {
+          return "stale_stage:" + n;
+        }),
+        callsModel: true,
+        progressive: true
+      };
+    }
+    if (
+      stagePartials.design_page &&
+      typeof assembleLib.isMonolithicSituatedTaskDesignPageShape === "function" &&
+      assembleLib.isMonolithicSituatedTaskDesignPageShape(stagePartials.design_page)
+    ) {
+      return {
+        ok: false,
+        code: "monolithic_capture_rejected_for_progressive_workflow",
+        errors: ["monolithic_capture_rejected_for_progressive_workflow"],
+        callsModel: true,
+        progressive: true
+      };
+    }
+    if (missingStages.length) {
+      return {
+        ok: false,
+        code: "missing_progressive_stages:" + missingStages.join(","),
+        errors: missingStages.map(function (n) {
+          return "missing_stage:" + n;
+        }),
+        callsModel: true,
+        progressive: true
+      };
+    }
+    var commission = readWorkflowCommissionContext(workflow);
+    var assembled = assembleLib.assembleSituatedTaskPageFromPartials(stagePartials, {
+      requiredLearnerArtefacts: commission.requiredLearnerArtefacts || []
+    });
+    if (!assembled || !assembled.ok || !assembled.page) {
+      return {
+        ok: false,
+        code: "situated_task_assembly_failed",
+        errors: (assembled && assembled.errors) || ["situated_task_assembly_failed"],
+        callsModel: true,
+        progressive: true
+      };
+    }
+    return {
+      ok: true,
+      page: assembled.page,
+      warnings: assembled.warnings || [],
+      progressive: true,
+      callsModel: false
+    };
+  }
+
+  function composeSituatedTaskAuthoritativeStageHandoffToken(wf, stepRow) {
+    if (!isProgressiveSituatedTaskWorkflowActive(wf)) return "";
+    var assembleLib = resolveSituatedTaskAssembleLib();
+    var siblingLib = resolveSituatedTaskSiblingPromptsLib();
+    if (
+      !assembleLib ||
+      typeof assembleLib.buildAuthoritativeStageHandoffSection !== "function" ||
+      !siblingLib ||
+      typeof siblingLib.resolveStageFromStepIdentity !== "function"
+    ) {
+      return "";
+    }
+    var targetStage = siblingLib.resolveStageFromStepIdentity(stepRow || {});
+    if (!targetStage || targetStage === "situation") return "";
+    var stored = collectAcceptedProgressiveSituatedTaskStageCaptures(wf, {
+      includeDesignPage: false
+    }).captures;
+    return assembleLib.buildAuthoritativeStageHandoffSection(targetStage, stored);
   }
 
   function composeLearningJourneyAuthoritativeStageHandoffToken(wf, stepRow) {
@@ -10038,7 +10833,9 @@
           : "",
       AUTHORITATIVE_STAGE_HANDOFF: isProgressiveLearningJourneyWorkflowActive(wf)
         ? composeLearningJourneyAuthoritativeStageHandoffToken(wf, step)
-        : ""
+        : isProgressiveSituatedTaskWorkflowActive(wf)
+          ? composeSituatedTaskAuthoritativeStageHandoffToken(wf, step)
+          : ""
     };
     if (cfg.defaultPromptVariables && typeof cfg.defaultPromptVariables === "object") {
       Object.keys(cfg.defaultPromptVariables).forEach(function (k) {
@@ -13026,6 +13823,9 @@
     if (resolveProgressiveLearningJourneyStageForStep(step, wf)) {
       return true;
     }
+    if (resolveProgressiveSituatedTaskStageForStep(step, wf)) {
+      return true;
+    }
     var outputName = String((step && step.outputName) || "")
       .trim()
       .toLowerCase()
@@ -13060,6 +13860,14 @@
       outputName === "learning_journey_page"
     ) {
       allowed.push("learning_journey_stage");
+    }
+    if (
+      outputName === "situated_situation" ||
+      outputName === "situated_activity" ||
+      outputName === "situated_support" ||
+      outputName === "situated_learning_return"
+    ) {
+      allowed.push("situated_task_stage");
     }
     // Learning Journey Design Page is an ordinary shared page (artifact_type "page")
     // even when the step output name remains learning_journey_page.
@@ -14832,6 +15640,22 @@
       );
     }
     if (workflowRecordIsSituatedTask(workflowEarly) || isSituatedTaskWorkflow(workflowEarly)) {
+      var earlyStOpts = options && typeof options === "object" ? options : {};
+      if (isProgressiveSituatedTaskWorkflowActive(workflowEarly)) {
+        var fromProgressiveSituated = readAcceptedSituatedTaskPageFromWorkflow(workflowEarly, {
+          captures: earlyStOpts.captures,
+          capturesRaw: earlyStOpts.capturesRaw
+        });
+        if (fromProgressiveSituated && fromProgressiveSituated.ok && fromProgressiveSituated.page) {
+          return attachLearnerPageIdentityFromWorkflow(fromProgressiveSituated.page, workflowEarly);
+        }
+        throw new Error(
+          "Situated Task Design Page required" +
+            (fromProgressiveSituated && fromProgressiveSituated.code
+              ? ": " + fromProgressiveSituated.code
+              : "")
+        );
+      }
       var stDesignModEarly = resolveSituatedTaskDesignPageLib();
       if (
         page &&
@@ -20878,6 +21702,29 @@
         ok: true,
         errors: [],
         warnings: Array.isArray(progStrict.warnings) ? progStrict.warnings.slice() : []
+      };
+    }
+    if (
+      workflow &&
+      step &&
+      (isSituatedTaskWorkflow(workflow) || workflowRecordIsSituatedTask(workflow)) &&
+      resolveProgressiveSituatedTaskStageForStep(step, workflow)
+    ) {
+      var stProgStrict = parseAndValidateProgressiveSituatedTaskStageCapture(raw, step, workflow);
+      if (!stProgStrict || !stProgStrict.ok) {
+        return {
+          ok: false,
+          errors: (stProgStrict && stProgStrict.errors) || ["invalid_situated_stage_capture"],
+          message:
+            (stProgStrict && (stProgStrict.message || (stProgStrict.errors || []).join("; "))) ||
+            "Invalid Situated Task stage capture",
+          warnings: []
+        };
+      }
+      return {
+        ok: true,
+        errors: [],
+        warnings: Array.isArray(stProgStrict.warnings) ? stProgStrict.warnings.slice() : []
       };
     }
     if (
@@ -30028,6 +30875,12 @@
       steps: family.steps,
       firstClassLocal: true,
       firstClassIdentity: family.identity,
+      outputSpec: family.outputSpec ? JSON.parse(JSON.stringify(family.outputSpec)) : null,
+      progressiveCaptureVersion: String(
+        (family.deliverySeed && family.deliverySeed.progressive_capture_version) ||
+          (family.outputSpec && family.outputSpec.progressiveCaptureVersion) ||
+          ""
+      ).trim(),
       sourceMaterial: String(seed.sourceMaterial || envelope.specificationText || "").trim(),
       commissionIntake: {
         productId: intakeResult.productId,
@@ -34703,8 +35556,14 @@
       (isLearningJourneyWorkflow(wf) || workflowRecordIsLearningJourney(wf)) &&
       resolveProgressiveLearningJourneyStageForStep(stepRow, wf)
     );
+    var isProgStStepForSync = !!(
+      wf &&
+      stepRow &&
+      resolveProgressiveSituatedTaskStageForStep(stepRow, wf)
+    );
     if (
       !isProgLjStepForSync &&
+      !isProgStStepForSync &&
       !partialPostEpisodePlanStep &&
       !episodePlanStep &&
       (outputName === "page" || (stepRow && isWorkflowStepDesignPageRow(stepRow)))
@@ -34725,7 +35584,12 @@
           gamCtx
         );
       }
-    } else if (!isProgLjStepForSync && !partialPostEpisodePlanStep && !episodePlanStep) {
+    } else if (
+      !isProgLjStepForSync &&
+      !isProgStStepForSync &&
+      !partialPostEpisodePlanStep &&
+      !episodePlanStep
+    ) {
       var parsedPage = tryParseWorkflowArtefactJson(raw);
       if (parsedPage && String(parsedPage.artifact_type || "").toLowerCase() === "page") {
         var pageComposeFallback = applyPageCompositionValidationForCapturedPage(li, raw);
@@ -35081,6 +35945,25 @@
       }
       }
     }
+    if (isProgStStepForSync) {
+      applyProgressiveSituatedTaskCaptureLifecycle({
+        wf: wf,
+        stepRow: stepRow,
+        li: li,
+        sid: sid,
+        source: source,
+        raw: raw,
+        ta: ta,
+        finalizedCapture: finalizedCapture,
+        prevStoredRaw: prevStoredRaw,
+        prevStoredFinal: prevStoredFinal,
+        stage: resolveProgressiveSituatedTaskStageForStep(stepRow, wf),
+        stageIdx: situatedProgressiveStageOrder().indexOf(
+          resolveProgressiveSituatedTaskStageForStep(stepRow, wf)
+        ),
+        options: options
+      });
+    }
     applySharedGenerationRecoveryForStoreableStep({
       wf: wf,
       stepRow: stepRow,
@@ -35089,7 +35972,7 @@
       source: source,
       raw: raw,
       capturesRunOutput: isWorkflowStepRunCaptureProducer(stepRow || {}, wf || {}),
-      progressive: isProgLjStepForSync
+      progressive: isProgLjStepForSync || isProgStStepForSync
     });
     updateRunStepOutputStatus(li);
     var liveFinalNow =
@@ -35166,6 +36049,10 @@
         (isWorkflowStepDesignPageRow(stepRow) ||
           !!resolveProgressiveLearningJourneyStageForStep(stepRow, wf)) &&
         (isLearningJourneyWorkflow(wf) || workflowRecordIsLearningJourney(wf));
+      var situatedProgressiveBlocked =
+        hasBlockingValidationError &&
+        stepRow &&
+        !!resolveProgressiveSituatedTaskStageForStep(stepRow, wf);
       // Inability reports are never accepted artefacts. Ordinary invalid captures
       // on non-LJ families keep their existing persistence (PB-FA-049).
       var inabilityBlocksAcceptedPersist = !!(
@@ -35174,6 +36061,7 @@
       var shouldPersist =
         (captureChanged || !captureDurablyCurrent) &&
         !ljDesignPageBlocked &&
+        !situatedProgressiveBlocked &&
         !inabilityBlocksAcceptedPersist &&
         (!hasBlockingValidationError || hasNonEmptyAcceptedCaptureNow);
       if (shouldPersist) {
@@ -45465,10 +46353,20 @@
       ) {
         // Situated Task Design Page is GPT same-chat synthesis — not Interactive pageEnrichmentV2.
         var stDesignLib = resolveSituatedTaskDesignPageLib();
-        var stCopyNotes =
-          stDesignLib && typeof stDesignLib.buildSituatedTaskDesignPageCopyInstructions === "function"
-            ? stDesignLib.buildSituatedTaskDesignPageCopyInstructions()
-            : "";
+        var stCopyNotes = "";
+        if (isProgressiveSituatedTaskWorkflowActive(wfForChain)) {
+          stCopyNotes = [
+            "Situated Task Design Page realises the accepted stage captures.",
+            "Return one fenced JSON object with title, sections, editorial_opening_image, record_placement, assembly_state, and section visuals only when a figure is warranted.",
+            "Do not emit situated_learning, activities, product_id, or page_synthesis.",
+            "Do not re-author the task, the record entries, or the elicitation ids."
+          ].join(" ");
+        } else if (
+          stDesignLib &&
+          typeof stDesignLib.buildSituatedTaskDesignPageCopyInstructions === "function"
+        ) {
+          stCopyNotes = stDesignLib.buildSituatedTaskDesignPageCopyInstructions();
+        }
         if (stCopyNotes) {
           lines.push(stCopyNotes);
         } else {
@@ -45577,7 +46475,11 @@
       }
     } else {
       var strictJsonKindForCopy = resolveStrictJsonWorkflowStepKind(step, wfForChain);
-      if (strictJsonKindForCopy || isProgressiveLearningJourneyWorkflowActive(wfForChain)) {
+      if (
+        strictJsonKindForCopy ||
+        isProgressiveLearningJourneyWorkflowActive(wfForChain) ||
+        isProgressiveSituatedTaskWorkflowActive(wfForChain)
+      ) {
         lines.push("");
         lines.push(
           "Copilot output contract: return one pretty-printed fenced JSON block (triple-backtick json fence, 2-space indentation). No prose before the fence. After the closing fence emit exactly one runner footer line in the exact format required for this step. No other text after the footer line. No minified single-line JSON."
@@ -45655,7 +46557,8 @@
           ? ensureDesignPageUpstreamBindingsForSteps(wfForChain.steps)
           : [];
       var isProgressiveLjHandoff = isProgressiveLearningJourneyWorkflowActive(wfForChain);
-      if (isProgressiveLjHandoff) {
+      var isProgressiveStHandoff = isProgressiveSituatedTaskWorkflowActive(wfForChain);
+      if (isProgressiveLjHandoff || isProgressiveStHandoff) {
         // Sprint 105 M2 — Progressive Learning Journey steps receive authoritative,
         // minimal structured upstream anchors via {{AUTHORITATIVE_STAGE_HANDOFF}};
         // do not bloat Copy prompts with raw full-JSON capture dumps or generic
@@ -62977,6 +63880,9 @@
       isWorkflowStepDesignPageRow(stepRow) &&
       (isSituatedTaskWorkflow(wf) || workflowRecordIsSituatedTask(wf))
     ) {
+      if (isProgressiveSituatedTaskWorkflowActive(wf)) {
+        return parseAndValidateProgressiveSituatedTaskStageCapture(raw, stepRow, wf);
+      }
       return parseSituatedTaskDesignPageCaptureForStorage(raw, wf);
     }
     if (
@@ -69435,7 +70341,15 @@
             stepRow && wf
               ? resolveProgressiveLearningJourneyStageForStep(stepRow, wf)
               : "";
-          if (storesArtefact && pageStructureStep && body && !progressiveLjStageNext) {
+          var progressiveStStageNext =
+            stepRow && wf ? resolveProgressiveSituatedTaskStageForStep(stepRow, wf) : "";
+          if (
+            storesArtefact &&
+            pageStructureStep &&
+            body &&
+            !progressiveLjStageNext &&
+            !progressiveStStageNext
+          ) {
             var episodePlanStep = !!(stepRow && isWorkflowStepDesignEpisodePlanRow(stepRow));
             var pageCaptureCheck = parseWorkflowRunPageStructureCaptureForStorage(
               body,
@@ -69597,6 +70511,50 @@
                 progNextGate.parsed,
                 progNextGate.upstream && progNextGate.upstream.learning_requirements
               );
+            }
+          } else if (progressiveStStageNext && body) {
+            state.workflowRunLjStageValidation = state.workflowRunLjStageValidation || {};
+            var stNextGate = parseAndValidateProgressiveSituatedTaskStageCapture(
+              body,
+              stepRow,
+              wf
+            );
+            if (!stNextGate || !stNextGate.ok) {
+              var stNextErrMsg = String(
+                (stNextGate && stNextGate.message) || "Situated Task stage capture is invalid."
+              );
+              if (sid) {
+                state.workflowRunLjStageValidation[sid] = stNextErrMsg;
+                if (progressiveStStageNext === "design_page") {
+                  state.workflowRunPageValidation = state.workflowRunPageValidation || {};
+                  state.workflowRunPageValidation[sid] = stNextErrMsg;
+                }
+                if (state.workflowRunWorkloadFeasibilityWarnings) {
+                  delete state.workflowRunWorkloadFeasibilityWarnings[sid];
+                }
+                if (state.workflowRunStepCompleted && state.workflowRunStepCompleted[sid]) {
+                  delete state.workflowRunStepCompleted[sid];
+                }
+              }
+              updateRunStepOutputStatus(currentLi);
+              showToast(stNextErrMsg, "error");
+              return;
+            }
+            if (sid) {
+              delete state.workflowRunLjStageValidation[sid];
+              if (state.workflowRunLjInvalidatedSteps) delete state.workflowRunLjInvalidatedSteps[sid];
+              if (progressiveStStageNext === "design_page" && state.workflowRunPageValidation) {
+                delete state.workflowRunPageValidation[sid];
+              }
+              var stNextWarnings = Array.isArray(stNextGate.warnings) ? stNextGate.warnings : [];
+              if (progressiveStStageNext === "design_page" && stNextWarnings.length) {
+                state.workflowRunWorkloadFeasibilityWarnings =
+                  state.workflowRunWorkloadFeasibilityWarnings || {};
+                state.workflowRunWorkloadFeasibilityWarnings[sid] = stNextWarnings.join("\n\n");
+              } else if (state.workflowRunWorkloadFeasibilityWarnings) {
+                delete state.workflowRunWorkloadFeasibilityWarnings[sid];
+              }
+              updateRunStepOutputStatus(currentLi);
             }
           } else {
           if (
@@ -71292,6 +72250,13 @@
     prismTestApi.isWorkflowStepRunCaptureProducer = isWorkflowStepRunCaptureProducer;
     prismTestApi.parseAndValidateProgressiveLearningJourneyStageCapture =
       parseAndValidateProgressiveLearningJourneyStageCapture;
+    prismTestApi.isProgressiveSituatedTaskWorkflowActive = isProgressiveSituatedTaskWorkflowActive;
+    prismTestApi.parseAndValidateProgressiveSituatedTaskStageCapture =
+      parseAndValidateProgressiveSituatedTaskStageCapture;
+    prismTestApi.invalidateDownstreamSituatedTaskStages = invalidateDownstreamSituatedTaskStages;
+    prismTestApi.revalidateProgressiveSituatedTaskCapturesAfterHydration =
+      revalidateProgressiveSituatedTaskCapturesAfterHydration;
+    prismTestApi.readAcceptedSituatedTaskPageFromWorkflow = readAcceptedSituatedTaskPageFromWorkflow;
     prismTestApi.invalidateDownstreamLearningJourneyStages =
       invalidateDownstreamLearningJourneyStages;
     prismTestApi.clearLearningJourneyRunDerivedMetadata = clearLearningJourneyRunDerivedMetadata;

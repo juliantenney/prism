@@ -143,6 +143,7 @@ function loadHarness() {
       "lib/prism-workflow-resources.js",
       "lib/generation-failure-recovery.js",
       "lib/generation-failure-diagnostics.js",
+      "lib/sprint38-visual-affordances.js",
       "lib/situated-task-assemble.js",
       "lib/situated-task-design-page.js",
       "lib/situated-task-sibling-prompts.js"
@@ -175,6 +176,18 @@ test("progressive prompts are stage-owned and shorter than the legacy essays", (
   assert.match(design, /editorial_opening_image/);
   assert.match(design, /editorial realisation/);
   assert.match(design, /Do not emit situated_learning/);
+  assert.match(design, /visual_affordance_schema_version "38\.4"/);
+  assert.match(design, /Omit all three otherwise/);
+  assert.match(design, /must_show\[\]/);
+  assert.match(design, /preferred_representation \(/);
+  assert.equal(design.split("Canonical section generate row example").length - 1, 1);
+  assert.equal(
+    prompts.resolveTemplate("design_page", { progressive: true }),
+    design
+  );
+  const legacyDesign = prompts.resolveTemplate("design_page");
+  assert.match(legacyDesign, /MANDATORY top-level fields/);
+  assert.doesNotMatch(legacyDesign, /When SOURCE \/ CONTEXT MATERIAL is present, copy the observations/);
   assert.doesNotMatch(prompts.resolveTemplate("situation"), /Stage 1 \(Situation\)/);
   assert.match(prompts.resolveTemplate("situation"), /CORE QUESTION/);
 });
@@ -195,6 +208,73 @@ test("handoff carries accepted decisions once and does not dump JSON", () => {
   assert.match(designHandoff, /Observe two live handovers/);
   assert.doesNotMatch(designHandoff, /Learner context:/);
   assert.equal(assemble.buildAuthoritativeStageHandoffSection("situation", captures), "");
+});
+
+test("progressive Design Page transports source verbatim and keeps it out of the handoff", async () => {
+  const loaded = loadHarness();
+  const api = loaded.api;
+  const corpus = [
+    "DATASET-E-SENTINEL",
+    "Town A: broadband adoption 18, revenue growth 1.1",
+    "Town B: broadband adoption 47, revenue growth 3.4"
+  ].join("\n");
+  const wf = progressiveWorkflow();
+  wf.workflowBriefResolution.resolvedFactors.source_context = corpus;
+  wf.workflowBriefResolution.initialBrief.sourceContext = "DIFFERENT-CORPUS-MUST-NOT-WIN";
+  api.setWorkflowsForTest([wf]);
+  api.setSelectedWorkflowIdForTest(wf.id);
+
+  const handoff = assemble.buildAuthoritativeStageHandoffSection("design_page", {
+    situation: situationCapture(),
+    activity: activityCapture(),
+    support: supportCapture(),
+    learning_return: learningReturnCapture()
+  });
+  assert.doesNotMatch(handoff, /DATASET-E-SENTINEL/);
+  assert.doesNotMatch(handoff, /Town A/);
+
+  const first = api.resolveStepPromptText(wf.steps[4], wf).text;
+  const second = api.resolveStepPromptText(wf.steps[4], wf).text;
+  assert.equal(first, second);
+  assert.equal(first.split(corpus).length - 1, 1);
+  assert.match(first, /SOURCE \/ CONTEXT MATERIAL\nDATASET-E-SENTINEL/);
+  assert.match(first, /Preserve its facts, figures, and values exactly/);
+  assert.match(first, /Use only the evidence this commission requires\. Preserve authoritative values exactly\./);
+  assert.doesNotMatch(first, /DIFFERENT-CORPUS-MUST-NOT-WIN/);
+  const handoffAt = first.indexOf("AUTHORITATIVE STAGE HANDOFF");
+  assert.ok(handoffAt > first.indexOf("DATASET-E-SENTINEL"));
+  assert.equal(first.slice(handoffAt).includes("DATASET-E-SENTINEL"), false);
+
+  const deliveredAgain = api.applyCommissionedOriginalBriefDelivery(first, wf.steps[4], wf, {});
+  assert.equal(deliveredAgain.split(corpus).length - 1, 1);
+  assert.doesNotMatch(api.resolveStepPromptText(wf.steps[1], wf).text, /DATASET-E-SENTINEL/);
+  assert.doesNotMatch(api.resolveStepPromptText(wf.steps[2], wf).text, /DATASET-E-SENTINEL/);
+
+  const bare = progressiveWorkflow();
+  api.setWorkflowsForTest([bare]);
+  api.setSelectedWorkflowIdForTest(bare.id);
+  const sourceFree = api.resolveStepPromptText(bare.steps[4], bare).text;
+  assert.doesNotMatch(sourceFree, /AUTHORITATIVE SHARED SOURCE MATERIAL/);
+  assert.doesNotMatch(sourceFree, /DATASET-E-SENTINEL/);
+  assert.match(sourceFree, /editorial realisation/);
+  assert.match(sourceFree, /must_show\[\]/);
+
+  const legacy = {
+    id: "wf-s107-legacy-source",
+    product: "situated_task",
+    ldCreateOutputType: "situated_task",
+    steps: wf.steps.map((step) => Object.assign({}, step, { id: "legacy-src-" + step.id })),
+    workflowBriefResolution: {
+      resolvedFactors: { topic: "Workplace handover observation", source_context: corpus },
+      initialBrief: { topic: "Workplace handover observation" }
+    }
+  };
+  api.setWorkflowsForTest([legacy]);
+  api.setSelectedWorkflowIdForTest(legacy.id);
+  const legacyDesign = api.resolveStepPromptText(legacy.steps[4], legacy).text;
+  assert.match(legacyDesign, /MANDATORY top-level fields/);
+  assert.doesNotMatch(legacyDesign, /DATASET-E-SENTINEL/);
+  assert.doesNotMatch(legacyDesign, /SOURCE \/ CONTEXT MATERIAL/);
 });
 
 test("new commissioned Situated Tasks receive s107_v1 and sibling families do not", () => {
@@ -246,8 +326,11 @@ test("production prompts, journal producer, bring-forward, assembly, recovery, a
   const design = api.resolveStepPromptText(wf.steps[4], wf);
   assert.match(design.text, /LEARNER-FACING BRING-FORWARD/);
   assert.match(design.text, /editorial_opening_image/);
+  assert.doesNotMatch(design.text, /AUTHORITATIVE SHARED SOURCE MATERIAL/);
   assert.doesNotMatch(design.text, /SHARED LEARNER ARTEFACT PRODUCER REQUIREMENT/);
   assert.doesNotMatch(design.text, /MANDATORY top-level fields/);
+  assert.match(design.text, /visual_affordance_schema_version "38\.4"/);
+  assert.match(design.text, /must_show\[\]/);
 
   const legacy = {
     id: "wf-s107-legacy",

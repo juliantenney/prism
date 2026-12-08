@@ -6404,6 +6404,28 @@
   }
 
   /**
+   * Established SOURCE / CONTEXT MATERIAL delivery. The corpus is copied
+   * verbatim from constituent source_context. Empty when no corpus is stored.
+   */
+  function composeAuthoritativeSharedSourceDeliveryBlock(sourceText) {
+    var source = String(sourceText || "").trim();
+    if (!source) return "";
+    return (
+      "SOURCE / CONTEXT MATERIAL\n" +
+      source +
+      "\n\n" +
+      [
+        "AUTHORITATIVE SHARED SOURCE MATERIAL",
+        "",
+        "The SOURCE / CONTEXT MATERIAL block is the authoritative shared source for this Learning Journey component.",
+        "Preserve its facts, figures, and values exactly. Do not invent replacement or approximate values.",
+        "Disclose content from this source in learner-facing outputs only as required by COMMISSION SPECIFICATION.",
+        "Do not dump the full shared source indiscriminately into learner-facing prose."
+      ].join("\n")
+    );
+  }
+
+  /**
    * Resolve locked shared source for an LJ-commissioned component GAM prompt.
    * Prefers the child's source_context; falls back to the parent LJ slot.
    * Returns "" for standalone workflows or when no source is stored.
@@ -6593,20 +6615,10 @@
     if (audience) parts.push("LEARNERS / AUDIENCE\n" + audience);
     // Shared source must come from the dedicated source_context slot — not from
     // commission Create inputs (which may embed COMMISSION SPECIFICATION prose).
-    var source = readAuthoritativeSharedSourceContext(seed, initial);
-    if (source) {
-      parts.push("SOURCE / CONTEXT MATERIAL\n" + source);
-      parts.push(
-        [
-          "AUTHORITATIVE SHARED SOURCE MATERIAL",
-          "",
-          "The SOURCE / CONTEXT MATERIAL block is the authoritative shared source for this Learning Journey component.",
-          "Preserve its facts, figures, and values exactly. Do not invent replacement or approximate values.",
-          "Disclose content from this source in learner-facing outputs only as required by COMMISSION SPECIFICATION.",
-          "Do not dump the full shared source indiscriminately into learner-facing prose."
-        ].join("\n")
-      );
-    }
+    var sourceBlock = composeAuthoritativeSharedSourceDeliveryBlock(
+      readAuthoritativeSharedSourceContext(seed, initial)
+    );
+    if (sourceBlock) parts.push(sourceBlock);
     var constraints = String(
       seed.constraints || initial.scopeConstraints || (wf && wf.scopeAndConstraints) || ""
     ).trim();
@@ -7037,6 +7049,17 @@
    * They receive only the shared bring-forward rule. Strict Design Page identity —
    * never the looser output-name "page" match used by Practice v2 Episode Plan rows.
    */
+  function isSituatedDesignPageStep(step) {
+    if (!step) return false;
+    var cid = String(step.canonical_step_id || step.canonicalStepId || "")
+      .trim()
+      .toLowerCase();
+    var title = String(step.title || "")
+      .trim()
+      .toLowerCase();
+    return cid === "step_design_page" || title === "design page";
+  }
+
   function isCommissionBringForwardOnlyStep(step, wf) {
     if (!step || !wf) return false;
     var cid = String(step.canonical_step_id || step.canonicalStepId || "")
@@ -7118,16 +7141,31 @@
     if (!raw) return raw;
     var wp4 = isCommissionContextDeliveryStep(step, wf);
     var wp5 = isCommissionLearnerFacingCopyStep(step, wf);
-    // Situated Task Design Page is the learner-copy stage of a same-chat workflow. Stages 1–4
-    // already carry the commission brief, so it receives only the shared bring-forward rule.
+    // Situated Task Design Page is the learner-copy stage. Commissioned pages receive the
+    // shared bring-forward rule. Progressive Design Page also receives the constituent
+    // source corpus, separate from the compact educational handoff.
     var stDpBringForward = isCommissionBringForwardOnlyStep(step, wf);
     var stLearningReturnProducer =
       isProgressiveSituatedTaskWorkflowActive(wf) && isSituatedLearningReturnStep(step);
-    if (!wp4 && !wp5 && !stDpBringForward && !stLearningReturnProducer) return raw;
+    var progressiveDesignSource = "";
+    if (isProgressiveSituatedTaskWorkflowActive(wf) && isSituatedDesignPageStep(step)) {
+      var sourceCtx = readWorkflowCommissionContext(wf);
+      progressiveDesignSource = composeAuthoritativeSharedSourceDeliveryBlock(
+        readAuthoritativeSharedSourceContext(sourceCtx.seed, sourceCtx.initial)
+      );
+      if (progressiveDesignSource) {
+        progressiveDesignSource +=
+          "\n\nUse only the evidence this commission requires. Preserve authoritative values exactly.";
+      }
+    }
+    if (!wp4 && !wp5 && !stDpBringForward && !stLearningReturnProducer && !progressiveDesignSource) {
+      return raw;
+    }
     var opts = options && typeof options === "object" ? options : {};
     var brief =
       stDpBringForward || stLearningReturnProducer ? "" : composeCommissionedOriginalBrief(wf);
     var blocks = [];
+    if (progressiveDesignSource) blocks.push(progressiveDesignSource);
     if (wp4 || wp5) blocks.push(composeCommissionedContextHonourInstruction(wf));
     if (wp5 || stDpBringForward) {
       blocks.push(composeCommissionedLearnerFacingBringForwardInstruction(wf));

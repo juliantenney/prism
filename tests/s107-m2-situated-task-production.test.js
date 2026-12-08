@@ -187,7 +187,7 @@ test("progressive prompts are stage-owned and shorter than the legacy essays", (
   );
   const legacyDesign = prompts.resolveTemplate("design_page");
   assert.match(legacyDesign, /MANDATORY top-level fields/);
-  assert.doesNotMatch(legacyDesign, /When SOURCE \/ CONTEXT MATERIAL is present, copy the observations/);
+  assert.doesNotMatch(legacyDesign, /optional evidence object/);
   assert.doesNotMatch(prompts.resolveTemplate("situation"), /Stage 1 \(Situation\)/);
   assert.match(prompts.resolveTemplate("situation"), /CORE QUESTION/);
 });

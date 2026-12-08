@@ -163,3 +163,19 @@
 4. Northbridge live acceptance and the remaining accessibility checks are outstanding.
 5. Disclosure defaults and module-scale interface refinements are deferred for consideration tomorrow. They are not authorised implementation tonight.
 6. Sprint scope and exclusions are unchanged. [PB-FA-047](../../../backlog/PRODUCT-BACKLOG.md#pb-fa-047--learning-journey-editorial-image-orchestration) and the other excluded items stay outside. Do not regenerate Northbridge or Political Economy. Do not close the sprint in this decision.
+
+---
+
+## S108-D09 — Accept Situated Task exact-data scatterplots
+
+**Date:** 2026-12-08  
+**Status:** **Accepted.** Sprint 108 stays **open**.  
+**Depends on:** the progressive Design Page source and visual-contract repair (`91b8ccf`).
+
+**Decision:**
+
+1. Live visual acceptance passed for optional exact-data scatterplot evidence on progressive Situated Task Design Pages.
+2. The figure plots the stored observations and derives the accessible table from those observations. It does not calculate or display a statistic.
+3. Validation of the evidence object does not establish fidelity to the locked source. Manual comparison with dataset E remains required.
+4. Generalised graphical realisation is already [PB-FA-035](../../../backlog/PRODUCT-BACKLOG.md#pb-fa-035--shared-structured-representations-and-native-svg-rendering). It stays open and unallocated. Architectural choices stay open. This decision does not investigate or implement that item. [PB-FA-018](../../../backlog/PRODUCT-BACKLOG.md#pb-fa-018--shared-data-and-mathematical-visualisation) also stays open.
+5. The agreed Sprint 108 overview refinements and the review ZIP export remain pending. Do not close the sprint in this decision.

@@ -69926,11 +69926,23 @@
             state.utilitiesOutputWorkspace && state.utilitiesOutputWorkspace.visualAssetManifest
               ? state.utilitiesOutputWorkspace.visualAssetManifest
               : null;
+          var readinessByCommissionId = {};
+          Object.keys(byCommissionId).forEach(function (commissionId) {
+            var statusRow = byCommissionId[commissionId];
+            var status = String((statusRow && statusRow.status) || "")
+              .trim()
+              .toLowerCase();
+            if (status === "production" || status === "authoring" || status === "ambiguous") {
+              readinessByCommissionId[commissionId] = "not_ready";
+            }
+          });
           var builtShell = shellMod.buildLearningJourneyUnifiedShellHtml(page, resources, {
             runtimeScript: runtime && runtime.runtimeScript ? runtime.runtimeScript : "",
             includeUnavailablePlaceholders: true,
+            learnerCss: getUtilityVnextProseMeasureCss(),
             learnerRecordScope: "preview",
             learnerRecordScopeId: sourceWorkflowId || "journey",
+            readinessByCommissionId: readinessByCommissionId,
             visualAssets: manifest
           });
           if (!builtShell || !builtShell.ok || !builtShell.html) {

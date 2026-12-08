@@ -1,13 +1,13 @@
 # Sprint 108 — Plan (M1)
 
-**Status:** **M5 LIVE ACCEPTANCE UNDERWAY.** [S108-D07](decisions.md#s108-d07--overnight-checkpoint-during-m5-live-acceptance) records the overnight position. M1–M4 are accepted. Closure has not started.  
+**Status:** **M5 LIVE ACCEPTANCE UNDERWAY.** [S108-D10](decisions.md#s108-d10--accept-the-overview-and-presentation-refinements) accepts the overview and presentation refinements. The review ZIP export is the next increment. M1–M4 are accepted. Closure has not started.  
 **Sprint:** 108 — Learning Journey Phase Preservation and Realisation  
 **Backlog:** [PB-FA-050](../../../backlog/PRODUCT-BACKLOG.md#pb-fa-050--learning-journey-phase-preservation-and-realisation)  
 **Date:** 2026-12-07  
 **Intended completion:** Tuesday 8 December 2026  
 **Baseline:** `c67c13f93d1fb14044754efa40adb17c33fc22e9`
 
-This plan is the M1 deliverable: architectural recommendations, the data contract, presentation rules, and acceptance criteria. [S108-D02](decisions.md#s108-d02--accept-m1-with-clarifications-authorise-m2) accepted it with three clarifications, which this text now uses. M2 implements preservation, projection, the Stage 2 prompt refinement, and tests. [S108-D03](decisions.md#s108-d03--accept-m2-authorise-m3-keep-constituent-presentation-out-of-scope) accepted M2. [S108-D04](decisions.md#s108-d04--accept-m3-add-learner-open-before-live-acceptance) accepted M3. [S108-D05](decisions.md#s108-d05--accept-learner-open-as-m4-move-live-acceptance-to-m5) accepts learner Open as M4 and moves live acceptance to M5. [S108-D06](decisions.md#s108-d06--accept-m4-authorise-m5-live-acceptance) accepts M4. [S108-D07](decisions.md#s108-d07--overnight-checkpoint-during-m5-live-acceptance) records that Political Economy has been opened, and that Northbridge, accessibility, and final duration confirmation remain. Closure has not started.
+This plan is the M1 deliverable: architectural recommendations, the data contract, presentation rules, and acceptance criteria. [S108-D02](decisions.md#s108-d02--accept-m1-with-clarifications-authorise-m2) accepted it with three clarifications, which this text now uses. M2 implements preservation, projection, the Stage 2 prompt refinement, and tests. [S108-D03](decisions.md#s108-d03--accept-m2-authorise-m3-keep-constituent-presentation-out-of-scope) accepted M2. [S108-D04](decisions.md#s108-d04--accept-m3-add-learner-open-before-live-acceptance) accepted M3. [S108-D05](decisions.md#s108-d05--accept-learner-open-as-m4-move-live-acceptance-to-m5) accepts learner Open as M4 and moves live acceptance to M5. [S108-D06](decisions.md#s108-d06--accept-m4-authorise-m5-live-acceptance) accepts M4. [S108-D07](decisions.md#s108-d07--overnight-checkpoint-during-m5-live-acceptance) records that Political Economy has been opened. [S108-D08](decisions.md#s108-d08--agree-the-learner-run-disclosure-refinement) agrees the learner run-disclosure refinement. Northbridge and final duration confirmation remain. Closure has not started.
 
 The read-only assessment completed on 2026-12-07, after `c67c13f`, established that phases can be projected from stored stage captures without a new generation. This plan keeps that conclusion. It supersedes the assessment's sidebar treatment (a phase title repeated on every component) with collapsible groups, and it supersedes the suggestion to allow an empty phase list. A single phase remains valid and renders as the current flat journey.
 
@@ -115,13 +115,21 @@ Because each commission is in exactly one run, the run totals partition the jour
 
 When Stage 2 `journey_structure.mode` is `constituent`, each phase's `constituent_id` is copied onto the preserved phase. [S108-D03](decisions.md#s108-d03--accept-m2-authorise-m3-keep-constituent-presentation-out-of-scope) keeps that id and excludes constituent titles and constituent-level presentation from this sprint. Authoring headings, the published overview, and the sidebar use phase titles only. Live acceptance does not depend on constituent mode; an automated fixture covers the preserved field.
 
-### R10 — Collapsing a phase is presentation only
+### R10 — Run disclosures are presentation preferences
 
-Groups start expanded on every load. Collapse state is not stored as progress and is not required to persist. A collapsed group removes its component buttons from view and from the tab order, which is ordinary disclosure behaviour. It does not disable them, remove them from the document, or block `showResource`.
+A grouped overview and the contents list each use one native `details` disclosure per stored run. On a first visit the first run is open and the remaining runs are closed. Several runs may stay open at the same time.
 
-Activating a component from the overview, or any other existing navigation to that commission id, opens the enclosing group and then uses the existing navigation path. The overview list itself remains available while a sidebar group is collapsed, so the learner can still reach every component.
+Opening an overview run shows that run's component titles, suggested study times, and complete editorial introductions. Component introductions are not separate disclosures. There is no Expand all or Collapse all control. The journey introduction, editorial image, and journey-level suggested study time stay outside the run disclosures.
 
-The disclosure control is a separate button. It does not carry `data-lj-nav-id` and it does not call `showResource`.
+The contents list keeps its existing buttons and navigation. Its first-visit default matches the overview. Navigating to a component in a closed contents group still opens that group. Opening or closing a group in one view does not change the other view.
+
+Each view stores its open and closed runs in `localStorage`, scoped to that Learning Journey, with preview and published shells kept separate. The stored record uses the run id. A saved fully closed set is restored. A missing, invalid, or unavailable store falls back to the first-run-open default. These preferences are display preferences. They are not learner records, and they are separate from the session preference for the contents rail.
+
+A disclosure summary does not carry `data-lj-nav-id` and does not call `showResource`.
+
+A single-phase journey, and a journey with no phase projection, shows the complete editorial narrative without disclosure controls. Its contents list stays flat.
+
+[S108-D08](decisions.md#s108-d08--agree-the-learner-run-disclosure-refinement) records this refinement. It replaces the earlier 12-component introduction threshold.
 
 ---
 
@@ -238,20 +246,15 @@ Experience headings inside a grouped preview move down one level so the phase he
 
 ### 4.2 Published overview
 
-Keep the journey introduction, the editorial image, the journey-level suggested study time, and the existing component introductions, including Expand all, Collapse all, and the 12-component default. That threshold still counts components, not phases.
+The journey introduction, the editorial image, and the journey-level suggested study time stay visible above the component list.
 
-Inside the component list, insert a run heading before the components of that run:
-
-- the heading is the phase title, or the joined titles for a cross-phase run;
-- a resumed single-phase run uses the same title plus visually hidden "continued";
-- the aggregate is **Suggested study time** for the run, from `commissioned_minutes`, through the existing indicative-duration formatter;
-- each component under the heading keeps its title button, its own indicative duration, and its introduction disclosure.
+For a grouped journey, each stored run is a native disclosure. The first run starts open. The others start closed. Opening a run shows every component in that run: its title button, its suggested study time, and its complete editorial introduction. A resumed run keeps the visually hidden "continued". A cross-phase run uses the joined phase titles. Several runs may stay open together.
 
 Purpose, scaffolding, phase budget, product names, commissioning status, and authoring controls are not shown.
 
-Heading outline when grouped: the overview title stays `h2`, the run heading is `h3`, and the component title moves from `h3` to `h4`. When flat, component titles stay `h3`.
+Heading outline when grouped: the overview title stays `h2`, the run heading is `h3` inside the disclosure summary, and the component title is `h4`. When flat, component titles stay `h3` and the introductions are shown in full, with no disclosure controls.
 
-Run headings are headings. They are not a second set of navigation links. The component title button remains the only `data-lj-nav-id` control in the list.
+The component title button remains the only `data-lj-nav-id` control in the list. Preview status markers stay on uncreated components.
 
 ### 4.3 Sidebar
 
@@ -259,11 +262,12 @@ The contents list stays one sequence.
 
 - Overview is an ungrouped item, first, as now.
 - Each run is a disclosure inside the contents list. The summary is the run heading (phase title, or joined titles). A resumed run includes visually hidden "continued".
+- On a first visit the first run is open and the remaining runs are closed. Several runs may stay open. A later visit restores the saved state, including a fully closed list.
 - Inside the disclosure, the existing component buttons appear in order, including the indicative duration they already show. Each button keeps its `data-lj-nav-id`.
 - The summary does not carry `data-lj-nav-id`.
 - The journal block is unchanged and is not placed inside a phase.
 
-Groups use `details` and `summary`, open by default. The collapsed content is not in the tab order. Activating a component from the overview opens that component's `details` and then calls the existing `showResource`. If the learner is already on a component, collapsing and re-expanding its group does not change which resource is mounted.
+Groups use `details` and `summary`. The collapsed content is not in the tab order. Activating a component from the overview opens that component's contents group and then calls the existing `showResource`. It does not open the matching overview run. If the learner is already on a component, collapsing and re-expanding its group does not change which resource is mounted.
 
 Phase titles are not repeated as secondary text on each component button.
 
@@ -273,8 +277,8 @@ A run that contains one commission is still a disclosure. That is what lets a cr
 
 | Page | Authoring | Overview | Sidebar |
 | ---- | --------- | -------- | ------- |
-| `presentation: "flat"` (exactly one phase) | Current preview | Current overview | Current sidebar |
-| No `phase_realisation` | Current preview | Current overview | Current sidebar |
+| `presentation: "flat"` (exactly one phase) | Current preview | Complete editorial narrative, no disclosure controls | Current flat sidebar |
+| No `phase_realisation` | Current preview | Complete editorial narrative, no disclosure controls | Current flat sidebar |
 | `presentation: "grouped"` | §4.1 | §4.2 | §4.3 |
 
 The preserved phase on a flat page remains available on the assembled JSON. It is not given a heading.
@@ -300,7 +304,7 @@ Authorised only after M2 is accepted.
 
 - Authoring preview in `lib/learning-journey-design-page.js`.
 - Published overview and sidebar in `lib/learning-journey-unified-shell.js`, including the disclosure behaviour in R10.
-- Tests for the three views against a flat page, a contiguous grouped page, a cross-phase commission, and a resumed phase. Assert one navigation id per commission, no purpose text in the learner overview or sidebar, both duration labels in the authoring preview, and the unchanged 12-component disclosure behaviour.
+- Tests for the three views against a flat page, a contiguous grouped page, a cross-phase commission, and a resumed phase. Assert one navigation id per commission, no purpose text in the learner overview or sidebar, and both duration labels in the authoring preview. [S108-D08](decisions.md#s108-d08--agree-the-learner-run-disclosure-refinement) replaces the 12-component introduction threshold with the run disclosures in R10.
 
 M3 does not republish Northbridge or Political Economy.
 
@@ -318,7 +322,7 @@ The in-app utilities view stays the commissioning surface. For a Learning Journe
 
 ### M5 — Live acceptance, regression, and closure
 
-Authorised by [S108-D06](decisions.md#s108-d06--accept-m4-authorise-m5-live-acceptance). Underway (`S108-D07`): Political Economy Open is checked. Northbridge, remaining accessibility checks, and final confirmation of adaptive duration labels are outstanding. Disclosure defaults and module-scale interface refinements are deferred until tomorrow. Closure has not started.
+Authorised by [S108-D06](decisions.md#s108-d06--accept-m4-authorise-m5-live-acceptance). Underway. [S108-D07](decisions.md#s108-d07--overnight-checkpoint-during-m5-live-acceptance) records the overnight position. [S108-D08](decisions.md#s108-d08--agree-the-learner-run-disclosure-refinement) agrees the learner run-disclosure refinement and authorises its implementation during M5. That implementation is ready for manual acceptance. Northbridge, remaining accessibility checks on the live journeys, and final confirmation of adaptive duration labels are outstanding. Closure has not started.
 
 1. Confirm whether the Northbridge and Political Economy workflows still hold their five stage captures.
 2. Where they do, republish from those captures without a new generation. Confirm grouped presentation when the stored Stage 2 has more than one phase, component order unchanged, one control per component, and navigation to a component inside a collapsed group from the overview.
@@ -337,15 +341,15 @@ The two journeys are the contrasting cases: Northbridge is the short accepted ex
 | 1 | A progressive assembly copies phases, element membership, and commission order into `learning_journey.phase_realisation` | M2 tests. M5 republication when captures exist |
 | 2 | Each commission appears in exactly one run, in its existing order. Run commissioned minutes sum to the journey allocation. A cross-phase commission's minutes are counted once | M2 tests |
 | 3 | A non-contiguous phase produces more than one run and does not reorder commissions | M2 tests. M3 markup order |
-| 4 | Exactly one phase sets `presentation` to `flat` and does not change the three views | M2 and M3 tests |
-| 5 | A page with no `phase_realisation` keeps the current authoring preview, overview, and sidebar | M3 tests. M5 if a live journey has no captures |
+| 4 | Exactly one phase sets `presentation` to `flat`. The authoring preview and sidebar stay ungrouped. The overview shows the complete editorial narrative without disclosure controls | M2 and M3 tests |
+| 5 | A page with no `phase_realisation` keeps the current authoring preview and flat sidebar, and shows the complete editorial narrative without disclosure controls | M3 tests. M5 if a live journey has no captures |
 | 6 | Authoring preview shows phase headings, purposes, phase budgets, commissioned study times, and the existing components and controls, once each | M3 tests |
-| 7 | Published overview shows run headings, run study times from commissioned minutes, and the existing component introductions. It does not show purpose, scaffolding, or the Stage 2 budget | M3 tests. M5 when republished |
-| 8 | Sidebar groups are disclosures. Component buttons are not duplicated. Phase titles are not repeated on every button. Overview and journal stay outside the groups | M3 tests |
-| 9 | Collapsing a group does not remove the component from overview navigation. Opening a component from the overview expands its group and uses the existing navigation id | M3 tests. M5 on a republished journey |
+| 7 | A grouped overview uses one disclosure per run. The first run starts open. An open run shows component titles, suggested study times, and complete introductions. Journey introduction, editorial image, and journey-level study time stay visible. Purpose and the Stage 2 budget stay hidden | M3 and M5 disclosure tests. M5 when republished |
+| 8 | Contents groups are disclosures. The first run starts open, several runs may stay open, and component buttons are not duplicated. Overview and journal stay outside the groups | M3 and M5 disclosure tests |
+| 9 | Collapsing a contents group does not remove the component from overview navigation. Opening a component expands its contents group and does not change the overview disclosure state | M3 tests. M5 disclosure checks |
 | 10 | Stage 5 cannot emit the projection. Assembly does not call a model | M2 tests |
 | 11 | The Stage 2 prompt asks whether subdivision is appropriate, allows one phase, and does not prescribe a count, a name list, a week pattern, or a component distribution. The non-empty validator stays. The assertion checks instruction text only (`S108-D02` C3). It is not an evaluation of educational effectiveness, and it does not regenerate stored journeys | M2 prompt assertion |
-| 12 | The 12-component introduction threshold, journey introduction, editorial image, and journey-level study time remain | M3 tests |
+| 12 | Overview and contents disclosure states persist independently per journey, with preview and published preferences separate. A fully closed set is restored. A missing or invalid preference uses the first-run-open default. Flat and legacy journeys have no run disclosures | M5 disclosure tests |
 | 13 | Northbridge and Political Economy are attempted as live cases only from stored captures. A missing capture is recorded and is not repaired by prose parsing or regeneration | M5 record |
 | 14 | PB-FA-047, the vibe coding day, and the other excluded backlog items have no changes in the sprint diff | Closure review |
 | 15 | Learning Journey Open shows the unified shell for complete and uncreated components, isolates preview learner records, and leaves Build fail-closed | M4 tests |

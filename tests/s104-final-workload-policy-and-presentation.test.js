@@ -345,9 +345,17 @@ test("5. Learning Journey unified shell: aggregate indicative total (no toleranc
   assert.equal(noteMatches.length, 1);
   assert.ok(built.html.includes(indicative.LEARNER_TIMING_GUIDANCE_NOTE));
 
-  // Component listing (TOC) shows indicative component durations (10–20 minutes for each 15-min commission)
-  const tocDurMatches = built.html.match(/class="lj-shell__toc-duration"[^>]*>10–20 minutes<\/span>/g) || [];
-  assert.equal(tocDurMatches.length, 2);
+  // Sidebar contents keep duration metadata and do not show the component duration.
+  const tocStart = built.html.indexOf('id="lj-shell-toc-label"');
+  const tocEnd = built.html.indexOf("lj-shell__sidebar-footer", tocStart);
+  const toc = built.html.slice(tocStart, tocEnd);
+  assert.equal(toc.includes('class="lj-shell__toc-duration"'), false);
+  assert.equal((toc.match(/data-duration-minutes="15"/g) || []).length, 2);
+  assert.equal((toc.match(/data-indicative-duration="10–20 minutes"/g) || []).length, 2);
+  assert.equal(
+    toc.replace(/data-indicative-duration="10–20 minutes"/g, "").includes("10–20 minutes"),
+    false
+  );
 });
 
 test("6. Authoring prompts across product families align with S104 learner-facing timing policy", () => {

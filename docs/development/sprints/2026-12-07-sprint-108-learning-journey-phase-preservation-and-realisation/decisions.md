@@ -166,6 +166,24 @@
 
 ---
 
+## S108-D08 — Agree the learner run-disclosure refinement
+
+**Date:** 2026-12-08  
+**Status:** **Accepted for implementation.** Manual acceptance of the resulting interface is outstanding. Sprint 108 stays **open**.  
+**Depends on:** [S108-D07](#s108-d07--overnight-checkpoint-during-m5-live-acceptance)
+
+**Decision:**
+
+1. Replace the 12-component introduction threshold for the learner overview. A grouped journey uses one native disclosure per stored phase run. The first visit opens the first run and closes the rest. An open run shows that run's component titles, suggested study times, and complete editorial introductions. Expand all, Collapse all, and per-component introduction disclosures are removed. Several runs may stay open. The journey introduction, editorial image, and journey-level suggested study time stay visible.
+2. A single-phase journey, and a journey with no phase projection, shows the complete editorial narrative without disclosure controls. Its contents list stays flat.
+3. The contents list keeps its existing presentation and navigation. Its first-visit default matches the overview. Several contents groups may stay open. Navigating to a component in a closed contents group still opens that group. Overview and contents disclosure states are not synchronised.
+4. Persist the two disclosure states independently in browser storage, scoped to the Learning Journey, with preview and published preferences separate, using the stable run id. Restore a fully closed set. Fall back to the first-run-open default when no valid preference exists or storage is unavailable. Keep these display preferences separate from learner records.
+5. Continue to use `phase_realisation`, including cross-phase and resumed runs. Do not add another grouping model, renderer, configuration option, or navigation mechanism. Learner preview and published journeys use the same presentation. Adaptive duration formatting, commissioning behaviour, publication completeness validation, and Journal functionality stay as they are.
+6. Record [PB-FA-051](../../../backlog/PRODUCT-BACKLOG.md#pb-fa-051--contextual-journal-entries-within-the-learning-journey-overview) as open and unallocated. Do not investigate or implement it in Sprint 108.
+7. Do not regenerate Northbridge or Political Economy. Do not close the sprint in this decision. Manual acceptance of the refinement is still required. Northbridge live acceptance and final confirmation of adaptive duration labels remain outstanding.
+
+---
+
 ## S108-D09 — Accept Situated Task exact-data scatterplots
 
 **Date:** 2026-12-08  
@@ -179,3 +197,19 @@
 3. Validation of the evidence object does not establish fidelity to the locked source. Manual comparison with dataset E remains required.
 4. Generalised graphical realisation is already [PB-FA-035](../../../backlog/PRODUCT-BACKLOG.md#pb-fa-035--shared-structured-representations-and-native-svg-rendering). It stays open and unallocated. Architectural choices stay open. This decision does not investigate or implement that item. [PB-FA-018](../../../backlog/PRODUCT-BACKLOG.md#pb-fa-018--shared-data-and-mathematical-visualisation) also stays open.
 5. The agreed Sprint 108 overview refinements and the review ZIP export remain pending. Do not close the sprint in this decision.
+
+---
+
+## S108-D10 — Accept the overview and presentation refinements
+
+**Date:** 2026-12-08  
+**Status:** **Accepted.** Sprint 108 stays **open**.  
+**Depends on:** [S108-D08](#s108-d08--agree-the-learner-run-disclosure-refinement)
+
+**Decision:**
+
+1. Live acceptance passed for the learner overview and presentation refinements, including the run disclosures agreed in S108-D08.
+2. Disclosure triangles sit with the first line of a phase heading. Sidebar contents keep duration metadata and do not show component study times. Phase study time stays visible in a collapsed overview summary. The selected contents item stays distinguishable, including when that experience is not ready. A leading calendar or duration heading is omitted from a component introduction on display only. Open uses the same prose-measure styling as ZIP delivery. An existing constituent that is not yet ready uses different learner wording from one that has not been created.
+3. Pending components use the same neutral background as ready components. The selected contents item keeps its blue background. Pending status wording stays, in muted text.
+4. The sidebar Overview label is unchanged. First-visit disclosure behaviour is unchanged. No journey or Design Page was regenerated.
+5. The review ZIP export is the next increment and is not part of this acceptance. The published Build ZIP gate stays fail-closed. Do not close the sprint in this decision. Northbridge live acceptance remains outstanding.

@@ -1,6 +1,6 @@
 # Sprint 108 — Status
 
-**Status:** **OPEN — M5 LIVE ACCEPTANCE** (`S108-D07`, 2026-12-07). Political Economy Open is checked. Northbridge and the remaining accessibility checks are outstanding. Sprint closure has not started.  
+**Status:** **OPEN — M5 LIVE ACCEPTANCE** (`S108-D10`, 2026-12-08). The overview and presentation refinements passed live acceptance. Northbridge remains outstanding. The review ZIP export is the next increment. Sprint closure has not started.  
 **Baseline:** `c67c13f93d1fb14044754efa40adb17c33fc22e9`  
 **Intended completion:** Tuesday 8 December 2026  
 **Live acceptance:** in progress. Northbridge and Political Economy are not regenerated and no further components are commissioned.
@@ -11,7 +11,7 @@
 | **M2** — Deterministic preservation, assembly, and automated tests | **Accepted** (`S108-D03`). 27 tests. Node storage messages are environmental |
 | **M3** — Authoring and published presentation, including accessible navigation | **Accepted** (`S108-D04`) |
 | **M4** — Learner preview through Open, including incomplete components | **Accepted** (`S108-D06`) |
-| **M5** — Live acceptance, regression, and closure | **Underway** (`S108-D07`). Political Economy Open checked. Northbridge, accessibility, and final duration confirmation outstanding. Closure has not started |
+| **M5** — Live acceptance, regression, and closure | **Underway** (`S108-D10`). Overview and presentation refinements accepted. Northbridge outstanding. Review ZIP export is next. Closure has not started |
 
 [PB-FA-050](../../../backlog/PRODUCT-BACKLOG.md#pb-fa-050--learning-journey-phase-preservation-and-realisation) is not delivered. [PB-FA-047](../../../backlog/PRODUCT-BACKLOG.md#pb-fa-047--learning-journey-editorial-image-orchestration) stays reserved for the vibe coding day.
 
@@ -49,4 +49,4 @@ For each journey: select the workflow so Utilities assembles from the current ru
 
 Political Economy opened in the learner shell without component generation. Phase grouping, sidebar disclosures, and component introduction presentation were checked on that journey. Adaptive duration formatting is implemented, and `tests/s108-m5-indicative-duration-units.test.js` passed with the Sprint 104 duration checks. Final live confirmation of those labels is outstanding.
 
-Northbridge live acceptance and the remaining accessibility checks are outstanding. Disclosure defaults and module-scale interface refinements are deferred until tomorrow. Scope and exclusions are unchanged. The sprint is not closed.
+[S108-D10](decisions.md#s108-d10--accept-the-overview-and-presentation-refinements) records live acceptance of the overview and presentation refinements. Northbridge live acceptance remains outstanding. The review ZIP export is the next increment. Scope and exclusions are unchanged. The sprint is not closed.

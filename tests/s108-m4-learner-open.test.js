@@ -226,8 +226,10 @@ test("a grouped module of 52 components keeps every component in its phase group
   assert.equal(ids[0], "c01");
   assert.equal(ids[51], "c52");
   assert.equal(new Set(ids).size, 52);
-  assert.equal(htmlCount(built.html, "<details class=\"lj-shell-overview__introduction\" open>"), 0);
-  assert.ok(htmlCount(built.html, "<details class=\"lj-shell-overview__introduction\">") >= 52);
+  assert.equal(htmlCount(built.html, "<details class=\"lj-shell-overview__introduction\""), 0);
+  assert.equal(htmlCount(built.html, "<details class=\"lj-shell-overview__run\" open "), 1);
+  assert.equal(htmlCount(built.html, "<details class=\"lj-shell__phase-disclosure\" open "), 1);
+  assert.equal(htmlCount(built.html, "Introduction for component 52."), 2);
 });
 
 test("preview learner records use a separate key from published records", () => {
@@ -363,6 +365,9 @@ test("Open wires the learner shell and leaves other products on the existing tab
   const previewStart = app.indexOf("function openLearningJourneyLearnerPreview");
   const previewFn = app.slice(previewStart, openStart);
   assert.match(previewFn, /includeUnavailablePlaceholders:\s*true/);
+  assert.match(previewFn, /learnerCss:\s*getUtilityVnextProseMeasureCss\(\)/);
+  assert.match(previewFn, /readinessByCommissionId/);
+  assert.match(previewFn, /status === "production" \|\| status === "authoring" \|\| status === "ambiguous"/);
   assert.match(previewFn, /learnerRecordScope:\s*"preview"/);
   assert.match(previewFn, /persistRecoveredGraphics:\s*false/);
   assert.match(previewFn, /publishDiagnostics:\s*false/);

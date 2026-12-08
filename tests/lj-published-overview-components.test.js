@@ -1,6 +1,6 @@
 /**
  * Published Learning Journey overview lists each component title, indicative
- * duration, and the existing introduction behind disclosure.
+ * duration, and the existing introduction in full.
  */
 "use strict";
 
@@ -152,10 +152,9 @@ test("a short journey keeps the introduction and shows expanded component introd
   assert.ok(overview.indexOf("data-region=\"editorial-opening\"") < overview.indexOf("lj-shell-overview__body"));
   assert.match(overview, new RegExp("Suggested study time: " + journeyLabel.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")));
   assert.ok(overview.indexOf("lj-shell-overview__body") < overview.indexOf("lj-shell-overview-components"));
-  assert.match(overview, /Expand all/);
-  assert.match(overview, /Collapse all/);
-  assert.match(overview, /aria-controls="lj-shell-overview-components"/);
-  assert.match(overview, /role="group" aria-label="Component introductions"/);
+  assert.equal(overview.includes("Expand all"), false);
+  assert.equal(overview.includes("Collapse all"), false);
+  assert.equal(overview.includes("lj-shell-overview__run"), false);
 
   const titles = ["First component", "Second component", "Undated component", "Untitled introduction component"];
   let previous = -1;
@@ -169,7 +168,7 @@ test("a short journey keeps the introduction and shows expanded component introd
   assert.match(overview, /data-lj-nav-id="c2"/);
   const blocks = componentBlocks(overview);
   assert.equal(blocks.length, 4);
-  assert.match(blocks[0], /<details class="lj-shell-overview__introduction" open>/);
+  assert.equal(blocks[0].includes("<details"), false);
   assert.match(blocks[0], /END-OF-SHORT-INTRO/);
   assert.equal(blocks[0].includes(fullIntro.slice(0, 40)), true);
   assert.match(blocks[0], new RegExp(firstLabel.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")));
@@ -182,11 +181,11 @@ test("a short journey keeps the introduction and shows expanded component introd
   assert.equal(overview.includes("data-product-id"), false);
   assert.equal(overview.includes("Expository"), false);
   assert.equal(overview.includes("Commissioning"), false);
-  assert.match(html, /data-lj-overview-expand-all/);
-  assert.match(html, /introNodes\[di\]\.open=introOpen/);
+  assert.equal(html.includes("data-lj-overview-expand-all"), false);
+  assert.equal(html.includes("introNodes"), false);
 });
 
-test("a 50-component journey uses the same overview and starts compact", () => {
+test("a 50-component flat journey shows every introduction without disclosure controls", () => {
   const components = [];
   for (let i = 1; i <= 50; i += 1) {
     const id = "c" + String(i).padStart(2, "0");
@@ -205,8 +204,8 @@ test("a 50-component journey uses the same overview and starts compact", () => {
   const overview = overviewTemplate(html);
   const blocks = componentBlocks(overview);
   assert.equal(blocks.length, 50);
-  assert.equal(blocks[0].includes('introduction" open'), false);
-  assert.equal(blocks[49].includes('introduction" open'), false);
+  assert.equal(blocks[0].includes("<details"), false);
+  assert.equal(blocks[49].includes("<details"), false);
   assert.match(blocks[49], /Component 50/);
   assert.match(blocks[49], new RegExp(LONG_INTRO_TAIL));
   assert.equal(blocks[6].includes("lj-shell-overview__component-duration"), false);
@@ -219,7 +218,6 @@ test("a 50-component journey uses the same overview and starts compact", () => {
     previous = at;
   }
   assert.equal(overview.includes("INTERNAL_SPEC_SHOULD_NOT_LEAK"), false);
-  assert.match(overview, /Expand all/);
-  assert.match(overview, /Collapse all/);
-  assert.equal(shell.OVERVIEW_EXPANDED_INTRODUCTION_MAX < 50, true);
+  assert.equal(overview.includes("Expand all"), false);
+  assert.equal(overview.includes("Collapse all"), false);
 });

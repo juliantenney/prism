@@ -192,8 +192,11 @@ test("a journey without phase_realisation keeps the flat overview and sidebar", 
   assert.equal(overview.includes("lj-shell-overview__phase"), false);
   assert.equal((overview.match(/<h3 class="lj-shell-overview__component-title">/g) || []).length, 2);
   assert.equal(overview.includes("<h4"), false);
-  assert.match(overview, /Expand all/);
-  assert.match(overview, /Collapse all/);
+  assert.equal(overview.includes("Expand all"), false);
+  assert.equal(overview.includes("Collapse all"), false);
+  assert.equal(overview.includes("<details"), false);
+  assert.match(overview, /Name what is in dispute\./);
+  assert.match(overview, /Check a claim against evidence\./);
   const contents = sidebarContents(html);
   assert.equal(contents.includes("data-lj-phase-group"), false);
   assert.equal((contents.match(/data-lj-nav-id="/g) || []).length, 3);
@@ -211,6 +214,9 @@ test("a single-phase flat projection stays ungrouped", () => {
   const overview = overviewTemplate(html);
   assert.equal(overview.includes(PURPOSE_P1), false);
   assert.equal(overview.includes("lj-shell-overview__phase"), false);
+  assert.equal(overview.includes("Expand all"), false);
+  assert.equal(overview.includes("<details"), false);
+  assert.match(overview, /Name what is in dispute\./);
   const preview = buildPreview(worked.slice(0, 2), realisation);
   assert.equal(preview.includes("lj-commissioning-preview__phase"), false);
   assert.equal((preview.match(/<h2>/g) || []).length, 3);
@@ -299,17 +305,25 @@ test("grouped overview and sidebar follow the stored runs and hide design commen
   assert.match(phaseBlocks[2], /data-lj-phase-resumed="true"/);
   assert.match(phaseBlocks[2], /data-duration-minutes="15"/);
   assert.match(phaseBlocks[3], new RegExp(LONG_TITLE));
-  assert.match(overview, /Expand all/);
-  assert.match(overview, /Collapse all/);
-  assert.match(overview, /<details class="lj-shell-overview__introduction" open>/);
+  assert.equal(overview.includes("Expand all"), false);
+  assert.equal(overview.includes("Collapse all"), false);
+  assert.equal(overview.includes("lj-shell-overview__introduction\""), false);
+  assert.match(overview, /Name what is in dispute\./);
+  assert.match(overview, /<details class="lj-shell-overview__run" open /);
+  assert.equal((overview.match(/<details class="lj-shell-overview__run" open /g) || []).length, 1);
+  assert.equal((overview.match(/<details class="lj-shell-overview__run"/g) || []).length, 4);
   assert.equal(duration.formatIndicativeDuration(25).length > 0, true);
   assert.match(phaseBlocks[1], new RegExp(duration.formatIndicativeDuration(25).replace(/[.*+?^${}()|[\]\\]/g, "\\$&")));
 
   const contents = sidebarContents(html);
   const groups = contents.split("<details").slice(1);
   assert.equal(groups.length, 4);
+  assert.match(groups[0], /^ class="lj-shell__phase-disclosure" open /);
+  groups.slice(1).forEach(function (group) {
+    assert.match(group, /^ class="lj-shell__phase-disclosure" data-lj-phase-group="/);
+    assert.equal(/^ class="lj-shell__phase-disclosure" open /.test(group), false);
+  });
   groups.forEach(function (group) {
-    assert.match(group, /^ class="lj-shell__phase-disclosure" open /);
     assert.equal(group.slice(0, group.indexOf("</summary>")).includes("data-lj-nav-id"), false);
   });
   assert.match(groups[1], /Establishing the problem and Testing the claim/);
@@ -327,7 +341,7 @@ test("grouped overview and sidebar follow the stored runs and hide design commen
   assert.match(html, /expandPhaseGroup\(id\);var entry=findResource/);
 });
 
-test("the 12-component introduction threshold still counts components", () => {
+test("a grouped overview opens the first run and shows each introduction in full", () => {
   const components = [];
   const commissionIds = [];
   for (let index = 0; index < 13; index += 1) {
@@ -352,9 +366,13 @@ test("the 12-component introduction threshold still counts components", () => {
     ]
   };
   const overview = overviewTemplate(buildShell(components, realisation, { journeyMinutes: 130 }));
-  assert.equal((overview.match(/<details class="lj-shell-overview__introduction"/g) || []).length, 13);
-  assert.equal(overview.includes("lj-shell-overview__introduction\" open"), false);
-  assert.match(overview, /Expand all/);
+  assert.equal((overview.match(/<details class="lj-shell-overview__introduction"/g) || []).length, 0);
+  assert.equal(overview.includes("Expand all"), false);
+  assert.equal((overview.match(/<details class="lj-shell-overview__run" open /g) || []).length, 1);
+  assert.equal((overview.match(/<details class="lj-shell-overview__run"/g) || []).length, 2);
+  for (let index = 0; index < 13; index += 1) {
+    assert.match(overview, new RegExp("Introduction " + (index + 1)));
+  }
 });
 
 test("a module-scale journey keeps one control per component inside expanded groups", () => {
@@ -402,9 +420,11 @@ test("a module-scale journey keeps one control per component inside expanded gro
   const contents = sidebarContents(html);
   assert.equal((overview.match(/data-lj-nav-id="c/g) || []).length, components.length);
   assert.equal((contents.match(/data-lj-nav-id="c/g) || []).length, components.length);
-  assert.equal((contents.match(/<details class="lj-shell__phase-disclosure" open /g) || []).length, 5);
+  assert.equal((contents.match(/<details class="lj-shell__phase-disclosure" open /g) || []).length, 1);
+  assert.equal((contents.match(/<details class="lj-shell__phase-disclosure"/g) || []).length, 5);
+  assert.equal((overview.match(/<details class="lj-shell-overview__run" open /g) || []).length, 1);
   assert.match(contents, new RegExp(LONG_TITLE));
-  assert.equal(overview.includes("lj-shell-overview__introduction\" open"), false);
+  assert.equal(overview.includes("lj-shell-overview__introduction\""), false);
   assert.match(contents, /lj-shell__sr-only"> continued/);
   assert.equal(overview.includes("PURPOSE-P1"), false);
 });

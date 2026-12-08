@@ -1,6 +1,6 @@
 /**
  * Sprint 104 — Five bounded learner presentation & integration refinements:
- * 1. Timing guidance ("Suggested study time", no shaded callout / left border, TOC durations intact).
+ * 1. Timing guidance ("Suggested study time", no shaded callout / left border, TOC duration metadata retained).
  * 2. Saved-response information (concise subordinate guidance + accessible backup disclosure).
  * 3. Learning Journal navigation (pinned immediately below journey title, above scrollable TOC).
  * 4. Earlier-response presentation (after overview & learning outcomes, never above nav/editorial image; concise read-only note).
@@ -53,7 +53,7 @@ function makeJourneyPage(overrides) {
   return Object.assign(base, overrides || {});
 }
 
-test("1. Timing guidance uses 'Suggested study time' without shaded callout/left border while preserving TOC durations", () => {
+test("1. Timing guidance uses 'Suggested study time' without shaded callout/left border while preserving TOC duration metadata", () => {
   const page = makeJourneyPage();
   const built = unifiedShell.buildLearningJourneyUnifiedShellHtml(page, [
     {
@@ -71,7 +71,9 @@ test("1. Timing guidance uses 'Suggested study time' without shaded callout/left
     built.html,
     /\.lj-shell-overview__timing\{[^}]*border:0;background:transparent/
   );
-  assert.match(built.html, /class="lj-shell__toc-duration"/);
+  assert.doesNotMatch(built.html, /class="lj-shell__toc-duration"/);
+  assert.match(built.html, /data-lj-nav-id="comm_1"[^>]*data-duration-minutes="20"/);
+  assert.match(built.html, /data-lj-nav-id="comm_1"[^>]*data-indicative-duration="/);
 });
 
 test("2. Saved-response information is concise, visually subordinate, and preserves backup disclosure", () => {

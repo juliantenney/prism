@@ -192,7 +192,10 @@ test("S95-T-006 shell HTML has one main, persistent TOC, and two resource templa
   assert.doesNotMatch(shell.html, /<iframe\b/i);
   assert.match(shell.html, /Move between two formative stops/);
   assert.equal(shell.hasOverview, true);
-  assert.match(shell.html, /data-lj-nav-id="overview"[^>]*>Overview</);
+  assert.match(
+    shell.html,
+    /data-lj-nav-id="overview"[^>]*>\s*<span class="lj-shell__toc-link-text">Overview<\/span>/
+  );
   assert.match(shell.html, /<template id="lj-resource-overview">/);
   assert.match(shell.html, /data-lj-overview="true"/);
   assert.doesNotMatch(shell.html, /lj-shell__intro/);
@@ -269,10 +272,19 @@ test("unified shell prefers commission metadata titles over commission-id echoes
   assert.equal(shell.ok, true, shell.code);
   assert.equal(shell.resources[0].title, "First formative stop");
   assert.equal(shell.resources[1].title, "Second formative stop");
-  assert.match(shell.html, /data-lj-nav-id="c1"[^>]*>First formative stop</);
+  assert.match(
+    shell.html,
+    /data-lj-nav-id="c1"[^>]*>\s*<span class="lj-shell__toc-link-text">First formative stop<\/span>/
+  );
   assert.doesNotMatch(shell.html, /lj-shell-current-label/);
-  assert.match(shell.html, /data-lj-nav-id="overview"[^>]*>Overview</);
-  assert.doesNotMatch(shell.html, /data-lj-nav-id="c1"[^>]*>c1</);
+  assert.match(
+    shell.html,
+    /data-lj-nav-id="overview"[^>]*>\s*<span class="lj-shell__toc-link-text">Overview<\/span>/
+  );
+  assert.doesNotMatch(
+    shell.html,
+    /data-lj-nav-id="c1"[^>]*>\s*<span class="lj-shell__toc-link-text">c1<\/span>/
+  );
 });
 
 test("unified shell embeds standalone learner CSS (Node resolve or explicit)", () => {

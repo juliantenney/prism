@@ -1,7 +1,7 @@
 # Sprint 108 — Charter
 
 **Sprint:** 108 — Learning Journey Phase Preservation and Realisation  
-**Status:** **OPEN — M5 LIVE ACCEPTANCE** (`S108-D07`, 2026-12-07). Political Economy Open is checked. Northbridge and remaining accessibility checks are outstanding. Closure has not started.  
+**Status:** **OPEN — M5 LIVE ACCEPTANCE** (`S108-D10`, 2026-12-08). The overview and presentation refinements passed live acceptance. Northbridge remains outstanding. The review ZIP export is the next increment. Closure has not started.  
 **Opened:** 2026-12-07  
 **Intended completion:** Tuesday 8 December 2026  
 **Baseline:** `c67c13f93d1fb14044754efa40adb17c33fc22e9`  
@@ -42,6 +42,7 @@ Make that existing phase structure useful to authors and learners, particularly 
 - Inferring phases from learner-facing prose, week labels, or headings.
 - Regenerating Northbridge or Political Economy.
 - [PB-FA-045](../../../backlog/PRODUCT-BACKLOG.md#pb-fa-045--structured-incoming-artefact-references-on-commissioned-workflows), [PB-FA-049](../../../backlog/PRODUCT-BACKLOG.md#pb-fa-049--non-lj-accepted-capture-persistence-on-validation-failure-assurance), [PB-FA-044](../../../backlog/PRODUCT-BACKLOG.md#pb-fa-044--northbridge-exhibit-a-correlation-coefficient-deferred-editorial-repair), and [PB-FA-027](../../../backlog/PRODUCT-BACKLOG.md#pb-fa-027--learning-design-extraction-technology-independent-educational-designs).
-- Workload-estimator changes, editorial-image orchestration, and any change to the 12-component introduction disclosure threshold.
+- Workload-estimator changes and editorial-image orchestration.
+- Contextual Journal entries inside the Learning Journey overview ([PB-FA-051](../../../backlog/PRODUCT-BACKLOG.md#pb-fa-051--contextual-journal-entries-within-the-learning-journey-overview)). Recorded during Sprint 108 and left unallocated.
 
-The exit gate is a later decision after live acceptance. M1–M4 are accepted. M5 is underway (`S108-D07`). Closure has not started. Scope and exclusions are unchanged.
+The exit gate is a later decision after live acceptance. M1–M4 are accepted. M5 is underway. [S108-D08](decisions.md#s108-d08--agree-the-learner-run-disclosure-refinement) agrees the learner run-disclosure refinement; manual acceptance of that interface is outstanding. Closure has not started.

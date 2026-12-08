@@ -108,7 +108,7 @@ test("provenance extraction and selected-workflow labels", () => {
     resolveWorkflowName: resolve
   });
   assert.match(selectedOnly.selectedLabel, /Current workflow: Programme Manager CPD/);
-  assert.match(selectedOnly.selectedLabel, /Assemble From Current Workflow Run/);
+  assert.match(selectedOnly.selectedLabel, /assembles this workflow's Run captures automatically/i);
   assert.equal(selectedOnly.hasAssembledProvenance, false);
   assert.equal(selectedOnly.mismatch, false);
 });
@@ -140,7 +140,7 @@ test("same workflow → no mismatch; different → warning without destructive s
   assert.equal(mismatch.mismatch, true);
   assert.match(mismatch.mismatchMessage, /assembled from "Alpha"/);
   assert.match(mismatch.mismatchMessage, /selected workflow is "Beta"/);
-  assert.match(mismatch.mismatchMessage, /Assemble again/);
+  assert.match(mismatch.mismatchMessage, /Discard edits and load the selected workflow/);
 
   assert.doesNotMatch(source, /selectWorkflow\([^)]*\).*clearUtilities|clearUtilities.*selectWorkflow/);
   const refreshStart = source.indexOf("function refreshUtilitiesWorkflowContextUI");

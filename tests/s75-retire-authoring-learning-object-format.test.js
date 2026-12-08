@@ -185,7 +185,9 @@ test("D: Authoring assembly still works", () => {
   assert.equal(typeof api.runUtilityPageExportPipelineForTest, "function");
   assert.equal(typeof api.resolvePageForRenderOrAssembly, "function");
   assert.match(appSource, /function handleUtilitiesAssembleFromCurrentWorkflowRun/);
-  assert.match(indexHtml, /Assemble From Current Workflow Run/);
+  assert.match(indexHtml, /id="utilitiesCopyJsonBtn"/);
+  assert.match(indexHtml, />\s*Preview HTML\s*</);
+  assert.doesNotMatch(indexHtml, /Assemble From Current Workflow Run/);
   const page = JSON.parse(fs.readFileSync(pageFixturePath, "utf8"));
   const rendered = renderUtilityPageHtmlForTest(api, page, {
     applyCompositionValidation: false,

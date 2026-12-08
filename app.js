@@ -655,6 +655,7 @@
       "utilitiesReplaceEditedArtefactBtn"
     );
     els.utilitiesAssembleCurrentRunBtn = document.getElementById("utilitiesAssembleCurrentRunBtn");
+    els.utilitiesCopyJsonBtn = document.getElementById("utilitiesCopyJsonBtn");
     els.utilitiesGenerateBtn = document.getElementById("utilitiesGenerateBtn");
     els.utilitiesDownloadHtmlBtn = document.getElementById("utilitiesDownloadHtmlBtn");
     els.utilitiesDownloadPackageBtn = document.getElementById("utilitiesDownloadPackageBtn");
@@ -36659,9 +36660,9 @@
     }
     switchTab("utilities");
     refreshUtilitiesWorkflowContextUI();
-    if (els.utilitiesAssembleCurrentRunBtn && typeof els.utilitiesAssembleCurrentRunBtn.focus === "function") {
+    if (els.utilitiesGenerateBtn && typeof els.utilitiesGenerateBtn.focus === "function") {
       try {
-        els.utilitiesAssembleCurrentRunBtn.focus();
+        els.utilitiesGenerateBtn.focus();
       } catch (_e) {}
     }
   }
@@ -36754,10 +36755,10 @@
         ? "Current workflow: " + selectedDisplay
         : "Current workflow: " +
           selectedDisplay +
-          ". Assemble From Current Workflow Run uses this workflow's Run captures."
+          ". Authoring assembles this workflow's Run captures automatically."
       : hasAuthoringContent
       ? "Current workflow: none selected."
-      : "No workflow selected. Select a workflow in My Workflows before assembling.";
+      : "No workflow selected. Select a workflow in My Workflows.";
 
     var assembledFromLabel = assembledId ? "Assembled from: " + assembledDisplay : "";
     var mismatch = !!(selectedId && assembledId && selectedId !== assembledId);
@@ -36768,7 +36769,7 @@
         assembledDisplay +
         "\". The selected workflow is \"" +
         selectedDisplay +
-        "\". Assemble again to work with \"" +
+        "\". Discard edits and load the selected workflow to work with \"" +
         selectedDisplay +
         "\".";
     }
@@ -36788,6 +36789,7 @@
   }
 
   function refreshUtilitiesWorkflowContextUI() {
+    syncUtilitiesCopyJsonControl();
     if (
       !els.utilitiesSelectedWorkflowLabel &&
       !els.utilitiesAssembledFromLabel &&
@@ -37140,6 +37142,42 @@
     refreshUtilitiesWorkflowContextUI();
   }
 
+  function syncUtilitiesCopyJsonControl() {
+    if (!els.utilitiesCopyJsonBtn) return;
+    var hasJson = !!(
+      els.utilitiesJsonInput && String(els.utilitiesJsonInput.value || "").trim()
+    );
+    els.utilitiesCopyJsonBtn.disabled = !hasJson;
+  }
+
+  function handleUtilitiesCopyJson() {
+    var text = els.utilitiesJsonInput ? String(els.utilitiesJsonInput.value || "") : "";
+    if (!String(text || "").trim()) {
+      showToast("There is no Resource JSON to copy.", "error");
+      syncUtilitiesCopyJsonControl();
+      return;
+    }
+    if (!window.Utils || typeof window.Utils.copyText !== "function") {
+      showToast("Clipboard helper is not available.", "error");
+      return;
+    }
+    window.Utils
+      .copyText(text)
+      .then(function (ok) {
+        if (ok) {
+          if (els.utilitiesCopyAnnounce) {
+            els.utilitiesCopyAnnounce.textContent = "Resource JSON copied to clipboard.";
+          }
+          showToast("Resource JSON copied to clipboard.", "success");
+        } else {
+          showToast("Unable to copy Resource JSON.", "error");
+        }
+      })
+      .catch(function () {
+        showToast("Unable to copy Resource JSON.", "error");
+      });
+  }
+
   function handleUtilitiesJsonInput(event) {
     var canonical = utilitiesCanonicalJson(
       els.utilitiesJsonInput ? els.utilitiesJsonInput.value : ""
@@ -37153,6 +37191,7 @@
       ) {
         session.status = "current";
       }
+      syncUtilitiesCopyJsonControl();
       refreshUtilitiesWorkflowContextUI();
       return;
     }
@@ -37167,6 +37206,7 @@
     }
     session.retainedAgainstWorkflowId = "";
     session.pendingDecision = null;
+    syncUtilitiesCopyJsonControl();
     refreshUtilitiesWorkflowContextUI();
   }
 
@@ -69124,14 +69164,17 @@
         };
       }
 
+    // Assess completeness first without mutating constituent workflow state.
     return prepareLearningJourneyPreviewProductionByCommissionId(page, sourceWorkflowId, {
-      diagnosticsPath: "unified_shell_prepare_async_owner_store_hydrate"
-    }).then(function (prepared) {
-      var preparedRunState =
-        prepared && prepared.runStateByWorkflowId && typeof prepared.runStateByWorkflowId === "object"
-          ? prepared.runStateByWorkflowId
+      diagnosticsPath: "unified_shell_export_assess",
+      persistRecoveredGraphics: false,
+      publishDiagnostics: false
+    }).then(function (assessed) {
+      var assessedRunState =
+        assessed && assessed.runStateByWorkflowId && typeof assessed.runStateByWorkflowId === "object"
+          ? assessed.runStateByWorkflowId
           : null;
-      if (!preparedRunState) {
+      if (!assessedRunState) {
         showToast(
           "Learning Journey preparation failed (constituent production state unavailable).",
           "error"
@@ -69142,7 +69185,7 @@
         page: page,
         learningJourneyWorkflowId: sourceWorkflowId,
         workflows: state.workflows || [],
-        runStateByWorkflowId: preparedRunState,
+        runStateByWorkflowId: assessedRunState,
         productAcceptsCommission:
           familyMod && typeof familyMod.productAcceptsCommission === "function"
             ? function (productId) {
@@ -69151,25 +69194,54 @@
             : undefined,
         visualJobsWorkspaceMod: getUtilitiesVisualJobsWorkspaceMod() || null,
         preparationPath:
-          (prepared && prepared.preparationPath) ||
-          "unified_shell_prepare_async_owner_store_hydrate",
-        hydrateTrace: (prepared && prepared.hydrateTrace) || []
+          (assessed && assessed.preparationPath) || "unified_shell_export_assess",
+        hydrateTrace: (assessed && assessed.hydrateTrace) || []
       });
-      if (!preflight.ok) {
-        var message =
-          typeof ljPackageMod.formatPreflightBlockers === "function"
-            ? ljPackageMod.formatPreflightBlockers(preflight.blockers)
-            : "Learning Journey is not ready for export.";
-        showToast(message, "error");
-        return {
-          ok: false,
-          code: "not_ready",
-          blockers: preflight.blockers,
-          preparationDiagnostics: preflight.preparationDiagnostics || null
-        };
+      // Incomplete journeys export as review packages. Complete journeys keep the
+      // published Build ZIP path. Production readiness criteria are unchanged.
+      var reviewExport = !preflight.ok;
+
+      function continueLearningJourneyPackageExport(prepared) {
+      var preparedRunState =
+        prepared && prepared.runStateByWorkflowId && typeof prepared.runStateByWorkflowId === "object"
+          ? prepared.runStateByWorkflowId
+          : assessedRunState;
+      if (!preparedRunState) {
+        showToast(
+          "Learning Journey preparation failed (constituent production state unavailable).",
+          "error"
+        );
+        return { ok: false, code: "preparation_runstate_missing" };
       }
 
       var ready = Array.isArray(preflight.readyCommissions) ? preflight.readyCommissions : [];
+      var readinessByCommissionId = {};
+      if (reviewExport) {
+        var reviewById =
+          prepared && prepared.byCommissionId && typeof prepared.byCommissionId === "object"
+            ? prepared.byCommissionId
+            : assessed && assessed.byCommissionId && typeof assessed.byCommissionId === "object"
+              ? assessed.byCommissionId
+              : {};
+        var reviewShell = resolveLearningJourneyUnifiedShellLib();
+        var includeConstituent =
+          reviewShell && typeof reviewShell.learningJourneyPreviewIncludesConstituent === "function"
+            ? reviewShell.learningJourneyPreviewIncludesConstituent
+            : function () {
+                return false;
+              };
+        ready = [];
+        Object.keys(reviewById).forEach(function (commissionId) {
+          var statusRow = reviewById[commissionId];
+          var status = String((statusRow && statusRow.status) || "")
+            .trim()
+            .toLowerCase();
+          if (status === "production" || status === "authoring" || status === "ambiguous") {
+            readinessByCommissionId[commissionId] = "not_ready";
+          }
+          if (includeConstituent(statusRow)) ready.push(statusRow);
+        });
+      }
       var titleByCommissionId = Object.create(null);
       var productByCommissionId = Object.create(null);
       if (page && Array.isArray(page.commissions)) {
@@ -69202,6 +69274,7 @@
             workflows: state.workflows || [],
             runStateByWorkflowId: preparedRunState
           }).then(function (built) {
+            if (reviewExport && (!built || !built.ok || !built.package)) return acc;
             if (!built || !built.ok || !built.package) {
               throw {
                 code: (built && built.code) || "constituent_package_failed",
@@ -69229,6 +69302,9 @@
               learnerPackage: built.package
             });
             return acc;
+          }).catch(function (err) {
+            if (reviewExport) return acc;
+            throw err;
           });
         });
       });
@@ -69267,7 +69343,9 @@
               opts.diagnosticInspectionOnly === true &&
               opts.skipDownload === true &&
               opts.download !== true;
-            if (!canDiagnosticBypass) {
+            if (reviewExport) {
+              artefactContract = (proposal && proposal.contract) || { produces: [], references: [] };
+            } else if (!canDiagnosticBypass) {
               var diagGaps = hasBlockingProposalGaps ? proposal.blockingGaps : proposal.gaps;
               showToast(formatUnifiedShellArtefactProposalGaps(diagGaps), "error");
               return {
@@ -69285,9 +69363,10 @@
                   };
                 })
               };
+            } else {
+              unresolvedBypassForDiagnosticOnly = true;
+              artefactContract = proposal.contract || { produces: [], references: [] };
             }
-            unresolvedBypassForDiagnosticOnly = true;
-            artefactContract = proposal.contract || { produces: [], references: [] };
           }
         }
 
@@ -69383,6 +69462,11 @@
               learnerCss: getUtilityVnextProseMeasureCss(),
               mathLivePackageAssets: assetRows[0],
               mathJaxPackageAssets: assetRows[1],
+              includeUnavailablePlaceholders: reviewExport,
+              reviewExport: reviewExport,
+              learnerRecordScope: reviewExport ? "review" : "",
+              learnerRecordScopeId: reviewExport ? sourceWorkflowId || "journey" : "",
+              readinessByCommissionId: reviewExport ? readinessByCommissionId : null,
               visualAssets:
                 homeMedia && homeMedia.visualAssets && typeof homeMedia.visualAssets === "object"
                   ? homeMedia.visualAssets
@@ -69408,20 +69492,28 @@
               (opts.download === true || opts.skipDownload !== true);
             if (shouldDownload) {
               if (Array.isArray(state.utilitiesDownloadTestLog)) {
-                state.utilitiesDownloadTestLog.push("lj-unified-shell-zip");
+                state.utilitiesDownloadTestLog.push(
+                  reviewExport ? "lj-review-zip" : "lj-unified-shell-zip"
+                );
               }
               triggerBinaryDownload(
                 assembled.bytes,
                 assembled.zipName || "learning-journey-unified-shell.zip",
                 "application/zip"
               );
-              showToast("Learning Journey package downloaded.", "success");
+              showToast(
+                reviewExport
+                  ? "Review package downloaded."
+                  : "Learning Journey package downloaded.",
+                "success"
+              );
             }
 
             return {
               ok: true,
               code: "ok",
               packageMode: "unified_shell",
+              reviewExport: reviewExport,
               assembled: assembled,
               constituents: constituents.map(function (row) {
                 return {
@@ -69459,6 +69551,16 @@
               runtimeSource: runtimeResolved.source || null
             };
           });
+      });
+      }
+
+      if (reviewExport) {
+        return continueLearningJourneyPackageExport(assessed);
+      }
+      return prepareLearningJourneyPreviewProductionByCommissionId(page, sourceWorkflowId, {
+        diagnosticsPath: "unified_shell_prepare_async_owner_store_hydrate"
+      }).then(function (prepared) {
+        return continueLearningJourneyPackageExport(prepared || assessed);
       });
     });
     }).catch(function (err) {
@@ -70032,6 +70134,7 @@
     state.utilitiesSourceMode = "";
     state.utilitiesVisualAssetObjectUrlsByBriefId = {};
     state.utilitiesAuthoringSession = emptyUtilitiesAuthoringSession();
+    syncUtilitiesCopyJsonControl();
     refreshUtilitiesWorkflowContextUI();
   }
 
@@ -70255,12 +70358,10 @@
     if (els.utilitiesGenerateBtn) {
       els.utilitiesGenerateBtn.addEventListener("click", handleUtilitiesGenerate);
     }
-    if (els.utilitiesAssembleCurrentRunBtn) {
-      els.utilitiesAssembleCurrentRunBtn.addEventListener(
-        "click",
-        handleUtilitiesAssembleFromCurrentWorkflowRun
-      );
+    if (els.utilitiesCopyJsonBtn) {
+      els.utilitiesCopyJsonBtn.addEventListener("click", handleUtilitiesCopyJson);
     }
+    syncUtilitiesCopyJsonControl();
     if (els.utilitiesJsonInput) {
       els.utilitiesJsonInput.addEventListener("input", handleUtilitiesJsonInput);
     }
@@ -72907,6 +73008,11 @@
       clearPersistedWorkflowRunStateForWorkflow;
     prismTestApi.handleUtilitiesAssembleFromCurrentWorkflowRunForTest =
       handleUtilitiesAssembleFromCurrentWorkflowRun;
+    prismTestApi.handleUtilitiesCopyJsonForTest = handleUtilitiesCopyJson;
+    prismTestApi.syncUtilitiesCopyJsonControlForTest = syncUtilitiesCopyJsonControl;
+    prismTestApi.getUtilitiesCopyJsonDisabledForTest = function () {
+      return !!(els.utilitiesCopyJsonBtn && els.utilitiesCopyJsonBtn.disabled);
+    };
     prismTestApi.getWorkflowResourceRefsForTest = function () {
       return Array.isArray(state.workflowResourceRefs) ? state.workflowResourceRefs.slice() : [];
     };

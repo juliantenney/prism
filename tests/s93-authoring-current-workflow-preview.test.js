@@ -179,8 +179,10 @@ test("Authoring layout keeps JSON behind Advanced and shows resource identity", 
   assert.match(html, /id="utilitiesResourceIdentityMeta"/);
   assert.match(html, /class="utilities-preview-toolbar"/);
   assert.match(html, /aria-label="Open in New Tab"/);
-  assert.match(html, /aria-label="HTML only \(\.html\)"/);
-  assert.match(html, /aria-label="Learner package \(\.zip\)"/);
+  assert.match(html, /aria-label="Download HTML"/);
+  assert.match(html, /aria-label="Download ZIP"/);
+  assert.match(html, /id="utilitiesCopyJsonBtn"/);
+  assert.doesNotMatch(html, /Assemble From Current Workflow Run/);
   const advancedAt = html.indexOf("utilitiesAdvancedJson");
   const previewAt = html.indexOf("utilitiesPreviewPanel");
   const toolbarAt = html.indexOf("utilities-preview-toolbar");

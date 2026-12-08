@@ -1,6 +1,7 @@
 # Sprint 108 — Learning Journey Phase Preservation and Realisation
 
-**Status:** **OPEN — M5 LIVE ACCEPTANCE** (`S108-D10`, 2026-12-08). The overview and presentation refinements passed live acceptance. Northbridge remains outstanding. The review ZIP export is the next increment. Closure has not started.  
+**Status:** **CLOSED — COMPLETE** (`S108-D12`, 2026-12-08).  
+**Closure:** [SPRINT-108-CLOSURE.md](../development/sprints/2026-12-07-sprint-108-learning-journey-phase-preservation-and-realisation/SPRINT-108-CLOSURE.md)  
 **Opened:** 2026-12-07  
 **Intended completion:** Tuesday 8 December 2026  
 **Baseline:** `c67c13f93d1fb14044754efa40adb17c33fc22e9`  
@@ -23,8 +24,8 @@ Preserve the pedagogical phase structure that a progressive Learning Journey alr
 | **M2** — Deterministic phase preservation, assembly, and automated tests | **Accepted** (`S108-D03`) |
 | **M3** — Authoring and published presentation, including accessible navigation | **Accepted** (`S108-D04`) |
 | **M4** — Learner preview through the existing Open action, including incomplete components | **Accepted** (`S108-D06`) |
-| **M5** — Live acceptance, regression testing, and sprint closure | **Underway** (`S108-D10`). Overview and presentation refinements accepted. Northbridge outstanding. Review ZIP export is next |
+| **M5** — Live acceptance, regression testing, and sprint closure | **Accepted** (`S108-D11`, `S108-D12`) |
 
 ## Hard exclusions
 
-[PB-FA-047](../backlog/PRODUCT-BACKLOG.md#pb-fa-047--learning-journey-editorial-image-orchestration) and the planned vibe coding day are outside this sprint. So are [PB-FA-045](../backlog/PRODUCT-BACKLOG.md#pb-fa-045--structured-incoming-artefact-references-on-commissioned-workflows), [PB-FA-049](../backlog/PRODUCT-BACKLOG.md#pb-fa-049--non-lj-accepted-capture-persistence-on-validation-failure-assurance), [PB-FA-044](../backlog/PRODUCT-BACKLOG.md#pb-fa-044--northbridge-exhibit-a-correlation-coefficient-deferred-editorial-repair), and [PB-FA-027](../backlog/PRODUCT-BACKLOG.md#pb-fa-027--learning-design-extraction-technology-independent-educational-designs). Northbridge is not regenerated. Political Economy is not regenerated.
+[PB-FA-047](../backlog/PRODUCT-BACKLOG.md#pb-fa-047--learning-journey-editorial-image-orchestration) and the planned vibe coding day are outside this sprint. So are [PB-FA-045](../backlog/PRODUCT-BACKLOG.md#pb-fa-045--structured-incoming-artefact-references-on-commissioned-workflows), [PB-FA-049](../backlog/PRODUCT-BACKLOG.md#pb-fa-049--non-lj-accepted-capture-persistence-on-validation-failure-assurance), [PB-FA-044](../backlog/PRODUCT-BACKLOG.md#pb-fa-044--northbridge-exhibit-a-correlation-coefficient-deferred-editorial-repair), and [PB-FA-027](../backlog/PRODUCT-BACKLOG.md#pb-fa-027--learning-design-extraction-analysis-and-refinement). Northbridge is not regenerated. Political Economy is not regenerated.

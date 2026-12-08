@@ -1,7 +1,7 @@
 # Sprint 108 — Charter
 
 **Sprint:** 108 — Learning Journey Phase Preservation and Realisation  
-**Status:** **OPEN — M5 LIVE ACCEPTANCE** (`S108-D10`, 2026-12-08). The overview and presentation refinements passed live acceptance. Northbridge remains outstanding. The review ZIP export is the next increment. Closure has not started.  
+**Status:** **CLOSED — COMPLETE** (`S108-D12`, 2026-12-08). [SPRINT-108-CLOSURE.md](SPRINT-108-CLOSURE.md)  
 **Opened:** 2026-12-07  
 **Intended completion:** Tuesday 8 December 2026  
 **Baseline:** `c67c13f93d1fb14044754efa40adb17c33fc22e9`  
@@ -41,7 +41,7 @@ Make that existing phase structure useful to authors and learners, particularly 
 - Duplicated component instances, a second navigation control per phase, or a constituent-journey navigation tier.
 - Inferring phases from learner-facing prose, week labels, or headings.
 - Regenerating Northbridge or Political Economy.
-- [PB-FA-045](../../../backlog/PRODUCT-BACKLOG.md#pb-fa-045--structured-incoming-artefact-references-on-commissioned-workflows), [PB-FA-049](../../../backlog/PRODUCT-BACKLOG.md#pb-fa-049--non-lj-accepted-capture-persistence-on-validation-failure-assurance), [PB-FA-044](../../../backlog/PRODUCT-BACKLOG.md#pb-fa-044--northbridge-exhibit-a-correlation-coefficient-deferred-editorial-repair), and [PB-FA-027](../../../backlog/PRODUCT-BACKLOG.md#pb-fa-027--learning-design-extraction-technology-independent-educational-designs).
+- [PB-FA-045](../../../backlog/PRODUCT-BACKLOG.md#pb-fa-045--structured-incoming-artefact-references-on-commissioned-workflows), [PB-FA-049](../../../backlog/PRODUCT-BACKLOG.md#pb-fa-049--non-lj-accepted-capture-persistence-on-validation-failure-assurance), [PB-FA-044](../../../backlog/PRODUCT-BACKLOG.md#pb-fa-044--northbridge-exhibit-a-correlation-coefficient-deferred-editorial-repair), and [PB-FA-027](../../../backlog/PRODUCT-BACKLOG.md#pb-fa-027--learning-design-extraction-analysis-and-refinement).
 - Workload-estimator changes and editorial-image orchestration.
 - Contextual Journal entries inside the Learning Journey overview ([PB-FA-051](../../../backlog/PRODUCT-BACKLOG.md#pb-fa-051--contextual-journal-entries-within-the-learning-journey-overview)). Recorded during Sprint 108 and left unallocated.
 

@@ -13,7 +13,7 @@
 2. Present [SPRINT-108-PLAN.md](SPRINT-108-PLAN.md) as **M1**. The architectural recommendations, data contract, presentation rules, and acceptance criteria in that plan are proposals for review.
 3. **Do not implement** preservation, assembly changes, Stage 2 prompt edits, authoring presentation, or published presentation until a later decision accepts M1.
 4. Keep the existing non-empty `developmental_phases` contract in force while M1 is under review. A single phase, if the plan is accepted, is an ungrouped journey for presentation and is still a valid Stage 2 capture.
-5. Leave [PB-FA-047](../../../backlog/PRODUCT-BACKLOG.md#pb-fa-047--learning-journey-editorial-image-orchestration) and the planned vibe coding day outside this sprint. Leave [PB-FA-045](../../../backlog/PRODUCT-BACKLOG.md#pb-fa-045--structured-incoming-artefact-references-on-commissioned-workflows), [PB-FA-049](../../../backlog/PRODUCT-BACKLOG.md#pb-fa-049--non-lj-accepted-capture-persistence-on-validation-failure-assurance), [PB-FA-044](../../../backlog/PRODUCT-BACKLOG.md#pb-fa-044--northbridge-exhibit-a-correlation-coefficient-deferred-editorial-repair), and [PB-FA-027](../../../backlog/PRODUCT-BACKLOG.md#pb-fa-027--learning-design-extraction-technology-independent-educational-designs) as they stand.
+5. Leave [PB-FA-047](../../../backlog/PRODUCT-BACKLOG.md#pb-fa-047--learning-journey-editorial-image-orchestration) and the planned vibe coding day outside this sprint. Leave [PB-FA-045](../../../backlog/PRODUCT-BACKLOG.md#pb-fa-045--structured-incoming-artefact-references-on-commissioned-workflows), [PB-FA-049](../../../backlog/PRODUCT-BACKLOG.md#pb-fa-049--non-lj-accepted-capture-persistence-on-validation-failure-assurance), [PB-FA-044](../../../backlog/PRODUCT-BACKLOG.md#pb-fa-044--northbridge-exhibit-a-correlation-coefficient-deferred-editorial-repair), and [PB-FA-027](../../../backlog/PRODUCT-BACKLOG.md#pb-fa-027--learning-design-extraction-analysis-and-refinement) as they stand.
 6. Sprint 107 remains closed. `S107-AD-001` stands.
 
 ### Milestone authority
@@ -213,3 +213,37 @@
 3. Pending components use the same neutral background as ready components. The selected contents item keeps its blue background. Pending status wording stays, in muted text.
 4. The sidebar Overview label is unchanged. First-visit disclosure behaviour is unchanged. No journey or Design Page was regenerated.
 5. The review ZIP export is the next increment and is not part of this acceptance. The published Build ZIP gate stays fail-closed. Do not close the sprint in this decision. Northbridge live acceptance remains outstanding.
+
+---
+
+## S108-D11 — Accept review ZIP and Authoring usability refinements
+
+**Date:** 2026-12-08  
+**Status:** **Accepted.** Sprint 108 stays **open** until [S108-D12](#s108-d12--accept-m5-close-sprint-108).  
+**Depends on:** [S108-D10](#s108-d10--accept-the-overview-and-presentation-refinements)  
+**Checkpoint:** `beee8d3`
+
+**Decision:**
+
+1. Live acceptance passed for the review ZIP export and the Authoring usability refinements.
+2. The existing ZIP control chooses the export type from completeness. A complete Learning Journey produces the published ZIP. An incomplete journey produces the review ZIP, with the review filename, discreet notice, Open-style placeholders, and isolated review learner-record and disclosure storage. Production readiness criteria stay fail-closed for published packages. Other products keep ordinary ZIP behaviour.
+3. Advanced Resource JSON gains Copy JSON, using the existing clipboard helper and confirmation convention, disabled when empty. The Assemble From Current Workflow Run control is removed. Automatic assembly and the discard-and-load path remain. Preview HTML and Clear remain.
+4. Political Economy review ZIP works. Copy JSON works. Northbridge continues to present as expected. No journeys were regenerated. No second renderer was introduced.
+
+---
+
+## S108-D12 — Accept M5; close Sprint 108
+
+**Date:** 2026-12-08  
+**Status:** **Accepted.** Sprint 108 is **CLOSED — COMPLETE**.  
+**Depends on:** [S108-D11](#s108-d11--accept-review-zip-and-authoring-usability-refinements)  
+**Closure record:** [SPRINT-108-CLOSURE.md](SPRINT-108-CLOSURE.md)
+
+**Decision:**
+
+1. **Accept M5** and close Sprint 108. [PB-FA-050](../../../backlog/PRODUCT-BACKLOG.md#pb-fa-050--learning-journey-phase-preservation-and-realisation) is delivered.
+2. Live acceptance covers Political Economy phase disclosure and learner presentation, overview and presentation refinements, adaptive duration labels as used in live checking, Northbridge continued presentation, review ZIP on Political Economy, and Copy JSON.
+3. The proportionate closure regression pack passed: **96 tests, 0 failures.** Node `resource_store_unavailable` / `catalogue_store_unavailable` messages during `s105-m3` remain environmental. Pre-existing baseline failures recorded under [PB-S-008](../../../backlog/PRODUCT-BACKLOG.md#pb-s-008--full-suite-pre-existing-failures-technical-debt) and earlier Sprint 108 notes (`s91` editorial caption numbering; `s97` journal placement order; Sprint 107 closure-pack failures) were not adopted as Sprint 108 regressions and were not fixed here.
+4. Broaden [PB-FA-027](../../../backlog/PRODUCT-BACKLOG.md#pb-fa-027--learning-design-extraction-analysis-and-refinement) to Learning Design Extraction, Analysis and Refinement. Retain all existing requirements. January scheduling and pre-production Learning Journey analysis priority stand. No implementation or investigation now. Do not create a separate backlog item.
+5. [PB-FA-047](../../../backlog/PRODUCT-BACKLOG.md#pb-fa-047--learning-journey-editorial-image-orchestration) remains reserved for the vibe coding day. [PB-FA-045](../../../backlog/PRODUCT-BACKLOG.md#pb-fa-045--structured-incoming-artefact-references-on-commissioned-workflows), [PB-FA-049](../../../backlog/PRODUCT-BACKLOG.md#pb-fa-049--non-lj-accepted-capture-persistence-on-validation-failure-assurance), [PB-FA-051](../../../backlog/PRODUCT-BACKLOG.md#pb-fa-051--contextual-journal-entries-within-the-learning-journey-overview), [PB-FA-044](../../../backlog/PRODUCT-BACKLOG.md#pb-fa-044--northbridge-exhibit-a-correlation-coefficient-deferred-editorial-repair), and [PB-FA-035](../../../backlog/PRODUCT-BACKLOG.md#pb-fa-035--shared-structured-representations-and-native-svg-rendering) stay as recorded. `S107-AD-001` stands.
+6. No further Sprint 108 feature development is authorised.

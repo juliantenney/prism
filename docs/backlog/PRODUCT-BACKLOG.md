@@ -2,12 +2,12 @@
 
 **Canonical location:** `docs/backlog/PRODUCT-BACKLOG.md`  
 **Status:** Active — **alpha-use period** (Alpha development complete, 2026-09-02)  
-**Last updated:** 2026-12-08. [Sprint 108](../sprints/sprint-108-learning-journey-phase-preservation-and-realisation.md) is **OPEN — M5 LIVE ACCEPTANCE UNDERWAY** ([S108-D10](../development/sprints/2026-12-07-sprint-108-learning-journey-phase-preservation-and-realisation/decisions.md#s108-d10--accept-the-overview-and-presentation-refinements)). Closure has not started. [Sprint 107](../sprints/sprint-107-situated-task-v2.md) remains **CLOSED — COMPLETE** ([S107-D04](../development/sprints/2026-12-07-sprint-107-situated-task-v2/decisions.md#s107-d04--accept-m3-close-sprint-107)). [PB-FA-032](#pb-fa-032--situated-task-v2-migration--structured-progressive-capture-and-pipeline-alignment) and [PB-FA-046](#pb-fa-046--situated-task-producer-side-artefact-elicitation-guidance) are closed as delivered. [PB-FA-047](#pb-fa-047--learning-journey-editorial-image-orchestration) stays reserved for the vibe coding day and is outside Sprint 108. [PB-FA-045](#pb-fa-045--structured-incoming-artefact-references-on-commissioned-workflows), [PB-FA-049](#pb-fa-049--non-lj-accepted-capture-persistence-on-validation-failure-assurance), and [PB-FA-051](#pb-fa-051--contextual-journal-entries-within-the-learning-journey-overview) stay open and unallocated.  
-**Open sprint:** [Sprint 108 — Learning Journey Phase Preservation and Realisation](../sprints/sprint-108-learning-journey-phase-preservation-and-realisation.md) — **OPEN — M5 LIVE ACCEPTANCE UNDERWAY** ([S108-D10](../development/sprints/2026-12-07-sprint-108-learning-journey-phase-preservation-and-realisation/decisions.md#s108-d10--accept-the-overview-and-presentation-refinements)). Closure has not started. Intended completion Tuesday 8 December 2026. Baseline `c67c13f93d1fb14044754efa40adb17c33fc22e9`. **Most recently closed:** [Sprint 107 — Situated Task v2](../development/sprints/2026-12-07-sprint-107-situated-task-v2/SPRINT-107-CLOSURE.md) — **CLOSED — COMPLETE** ([S107-D04](../development/sprints/2026-12-07-sprint-107-situated-task-v2/decisions.md#s107-d04--accept-m3-close-sprint-107)). **Prior closed:** [Sprint 106 — Generation Failure Recovery and Diagnostics](../development/sprints/2026-12-07-sprint-106-generation-failure-recovery-and-diagnostics/SPRINT-106-CLOSURE.md) — **CLOSED — COMPLETE** ([S106-D07](../development/sprints/2026-12-07-sprint-106-generation-failure-recovery-and-diagnostics/decisions.md#s106-d07--accept-m5-close-sprint-106)); [Sprint 104 — Workload Fidelity and Proportionate Authoring](../development/sprints/2026-11-24-sprint-104-workload-fidelity-and-proportionate-authoring/SPRINT-104-START-HERE.md) — **CLOSED — COMPLETE WITH QUALIFICATIONS** ([S104-D09](../development/sprints/2026-11-24-sprint-104-workload-fidelity-and-proportionate-authoring/decisions.md#s104-d09--sprint-104-closure-with-qualifications)); workload estimation disabled and not calibrated or validated; `PB-FA-025` remains open.  
+**Last updated:** 2026-12-08. [Sprint 108](../sprints/sprint-108-learning-journey-phase-preservation-and-realisation.md) is **CLOSED — COMPLETE** ([S108-D12](../development/sprints/2026-12-07-sprint-108-learning-journey-phase-preservation-and-realisation/decisions.md#s108-d12--accept-m5-close-sprint-108)). [PB-FA-050](#pb-fa-050--learning-journey-phase-preservation-and-realisation) is delivered. [Sprint 107](../sprints/sprint-107-situated-task-v2.md) remains **CLOSED — COMPLETE** ([S107-D04](../development/sprints/2026-12-07-sprint-107-situated-task-v2/decisions.md#s107-d04--accept-m3-close-sprint-107)). [PB-FA-032](#pb-fa-032--situated-task-v2-migration--structured-progressive-capture-and-pipeline-alignment) and [PB-FA-046](#pb-fa-046--situated-task-producer-side-artefact-elicitation-guidance) are closed as delivered. [PB-FA-047](#pb-fa-047--learning-journey-editorial-image-orchestration) stays reserved for the vibe coding day. [PB-FA-027](#pb-fa-027--learning-design-extraction-analysis-and-refinement) stays open as January strategic work. [PB-FA-045](#pb-fa-045--structured-incoming-artefact-references-on-commissioned-workflows), [PB-FA-049](#pb-fa-049--non-lj-accepted-capture-persistence-on-validation-failure-assurance), and [PB-FA-051](#pb-fa-051--contextual-journal-entries-within-the-learning-journey-overview) stay open and unallocated.  
+**Open sprint:** **None.** **Most recently closed:** [Sprint 108 — Learning Journey Phase Preservation and Realisation](../development/sprints/2026-12-07-sprint-108-learning-journey-phase-preservation-and-realisation/SPRINT-108-CLOSURE.md) — **CLOSED — COMPLETE** ([S108-D12](../development/sprints/2026-12-07-sprint-108-learning-journey-phase-preservation-and-realisation/decisions.md#s108-d12--accept-m5-close-sprint-108)). Baseline `c67c13f93d1fb14044754efa40adb17c33fc22e9`. **Prior closed:** [Sprint 107 — Situated Task v2](../development/sprints/2026-12-07-sprint-107-situated-task-v2/SPRINT-107-CLOSURE.md) — **CLOSED — COMPLETE** ([S107-D04](../development/sprints/2026-12-07-sprint-107-situated-task-v2/decisions.md#s107-d04--accept-m3-close-sprint-107)); [Sprint 106 — Generation Failure Recovery and Diagnostics](../development/sprints/2026-12-07-sprint-106-generation-failure-recovery-and-diagnostics/SPRINT-106-CLOSURE.md) — **CLOSED — COMPLETE** ([S106-D07](../development/sprints/2026-12-07-sprint-106-generation-failure-recovery-and-diagnostics/decisions.md#s106-d07--accept-m5-close-sprint-106)); [Sprint 104 — Workload Fidelity and Proportionate Authoring](../development/sprints/2026-11-24-sprint-104-workload-fidelity-and-proportionate-authoring/SPRINT-104-START-HERE.md) — **CLOSED — COMPLETE WITH QUALIFICATIONS** ([S104-D09](../development/sprints/2026-11-24-sprint-104-workload-fidelity-and-proportionate-authoring/decisions.md#s104-d09--sprint-104-closure-with-qualifications)); workload estimation disabled and not calibrated or validated; `PB-FA-025` remains open.  
 **Prior closed sprint:** [Sprint 105 — Learning Journey Progressive Capture and Assembly](../development/sprints/2026-11-25-sprint-105-learning-journey-progressive-capture-and-assembly/SPRINT-105-CLOSURE.md) — **CLOSED — COMPLETE**. Prior: [Sprint 103](../development/sprints/2026-11-23-sprint-103-learning-journey-runtime-continuity-and-commissioning-fidelity/SPRINT-103-CLOSURE.md) · [Sprint 102](../development/sprints/2026-11-20-sprint-102-learning-journey-owned-outcomes/SPRINT-102-CLOSURE.md) · [Sprint 101](../development/sprints/2026-11-19-sprint-101-practice-as-a-learning-journey-component/SPRINT-101-CLOSURE.md) · [Sprint 97](../development/sprints/2026-11-12-sprint-97-learning-journal-and-design-pattern-foundations/SPRINT-97-CLOSURE.md) (PB-FA-028 delivered).  
 **Architectural policy:** [S103-D01 — Learning Journey-first architecture](../development/sprints/2026-11-20-sprint-102-learning-journey-owned-outcomes/decisions.md#s103-d01--learning-journey-first-architecture) — **Accepted**; commissioning alignment verified in Sprint 103.
 
-**Accepted presentation (2026-12-08):** The published Learning Journey overview keeps the journey introduction, editorial image, and overall duration. A grouped journey discloses each phase run. The first visit opens the first run. An open run shows that run's component titles, suggested study times, and complete introductions. A single-phase journey, and a journey with no phase projection, shows the complete editorial narrative without disclosure controls. This replaces the earlier 12-component introduction threshold. [S108-D10](../development/sprints/2026-12-07-sprint-108-learning-journey-phase-preservation-and-realisation/decisions.md#s108-d10--accept-the-overview-and-presentation-refinements) records live acceptance of these overview and presentation refinements. [PB-FA-050](#pb-fa-050--learning-journey-phase-preservation-and-realisation) is allocated to Sprint 108. M1–M4 are accepted. M5 live acceptance is underway. Northbridge remains outstanding. Situated Task exact-data scatterplots passed live visual acceptance on 2026-12-08. Comparison with dataset E remains manual. [PB-FA-035](#pb-fa-035--shared-structured-representations-and-native-svg-rendering) stays open and unallocated.
+**Accepted presentation (2026-12-08):** The published Learning Journey overview keeps the journey introduction, editorial image, and overall duration. A grouped journey discloses each phase run. The first visit opens the first run. An open run shows that run's component titles, suggested study times, and complete introductions. A single-phase journey, and a journey with no phase projection, shows the complete editorial narrative without disclosure controls. This replaces the earlier 12-component introduction threshold. [S108-D10](../development/sprints/2026-12-07-sprint-108-learning-journey-phase-preservation-and-realisation/decisions.md#s108-d10--accept-the-overview-and-presentation-refinements) and [S108-D12](../development/sprints/2026-12-07-sprint-108-learning-journey-phase-preservation-and-realisation/decisions.md#s108-d12--accept-m5-close-sprint-108) record live acceptance and delivery. Incomplete journeys export as review ZIPs; complete journeys keep the published Build ZIP gate. [PB-FA-050](#pb-fa-050--learning-journey-phase-preservation-and-realisation) is delivered. Situated Task exact-data scatterplots passed live visual acceptance on 2026-12-08. Comparison with dataset E remains manual. [PB-FA-035](#pb-fa-035--shared-structured-representations-and-native-svg-rendering) stays open and unallocated.
 
 This file answers: **what might we actually choose to work on next?**
 
@@ -388,26 +388,71 @@ Author and publish Expository resources with a coherent editorial hierarchy, so 
 
 **Readiness:** Proposed 2026-11-10; reframed lower-priority LJ authoring assistance 2026-11-23 — **not sprint-allocated**.
 
-### PB-FA-027 — Learning Design Extraction: technology-independent educational designs
+### PB-FA-027 — Learning Design Extraction, Analysis and Refinement
 
-**Status:** **Retain — open.** Strategic development activity for January 2027. **Not sprint-allocated.** Do not start it from the December reconciliation.  
-**Priority:** Strategic for January, including the lecture-capture transcript use case below. Not current implementation work.
+**Status:** **Retain — open.** Strategic development activity for January 2027. **Not sprint-allocated.** Do not start it from the December reconciliation. No implementation or investigation in Sprint 108.  
+**Priority:** Strategic for January. Prioritise **pre-production Learning Journey analysis**. Including the lecture-capture transcript use case below. Not current implementation work.
 
-**Objective:** Enable a **custom workflow** that takes an existing PRISM Learning Journey and extracts a **generic, technology-independent learning design** that an educator can implement using other tools, platforms or methods — including face-to-face delivery.
+**Objective:** Support **Learning Design Extraction, Analysis and Refinement** through PRISM’s existing custom workflow functionality. The priority use case is **pre-production analysis and iterative refinement of Learning Journeys** before constituent commissioning and production.
 
-The extracted design should preserve educational intent, progression, learner activities, evidence and assessment logic **without requiring PRISM-specific components**. This is **distinct from exporting a runnable PRISM package**.
+Retain the earlier extraction objective: enable a **custom workflow** that takes an existing PRISM Learning Journey and extracts a **generic, technology-independent learning design** that an educator can implement using other tools, platforms or methods — including face-to-face delivery. The extracted design should preserve educational intent, progression, learner activities, evidence and assessment logic **without requiring PRISM-specific components**. This remains **distinct from exporting a runnable PRISM package**.
 
-**Problem:** Accepted Learning Journey designs and completed PRISM resources embody substantial pedagogical design (outcomes, sequence, activities, dependencies, assessment, reflection), but that design is currently bound to PRISM’s product forms and delivery mechanisms. Educators who want to reuse the *learning design* elsewhere lack a readable, technology-independent specification that separates pedagogically essential features from implementation-specific choices.
+**Problem:** Accepted Learning Journey designs and completed PRISM resources embody substantial pedagogical design (outcomes, sequence, activities, dependencies, assessment, reflection), but that design is currently bound to PRISM’s product forms and delivery mechanisms. Educators who want to reuse the *learning design* elsewhere lack a readable, technology-independent specification that separates pedagogically essential features from implementation-specific choices. Academic teams also need structured help reviewing a Learning Journey’s educational architecture **before** commissioning its constituents, so that sparse briefs and provisional designs can be refined without wasted production effort.
 
 **Strategic clarification (2026-11-26):** PRISM is an environment-independent educational design tool with its own native realisation capabilities. Native learner publication is not a prerequisite for using its educational designs elsewhere.
 
+**Priority use case — pre-production Learning Journey analysis (2026-12-08):** Academic teams may begin with relatively sparse briefs. That is a legitimate starting point. PRISM’s initial Learning Journey should be understood as a **design proposition that stimulates academic discussion**, rather than necessarily being the design that proceeds into production. Reviewing the educational architecture of a substantial Learning Journey before commissioning its constituents is particularly valuable in avoiding wasted production effort. The brief and the educational design should evolve together. Academic teams retain ownership of educational decisions.
+
+**Iterative curriculum design cycle:**
+
+Brief → Learning Journey design → pedagogical analysis and review ZIP → academic team discussion → refined brief → regenerated Learning Journey → further review → component commissioning and production.
+
+**Independent dimensions:**
+
+- Journey-level and component-level pedagogy.
+- Intended design and realised educational experiences.
+
+**Intellectual tasks:**
+
+- **Design extraction:** infer implicit pedagogy from existing materials.
+- **Design analysis:** interpret explicitly specified educational decisions.
+- **Design evaluation:** assess the appropriateness of the proposed design.
+- **Realisation evaluation:** examine fidelity to the intended design.
+- **Design refinement:** identify and propose improvements.
+
+**Journey-level analysis** should consider progression, sequencing, constructive alignment, workload, dependencies, scaffolding, learner independence, feedback, assessment and cumulative learner work.
+
+**Component-level analysis** should consider learner activity, cognitive demand, support, feedback, evidence of learning and the educational mechanisms within the experience.
+
+Distinguish **explicit requirements**, **inferred requirements**, **delegated design decisions**, **unresolved questions** and **proposed refinements**. Distinguish **documented educational intentions** from **inferences about finished products**.
+
+**Potential inputs:**
+
+- Assembled Learning Journey JSON.
+- Original design brief.
+- Module specifications and institutional requirements.
+- Previous and revised designs.
+- Individual component design information.
+- Finished learning resources.
+- Lecture transcripts and existing teaching materials.
+- User-defined review criteria.
+
+**Potential outputs:**
+
+- Pedagogical design reports for academic teams.
+- Identification of strengths, gaps and tensions.
+- Questions for collaborative curriculum design discussions.
+- Proposed refinements to the original brief.
+- Comparative analysis of successive design iterations, including whether intended improvements have been realised and valuable features preserved.
+- Technology-independent learning design specifications suitable for adaptation elsewhere (retained from the original extraction objective).
+
 **Source maturity and extraction granularity:**
 
-- An accepted Learning Journey Design Page can be explored as the source for journey-level design extraction before constituent production.
+- An accepted Learning Journey Design Page can be explored as the source for journey-level design extraction and analysis before constituent production.
 - Completed constituent designs support richer extraction of detailed pedagogy, activities, evidence and feedback arrangements; published packages provide evidence of actual realisation.
 - Distinguish established design decisions, commissioned intentions, realised experiences and inferred rationale. Do not invent missing detail or require native production solely to extract a design for another environment.
 
-**Proposed scope:**
+**Proposed scope (retained and extended):**
 
 - Identify intended learning outcomes and the overall pedagogical approach.
 - Extract the learning sequence, learner activities, expected learner outputs, feedback, assessment and reflection.
@@ -418,20 +463,22 @@ The extracted design should preserve educational intent, progression, learner ac
 - Produce a readable, implementation-independent specification suitable for adaptation by educators.
 - Preserve workload expectations, learner-authored artefact dependencies, accessibility requirements and pedagogically essential evidence/feedback disclosure conditions.
 - Explore a structured, technology-independent output suitable for downstream custom workflows, without committing to a formal shared schema.
+- Support pre-production pedagogical analysis and refinement of Learning Journeys through existing custom workflows, including use of review packages where helpful.
+- Leave open whether the eventual solution comprises one adaptable workflow or several complementary workflows.
 
 **Illustrative use case:** Given the completed Learning Journey *The Decision That Went Wrong*, PRISM extracts a design that an educator could implement as a face-to-face seminar, blended workshop, Moodle course, Xerte resource or another suitable format, while preserving the essential progression from initial judgement through evidence appraisal, reconsideration, stakeholder evaluation and independent recommendation.
 
 **Lecture-capture transcript use case (retained 2026-12-07):** A lecture-capture transcript is another source for the same extraction: a technology-independent learning design an educator can implement elsewhere, including face-to-face, without reproducing the recording or a PRISM package. This use case is part of the January activity. It is not specified or implemented here.
 
-**Acceptance criterion (eventual implementation):** An educator unfamiliar with PRISM can use the extracted specification to plan an alternative implementation without reproducing the original technology, while retaining the essential learning activities, dependencies, assessment and pedagogical intent evident in the source.
+**Acceptance criterion (eventual implementation):** An educator unfamiliar with PRISM can use the extracted specification to plan an alternative implementation without reproducing the original technology, while retaining the essential learning activities, dependencies, assessment and pedagogical intent evident in the source. Academic teams can also use analysis and refinement outputs to discuss and improve a Learning Journey design before commissioning constituents.
 
-**Experimental approach:** Use existing custom workflow functionality to compare extraction from an accepted but unrealised Learning Journey Design Page with extraction from a completed journey. Evaluate granularity, fidelity and usefulness to educators. Custom workflow authoring and evaluation are productive use of existing functionality and need not require a development sprint.
+**Experimental approach:** Initially explore this capability ourselves as PRISM users through existing custom workflows. Do not assume new platform functionality is required. Use existing custom workflow functionality to compare extraction from an accepted but unrealised Learning Journey Design Page with extraction from a completed journey, and to practise pre-production pedagogical analysis and iterative refinement. Evaluate granularity, fidelity and usefulness to educators. Custom workflow authoring and evaluation are productive use of existing functionality and need not require a development sprint.
 
-**Related capabilities:** [PB-FA-036](#pb-fa-036--learning-journey-teaching-companion) and [PB-FA-037](#pb-fa-037--native-xerte-realisation). These are complementary downstream uses, not additional responsibilities of extraction itself.
+**Related capabilities:** [PB-FA-036](#pb-fa-036--learning-journey-teaching-companion) and [PB-FA-037](#pb-fa-037--native-xerte-realisation). These are complementary downstream uses, not additional responsibilities of extraction, analysis or refinement themselves. Review ZIP export (Sprint 108) supports incomplete-journey review within the iterative cycle above; it does not implement this backlog item.
 
-**Boundaries:** No core application changes, formal schema adoption or dedicated integration work without separate authorisation and planning. Distinct from assisted brief development ([PB-FA-026](#pb-fa-026--assisted-brief-development-from-teaching-intention-to-learning-experience)) — that item helps authors *compose* a commission; this item *abstracts* a design from an accepted or completed journey. Distinct from unified Learning Journey shell delivery ([PB-FA-022](#pb-fa-022--learning-journey-continuity-contract)–[PB-FA-024](#pb-fa-024--unified-learning-journey-experience--compatibility)) and from Course Home reconciliation ([PB-FA-016](#pb-fa-016--course-home--course-assembly)). Not a runnable-package export substitute.
+**Boundaries:** No core application changes, formal schema adoption or dedicated integration work without separate authorisation and planning. Distinct from assisted brief development ([PB-FA-026](#pb-fa-026--assisted-brief-development-from-teaching-intention-to-learning-experience)) — that item helps authors *compose* a commission; this item *abstracts*, *analyses* and *refines* a design from an accepted or completed journey and related materials. Distinct from unified Learning Journey shell delivery ([PB-FA-022](#pb-fa-022--learning-journey-continuity-contract)–[PB-FA-024](#pb-fa-024--unified-learning-journey-experience--compatibility)) and from Course Home reconciliation ([PB-FA-016](#pb-fa-016--course-home--course-assembly)). Not a runnable-package export substitute. Do **not** create a separate backlog item for analysis or refinement; this item covers them.
 
-**Readiness:** Proposed 2026-11-10; custom-workflow clarification 2026-11-23; source maturity and downstream reuse refined 2026-11-26. Post-closure reconciliation (2026-12-07) retains this as January strategic work, still **not sprint-allocated** and not implemented.
+**Readiness:** Proposed 2026-11-10; custom-workflow clarification 2026-11-23; source maturity and downstream reuse refined 2026-11-26. Post-closure reconciliation (2026-12-07) retains this as January strategic work. Broadened 2026-12-08 to Learning Design Extraction, Analysis and Refinement, still **not sprint-allocated** and not implemented.
 
 ### PB-FA-030 — Practice interaction surfaces
 
@@ -599,7 +646,7 @@ The extracted design should preserve educational intent, progression, learner ac
 
 **Acceptance direction:** An educator can use the resulting materials to plan and facilitate teaching that is aligned with the journey, appropriate to the teaching context and faithful to authoritative subject material. Review pedagogical complementarity, practical feasibility, accessibility and disciplinary accuracy.
 
-**Related:** [PB-FA-027](#pb-fa-027--learning-design-extraction-technology-independent-educational-designs) and [PB-FA-037](#pb-fa-037--native-xerte-realisation). Extraction abstracts the design; the Teaching Companion extends it into educator-led provision. No mandatory dependency on a new extraction schema.
+**Related:** [PB-FA-027](#pb-fa-027--learning-design-extraction-analysis-and-refinement) and [PB-FA-037](#pb-fa-037--native-xerte-realisation). Extraction abstracts the design; the Teaching Companion extends it into educator-led provision. No mandatory dependency on a new extraction schema.
 
 **Boundaries:** Future opportunity. Explore through existing custom workflows before considering core development. No implementation commitment or sprint allocation.
 
@@ -627,7 +674,7 @@ The extracted design should preserve educational intent, progression, learner ac
 
 **Acceptance direction:** A native project imports successfully into the target Xerte environment, remains editable, includes required assets and preserves essential educational design. Verify actual learner behaviour and document any translation compromises. XML validity alone is insufficient.
 
-**Related:** [PB-FA-027](#pb-fa-027--learning-design-extraction-technology-independent-educational-designs) and [PB-FA-036](#pb-fa-036--learning-journey-teaching-companion). Xerte is a concrete alternative realisation target, not a requirement for generic extraction.
+**Related:** [PB-FA-027](#pb-fa-027--learning-design-extraction-analysis-and-refinement) and [PB-FA-036](#pb-fa-036--learning-journey-teaching-companion). Xerte is a concrete alternative realisation target, not a requirement for generic extraction.
 
 **Boundaries:** Future opportunity only. No implementation, technical investigation or sprint planning now. No commitment to dedicated integration code.
 
@@ -831,15 +878,15 @@ Investigation for [PB-FA-048](#pb-fa-048--generation-failure-recovery-and-diagno
 
 ### PB-FA-050 — Learning Journey phase preservation and realisation
 
-**Status:** **Allocated — Sprint 108 — M5 live acceptance underway.** M1–M4 accepted. [S108-D10](../development/sprints/2026-12-07-sprint-108-learning-journey-phase-preservation-and-realisation/decisions.md#s108-d10--accept-the-overview-and-presentation-refinements) accepts the overview and presentation refinements, including the run disclosures. Political Economy opened in the learner shell without component generation. Northbridge live acceptance and final confirmation of adaptive duration labels are outstanding. Closure has not started.
+**Status:** **Delivered and closed** — Sprint 108 **CLOSED — COMPLETE** (`S108-D12`, 2026-12-08). [Closure record](../development/sprints/2026-12-07-sprint-108-learning-journey-phase-preservation-and-realisation/SPRINT-108-CLOSURE.md). No further work.
 
-**Classification:** architectural preservation. Flat published presentation remains valid until this item is delivered.
+**Classification:** architectural preservation. Delivered.
 
-**Plan:** [SPRINT-108-PLAN.md](../development/sprints/2026-12-07-sprint-108-learning-journey-phase-preservation-and-realisation/SPRINT-108-PLAN.md). Intended completion Tuesday 8 December 2026. Baseline `c67c13f93d1fb14044754efa40adb17c33fc22e9`. [PB-FA-047](#pb-fa-047--learning-journey-editorial-image-orchestration) and the vibe coding day are outside this sprint.
+**Plan:** [SPRINT-108-PLAN.md](../development/sprints/2026-12-07-sprint-108-learning-journey-phase-preservation-and-realisation/SPRINT-108-PLAN.md). Completed Tuesday 8 December 2026. Baseline `c67c13f93d1fb14044754efa40adb17c33fc22e9`. [PB-FA-047](#pb-fa-047--learning-journey-editorial-image-orchestration) remained outside this sprint.
 
-Stage 2 owns structured developmental phases (`developmental_phases[]` with `phase_id`, title, purpose, indicative minutes, scaffolding, and dependencies). Stage 3 elements carry an explicit `phase_id`. Stage 4 commissions reference elements through `element_ids` and do not carry a phase id. Assembly now keeps that structure on `learning_journey.phase_realisation`. M2 accepted that projection (`S108-D03`).
+Stage 2 owns structured developmental phases (`developmental_phases[]` with `phase_id`, title, purpose, indicative minutes, scaffolding, and dependencies). Stage 3 elements carry an explicit `phase_id`. Stage 4 commissions reference elements through `element_ids` and do not carry a phase id. Assembly keeps that structure on `learning_journey.phase_realisation` (`S108-D03`).
 
-Grouped presentation follows the stored sequence runs, so each component keeps one navigation control. A grouped overview and the contents list disclose each run. The first visit opens the first run. Overview and contents preferences are stored separately. A single phase, and a page with no projection, stay flat and show the complete editorial narrative without disclosure controls. `constituent_id` is retained and is not presented. Republication of an already assembled page cannot recover phases. A progressive workflow that still holds its stage captures can project them on a later publication without a new generation. M3 presentation is accepted (`S108-D04`). M4 learner preview through Open is accepted (`S108-D06`). M5 live acceptance is underway (`S108-D08`). Closure has not started.
+Grouped presentation follows the stored sequence runs, so each component keeps one navigation control. A grouped overview and the contents list disclose each run. The first visit opens the first run. Overview and contents preferences are stored separately. A single phase, and a page with no projection, stay flat and show the complete editorial narrative without disclosure controls. `constituent_id` is retained and is not presented. Republication of an already assembled page cannot recover phases. A progressive workflow that still holds its stage captures can project them on a later publication without a new generation. M3–M5 delivered authoring and published presentation (`S108-D04`), Open placeholders (`S108-D06`), overview refinements (`S108-D10`), and review ZIP plus Authoring usability (`S108-D11`).
 
 ---
 
@@ -1162,7 +1209,7 @@ These IDs are **no longer live planning items**. Historical detail remains in pr
 
 ## Related
 
-- Programme pointer: [docs/sprints/NEXT-SPRINT.md](../sprints/NEXT-SPRINT.md) — **Sprint 108 OPEN — M5 LIVE ACCEPTANCE UNDERWAY (`S108-D10`).** Overview and presentation refinements accepted. Closure has not started. Sprint 107 remains CLOSED — COMPLETE (`S107-D04`). PB-FA-047 stays reserved for the vibe coding day and is outside Sprint 108. [PB-FA-051](#pb-fa-051--contextual-journal-entries-within-the-learning-journey-overview) is open and unallocated.  
+- Programme pointer: [docs/sprints/NEXT-SPRINT.md](../sprints/NEXT-SPRINT.md) — **No open sprint.** Sprint 108 **CLOSED — COMPLETE** (`S108-D12`). PB-FA-050 delivered. PB-FA-047 stays reserved for the vibe coding day. [PB-FA-027](#pb-fa-027--learning-design-extraction-analysis-and-refinement) is January strategic work. [PB-FA-051](#pb-fa-051--contextual-journal-entries-within-the-learning-journey-overview) is open and unallocated.  
 - Architectural policy: [S103-D01 — Learning Journey-first architecture](../development/sprints/2026-11-20-sprint-102-learning-journey-owned-outcomes/decisions.md#s103-d01--learning-journey-first-architecture) — **Accepted**; commissioning alignment verified in Sprint 103  
 - Alpha close: [SPRINT-82-CLOSURE.md](../development/sprints/2026-09-01-sprint-82-maths-entry-and-alpha-completion/SPRINT-82-CLOSURE.md) · [S82-D04](../development/sprints/2026-09-01-sprint-82-maths-entry-and-alpha-completion/decisions.md#s82-d04--alpha-development-complete)  
 - Legacy notes (non-planning): [ideas.md](ideas.md) · [known-issues.md](known-issues.md) · [future-directions.md](future-directions.md)  

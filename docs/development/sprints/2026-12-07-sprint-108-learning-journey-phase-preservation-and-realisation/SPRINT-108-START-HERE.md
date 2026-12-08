@@ -1,7 +1,7 @@
 # Sprint 108 — START HERE
 
 **Sprint:** 108 — Learning Journey Phase Preservation and Realisation  
-**Status:** **OPEN — M5 LIVE ACCEPTANCE** (`S108-D10`, 2026-12-08). The overview and presentation refinements passed live acceptance. Northbridge remains outstanding. The review ZIP export is the next increment. Closure has not started.  
+**Status:** **CLOSED — COMPLETE** (`S108-D12`, 2026-12-08). [SPRINT-108-CLOSURE.md](SPRINT-108-CLOSURE.md)  
 **Opened:** 2026-12-07  
 **Intended completion:** Tuesday 8 December 2026  
 **Baseline:** `c67c13f93d1fb14044754efa40adb17c33fc22e9` (published overview enhancement; working tree clean at open)  
@@ -23,9 +23,9 @@
 - **M1 is accepted** (`S108-D02`), including the three clarifications on resumed membership, Stage 2 budgets, and prompt evaluation.
 - **M2 is accepted** (`S108-D03`). `constituent_id` stays on the phase record. Constituent titles and constituent-level presentation are out of scope.
 - **M3 is accepted** (`S108-D04`).
-- **M1–M4 are accepted.** **M5 is underway** (`S108-D10`). The overview and presentation refinements passed live acceptance. Political Economy opened without component generation. Northbridge live acceptance is outstanding. Do not regenerate either journey. The review ZIP export is next. Closure has not started.
-- [PB-FA-047](../../../backlog/PRODUCT-BACKLOG.md#pb-fa-047--learning-journey-editorial-image-orchestration) and the vibe coding day stay outside this sprint.
-- Sprint 107 remains **CLOSED — COMPLETE**. `S107-AD-001` stands. No further Sprint 107 work.
+- **M1–M5 are accepted.** Sprint 108 is **CLOSED — COMPLETE** (`S108-D12`). [PB-FA-050](../../../backlog/PRODUCT-BACKLOG.md#pb-fa-050--learning-journey-phase-preservation-and-realisation) is delivered.
+- [PB-FA-047](../../../backlog/PRODUCT-BACKLOG.md#pb-fa-047--learning-journey-editorial-image-orchestration) remains reserved for the vibe coding day.
+- Sprint 107 remains **CLOSED — COMPLETE**. `S107-AD-001` stands.
 
 ## Programme pointer
 

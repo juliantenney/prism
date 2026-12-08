@@ -1,6 +1,6 @@
 # Sprint 108 — Plan (M1)
 
-**Status:** **M5 LIVE ACCEPTANCE UNDERWAY.** [S108-D10](decisions.md#s108-d10--accept-the-overview-and-presentation-refinements) accepts the overview and presentation refinements. The review ZIP export is the next increment. M1–M4 are accepted. Closure has not started.  
+**Status:** **CLOSED — COMPLETE** (`S108-D12`, 2026-12-08). [SPRINT-108-CLOSURE.md](SPRINT-108-CLOSURE.md)  
 **Sprint:** 108 — Learning Journey Phase Preservation and Realisation  
 **Backlog:** [PB-FA-050](../../../backlog/PRODUCT-BACKLOG.md#pb-fa-050--learning-journey-phase-preservation-and-realisation)  
 **Date:** 2026-12-07  
@@ -359,7 +359,7 @@ The two journeys are the contrasting cases: Northbridge is the short accepted ex
 ## 7. Outside this sprint
 
 - [PB-FA-047](../../../backlog/PRODUCT-BACKLOG.md#pb-fa-047--learning-journey-editorial-image-orchestration) and the vibe coding day.
-- [PB-FA-045](../../../backlog/PRODUCT-BACKLOG.md#pb-fa-045--structured-incoming-artefact-references-on-commissioned-workflows), [PB-FA-049](../../../backlog/PRODUCT-BACKLOG.md#pb-fa-049--non-lj-accepted-capture-persistence-on-validation-failure-assurance), [PB-FA-044](../../../backlog/PRODUCT-BACKLOG.md#pb-fa-044--northbridge-exhibit-a-correlation-coefficient-deferred-editorial-repair), [PB-FA-027](../../../backlog/PRODUCT-BACKLOG.md#pb-fa-027--learning-design-extraction-technology-independent-educational-designs).
+- [PB-FA-045](../../../backlog/PRODUCT-BACKLOG.md#pb-fa-045--structured-incoming-artefact-references-on-commissioned-workflows), [PB-FA-049](../../../backlog/PRODUCT-BACKLOG.md#pb-fa-049--non-lj-accepted-capture-persistence-on-validation-failure-assurance), [PB-FA-044](../../../backlog/PRODUCT-BACKLOG.md#pb-fa-044--northbridge-exhibit-a-correlation-coefficient-deferred-editorial-repair), [PB-FA-027](../../../backlog/PRODUCT-BACKLOG.md#pb-fa-027--learning-design-extraction-analysis-and-refinement).
 - Allowing an empty phase list.
 - A new error when one element id is listed on two commissions.
 - A constituent-journey navigation tier.

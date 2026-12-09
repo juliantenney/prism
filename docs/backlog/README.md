@@ -4,8 +4,8 @@
 
 **Programme status:** **Alpha development complete** (2026-09-02). Current phase is the **alpha-use period**.
 
-**Open sprint:** [Sprint 104 — Workload Fidelity and Proportionate Authoring](../development/sprints/2026-11-24-sprint-104-workload-fidelity-and-proportionate-authoring/SPRINT-104-START-HERE.md) — **OPEN — RESUMED AT LIVE ACCEPTANCE (`S104-D05`)** (M1–M5 committed `f1f1269`; resuming M1 integrated acceptance, M6 Practice sensitivity probes, and M7 Economics completion/QA/runtime; `PB-FA-025`).  
-**Last closed:** [Sprint 105 — Learning Journey Progressive Capture and Assembly](../development/sprints/2026-11-25-sprint-105-learning-journey-progressive-capture-and-assembly/SPRINT-105-CLOSURE.md) — **CLOSED — COMPLETE** (prior: [Sprint 103](../development/sprints/2026-11-23-sprint-103-learning-journey-runtime-continuity-and-commissioning-fidelity/SPRINT-103-CLOSURE.md)).  
+**Open sprint:** **None.** [Sprint 108 — Learning Journey Phase Preservation and Realisation](../development/sprints/2026-12-07-sprint-108-learning-journey-phase-preservation-and-realisation/SPRINT-108-CLOSURE.md) is **CLOSED — COMPLETE** (`S108-D12`, 2026-12-08). Inter-sprint maintenance on 9 December is in [HANDOVER-2026-12-09.md](../sprints/HANDOVER-2026-12-09.md).  
+**Last closed:** Sprint 108. Prior: [Sprint 107](../development/sprints/2026-12-07-sprint-107-situated-task-v2/SPRINT-107-CLOSURE.md) — **CLOSED — COMPLETE**. [Sprint 104](../development/sprints/2026-11-24-sprint-104-workload-fidelity-and-proportionate-authoring/SPRINT-104-START-HERE.md) is **CLOSED — COMPLETE WITH QUALIFICATIONS** (`S104-D09`); [PB-FA-025](PRODUCT-BACKLOG.md#pb-fa-025--duration-fidelity-learner-workload-budgeting) remains open and the estimator stays deferred.  
 **Architectural policy:** [S103-D01 — Learning Journey-first](../development/sprints/2026-11-20-sprint-102-learning-journey-owned-outcomes/decisions.md#s103-d01--learning-journey-first-architecture) — **Accepted**; commissioning alignment verified in Sprint 103.
 
 [PRODUCT-BACKLOG.md](PRODUCT-BACKLOG.md) is the **current planning authority**. It answers what PRISM might deliberately choose to work on next. It does **not** catalogue every historical deferred observation.
@@ -31,6 +31,6 @@ Do **not** promote historical sprint architectural-debt ledgers wholesale into t
 
 ## Navigation
 
-- Programme pointer: [NEXT-SPRINT.md](../sprints/NEXT-SPRINT.md) — **Sprint 104 OPEN (resumed at live acceptance `S104-D05`: M1/M6/M7)** · last closed Sprint 105 (CLOSED — COMPLETE) · S103-D01 accepted policy  
+- Programme pointer: [NEXT-SPRINT.md](../sprints/NEXT-SPRINT.md) — **No open sprint.** Sprint 108 **CLOSED — COMPLETE** (`S108-D12`). Resume after Christmas from [HANDOVER-2026-12-09.md](../sprints/HANDOVER-2026-12-09.md). S103-D01 remains the accepted architectural policy  
 - Alpha close: [SPRINT-82-CLOSURE.md](../development/sprints/2026-09-01-sprint-82-maths-entry-and-alpha-completion/SPRINT-82-CLOSURE.md)  
 - Sprint index: [docs/sprints/README.md](../sprints/README.md)  

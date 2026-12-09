@@ -132,7 +132,11 @@ test("shell CSS centres reading column via measured sidebar inset; breakouts use
   assert.match(shell.html, /--lj-shell-prose-inset/);
   assert.match(shell.html, /--lj-shell-sidebar-occupied/);
   assert.match(shell.html, /measureSidebarOccupied/);
-  assert.match(shell.html, /--learner-breakout-basis:100cqw/);
+  assert.match(
+    shell.html,
+    /util-material-table-block,body\.lj-shell-body \.util-learner-renderer-vnext \.util-exposition-table-breakout\{width:100%;max-width:var\(--learner-reading-width,70ch\)/
+  );
+  assert.doesNotMatch(shell.html, /width:min\(75rem/);
   assert.match(shell.html, /body\.lj-shell-body \.util-learner-page\{width:min\(100%,var\(--learner-reading-width,70ch\)\);margin-inline:0\}/);
   assert.doesNotMatch(
     shell.html,
@@ -226,7 +230,7 @@ test(
       await page.waitForFunction(() => window.__PRISM_LJ_SHELL__, { timeout: 30000 });
 
       async function open(id) {
-        await page.locator('[data-lj-nav-id="' + id + '"]').click();
+        await page.locator('.lj-shell__toc-link[data-lj-nav-id="' + id + '"]').click();
         await page.waitForFunction(
           (wanted) => window.__PRISM_LJ_SHELL__ && window.__PRISM_LJ_SHELL__.currentId === wanted,
           id,

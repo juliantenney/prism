@@ -292,5 +292,6 @@ test("phase7 regression: canonical task_card renderer unchanged for native task_
   assert.equal(model.authoredType, "task_cards");
   const html = renderMaterial(model);
   assert.match(html, /util-material-task-cards/);
-  assert.match(html, /Card 1/);
+  assert.match(html, /Do step one/);
+  assert.doesNotMatch(html, /util-task-card__title/);
 });

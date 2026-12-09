@@ -2,7 +2,7 @@
 
 **Canonical location:** `docs/backlog/PRODUCT-BACKLOG.md`  
 **Status:** Active — **alpha-use period** (Alpha development complete, 2026-09-02)  
-**Last updated:** 2026-12-08. [Sprint 108](../sprints/sprint-108-learning-journey-phase-preservation-and-realisation.md) is **CLOSED — COMPLETE** ([S108-D12](../development/sprints/2026-12-07-sprint-108-learning-journey-phase-preservation-and-realisation/decisions.md#s108-d12--accept-m5-close-sprint-108)). [PB-FA-050](#pb-fa-050--learning-journey-phase-preservation-and-realisation) is delivered. [Sprint 107](../sprints/sprint-107-situated-task-v2.md) remains **CLOSED — COMPLETE** ([S107-D04](../development/sprints/2026-12-07-sprint-107-situated-task-v2/decisions.md#s107-d04--accept-m3-close-sprint-107)). [PB-FA-032](#pb-fa-032--situated-task-v2-migration--structured-progressive-capture-and-pipeline-alignment) and [PB-FA-046](#pb-fa-046--situated-task-producer-side-artefact-elicitation-guidance) are closed as delivered. [PB-FA-047](#pb-fa-047--learning-journey-editorial-image-orchestration) stays reserved for the vibe coding day. [PB-FA-027](#pb-fa-027--learning-design-extraction-analysis-and-refinement) stays open as January strategic work. [PB-FA-045](#pb-fa-045--structured-incoming-artefact-references-on-commissioned-workflows), [PB-FA-049](#pb-fa-049--non-lj-accepted-capture-persistence-on-validation-failure-assurance), and [PB-FA-051](#pb-fa-051--contextual-journal-entries-within-the-learning-journey-overview) stay open and unallocated.  
+**Last updated:** 2026-12-09. Inter-sprint maintenance and educational QA of the Heteroscedasticity Learning Journey are recorded in [HANDOVER-2026-12-09.md](../sprints/HANDOVER-2026-12-09.md). No sprint was opened. Completed engineering fixes are not reopened as backlog items. [Sprint 108](../sprints/sprint-108-learning-journey-phase-preservation-and-realisation.md) is **CLOSED — COMPLETE** ([S108-D12](../development/sprints/2026-12-07-sprint-108-learning-journey-phase-preservation-and-realisation/decisions.md#s108-d12--accept-m5-close-sprint-108)). [PB-FA-050](#pb-fa-050--learning-journey-phase-preservation-and-realisation) is delivered. [Sprint 107](../sprints/sprint-107-situated-task-v2.md) remains **CLOSED — COMPLETE** ([S107-D04](../development/sprints/2026-12-07-sprint-107-situated-task-v2/decisions.md#s107-d04--accept-m3-close-sprint-107)). [PB-FA-032](#pb-fa-032--situated-task-v2-migration--structured-progressive-capture-and-pipeline-alignment) and [PB-FA-046](#pb-fa-046--situated-task-producer-side-artefact-elicitation-guidance) are closed as delivered. [PB-FA-047](#pb-fa-047--learning-journey-editorial-image-orchestration) stays reserved for the vibe coding day. [PB-FA-027](#pb-fa-027--learning-design-extraction-analysis-and-refinement) stays open as January strategic work. [PB-FA-045](#pb-fa-045--structured-incoming-artefact-references-on-commissioned-workflows), [PB-FA-049](#pb-fa-049--non-lj-accepted-capture-persistence-on-validation-failure-assurance), and [PB-FA-051](#pb-fa-051--contextual-journal-entries-within-the-learning-journey-overview) stay open and unallocated.  
 **Open sprint:** **None.** **Most recently closed:** [Sprint 108 — Learning Journey Phase Preservation and Realisation](../development/sprints/2026-12-07-sprint-108-learning-journey-phase-preservation-and-realisation/SPRINT-108-CLOSURE.md) — **CLOSED — COMPLETE** ([S108-D12](../development/sprints/2026-12-07-sprint-108-learning-journey-phase-preservation-and-realisation/decisions.md#s108-d12--accept-m5-close-sprint-108)). Baseline `c67c13f93d1fb14044754efa40adb17c33fc22e9`. **Prior closed:** [Sprint 107 — Situated Task v2](../development/sprints/2026-12-07-sprint-107-situated-task-v2/SPRINT-107-CLOSURE.md) — **CLOSED — COMPLETE** ([S107-D04](../development/sprints/2026-12-07-sprint-107-situated-task-v2/decisions.md#s107-d04--accept-m3-close-sprint-107)); [Sprint 106 — Generation Failure Recovery and Diagnostics](../development/sprints/2026-12-07-sprint-106-generation-failure-recovery-and-diagnostics/SPRINT-106-CLOSURE.md) — **CLOSED — COMPLETE** ([S106-D07](../development/sprints/2026-12-07-sprint-106-generation-failure-recovery-and-diagnostics/decisions.md#s106-d07--accept-m5-close-sprint-106)); [Sprint 104 — Workload Fidelity and Proportionate Authoring](../development/sprints/2026-11-24-sprint-104-workload-fidelity-and-proportionate-authoring/SPRINT-104-START-HERE.md) — **CLOSED — COMPLETE WITH QUALIFICATIONS** ([S104-D09](../development/sprints/2026-11-24-sprint-104-workload-fidelity-and-proportionate-authoring/decisions.md#s104-d09--sprint-104-closure-with-qualifications)); workload estimation disabled and not calibrated or validated; `PB-FA-025` remains open.  
 **Prior closed sprint:** [Sprint 105 — Learning Journey Progressive Capture and Assembly](../development/sprints/2026-11-25-sprint-105-learning-journey-progressive-capture-and-assembly/SPRINT-105-CLOSURE.md) — **CLOSED — COMPLETE**. Prior: [Sprint 103](../development/sprints/2026-11-23-sprint-103-learning-journey-runtime-continuity-and-commissioning-fidelity/SPRINT-103-CLOSURE.md) · [Sprint 102](../development/sprints/2026-11-20-sprint-102-learning-journey-owned-outcomes/SPRINT-102-CLOSURE.md) · [Sprint 101](../development/sprints/2026-11-19-sprint-101-practice-as-a-learning-journey-component/SPRINT-101-CLOSURE.md) · [Sprint 97](../development/sprints/2026-11-12-sprint-97-learning-journal-and-design-pattern-foundations/SPRINT-97-CLOSURE.md) (PB-FA-028 delivered).  
 **Architectural policy:** [S103-D01 — Learning Journey-first architecture](../development/sprints/2026-11-20-sprint-102-learning-journey-owned-outcomes/decisions.md#s103-d01--learning-journey-first-architecture) — **Accepted**; commissioning alignment verified in Sprint 103.
@@ -334,6 +334,8 @@ Author and publish Expository resources with a coherent editorial hierarchy, so 
 
 **Sprint 104 outcome (2026-11-27, closed with qualifications — not completion):** Achieved: exact internal duration contracts (allocation transport, locking, arithmetic reconciliation), indicative learner timings, and shared authoring proportionality principles, with pedagogical proportionality live-accepted in the 5-/15-/30-minute Practice probes and in the Economics Learning Journey (accepted as an end-to-end exemplar). **Not achieved:** deterministic workload *estimation* was not accepted; it is disabled behind an internal default-off switch (`S104-D08`), has **not been calibrated or validated**, and measured learner workload remains unverified. Experimental estimator work is preserved only on `recovery/s104-m6-workload-estimator`; **estimator development is deferred** and would need a new architectural decision.
 
+**Calibration against completed resources (2026-12-09):** Improve the relationship between commissioned learning time and the demands of the finished learner-facing resource. Planned component minutes, including the Heteroscedasticity journey's designed effort and uncommitted contingency, are not a substitute for inspecting what the published explanations, evidence, questions, feedback and reconsideration actually ask of a learner. This remains [PB-FA-025](#pb-fa-025--duration-fidelity-learner-workload-budgeting). Commissioning granularity stays [PB-FA-042](#pb-fa-042--learning-journey-commissioning-granularity-and-proportionate-component-consolidation). The Expository feasibility adapter stays [PB-FA-033](#pb-fa-033--expository-downstream-workload-feasibility-assessment). No estimator is authorised by this note.
+
 **Evidence:** *The Impossible Alibi: The Blackthorn Notebook Mystery* was commissioned as a 25-minute standalone Interactive resource, but review of the complete experience suggests approximately 60–85 minutes of learner activity (QA benchmark 88/100). The same overshoot pattern has been observed repeatedly across PRISM resources. Sprint 103 clinical Assessment Pack authoring and Learning Journey QA both flagged a commissioned 40-minute independent judgement as potentially tight for a 500–700-word argument — **indicative workload judgements**, not timed learner runs.
 
 **Proposed direction:** Continue a lightweight, cross-resource approach using existing workflow stages and generation contracts. Treat commissioned duration as a meaningful design constraint; account for reading, evidence examination, cognitive processing, response production and self-review; distinguish familiar revisit from initial engagement; prevent later material generation from expanding workload beyond the original allocation; check cumulative duration plausibility at Design Page and QA; eventually validate against observed or inspected learner workload across several resources.
@@ -350,7 +352,7 @@ Author and publish Expository resources with a coherent editorial hierarchy, so 
 
 **Boundaries:** Backlog investigation / eventual contract and QA improvements. Do not absorb into the retired Interactive V2 programme ([PB-FA-019](#pb-fa-019--interactive-v2-educational-solution-design-and-interaction-surfaces)) as a substitute for this cross-resource concern.
 
-**Readiness:** Proposed 2026-11-09; open after LJ duration-allocation observation 2026-11-23; Sprint 103 guidance refinement recorded — **measured validation and remaining fidelity work still open**. Sprint 104 closed 2026-11-27 with estimation deferred (see above).
+**Readiness:** Proposed 2026-11-09; open after LJ duration-allocation observation 2026-11-23; Sprint 103 guidance refinement recorded — **measured validation and remaining fidelity work still open**. Sprint 104 closed 2026-11-27 with estimation deferred. Calibration against completed learner-facing resources was recorded on 2026-12-09 and remains unallocated.
 
 ### PB-FA-026 — Assisted brief development: from teaching intention to learning experience
 
@@ -386,7 +388,9 @@ Author and publish Expository resources with a coherent editorial hierarchy, so 
 
 **Boundaries:** Backlog investigation only until sprint-allocated. Do not redesign the commissioning form or change generation contracts under this entry alone. Distinct from retired Interactive V2 ([PB-FA-019](#pb-fa-019--interactive-v2-educational-solution-design-and-interaction-surfaces)), duration fidelity ([PB-FA-025](#pb-fa-025--duration-fidelity-learner-workload-budgeting)), and retired pattern catalogue ([PB-FA-029](#pb-fa-029--pedagogical-design-pattern-catalogue)).
 
-**Readiness:** Proposed 2026-11-10; reframed lower-priority LJ authoring assistance 2026-11-23 — **not sprint-allocated**.
+**Consultation workflows (2026-12-09):** Two custom consultation workflows have succeeded in practice and should be developed and evaluated further, still through existing custom workflows rather than a new product. The evaluation should cover learner prerequisites, social learning, tutor involvement and technical feasibility, and should feed Learning Journey brief development and prototype refinement. Interactive consultation and autonomous execution are execution-contract requirements under [PB-FA-057](#pb-fa-057--custom-workflow-execution-contracts), not a second brief-development item. Pre-production analysis of an assembled design remains [PB-FA-027](#pb-fa-027--learning-design-extraction-analysis-and-refinement).
+
+**Readiness:** Proposed 2026-11-10; reframed lower-priority LJ authoring assistance 2026-11-23; consultation-workflow evaluation recorded 2026-12-09 — **not sprint-allocated**.
 
 ### PB-FA-027 — Learning Design Extraction, Analysis and Refinement
 
@@ -605,7 +609,7 @@ Distinguish **explicit requirements**, **inferred requirements**, **delegated de
 
 | Capability / Path | Representation Type | Scope & Product Families | Native SVG vs Rasterised | Validation, Sanitisation & Accessibility |
 | --- | --- | --- | --- | --- |
-| `expositoryMaterials.renderScatterplotEvidence()` (`lib/learner-renderer-vnext/expository-structured-materials.js`) | Structured scatterplots (single-panel; multi-panel in Assessment Pack via `representation.panels[]`) | **Representation-specific:** Expository, Practice, Assessment Pack, and, from 2026-12-08, optional Situated Task `sections[].evidence`. Interactive legacy paths remain outside this scatterplot route. A unified representation catalogue is not in place | **Native inline SVG** (`<svg role="img" aria-labelledby="...">`) paired with semantic HTML data table | Strict fail-closed numeric/axis/table validation (`assessment-evidence-hydration.js`, `assessment-pack-canonical.js`, `expository-structured-materials.js`); deterministic `<title>`/`<desc>`, axis ticks, point labels, and cell-for-cell accessible table |
+| `expositoryMaterials.renderScatterplotEvidence()` (`lib/learner-renderer-vnext/expository-structured-materials.js`) | Structured scatterplots (single-panel; multi-panel in Assessment Pack via `representation.panels[]`; from 2026-12-09, further figures via Practice and Expository `scatterplots[]`, with straight reference lines from authored `from`/`to`) | **Representation-specific:** Expository, Practice, Assessment Pack, and, from 2026-12-08, optional Situated Task `sections[].evidence`. Interactive legacy paths remain outside this scatterplot route. A unified representation catalogue is not in place | **Native inline SVG** (`<svg role="img" aria-labelledby="...">`) paired with semantic HTML data table | Strict fail-closed numeric/axis/table validation (`assessment-evidence-hydration.js`, `assessment-pack-canonical.js`, `expository-structured-materials.js`); deterministic `<title>`/`<desc>`, axis ticks, point labels, and cell-for-cell accessible table |
 | `assessment-interactive.js` `renderStimulus()` (`lib/learner-renderer-vnext/assessment-interactive.js:591`) | Arbitrary inline SVG stimulus (`representation.media.format === "svg"`) | **Product-family-specific (legacy/interactive assessment items only)** | **Native inline SVG** inside `<figure class="util-assessment-stimulus">` | Minimal guard only (`markup.indexOf("<script") !== -1`); does **not** use `PRISM_VISUAL_ASSETS` full sanitiser; `figcaption` from `alt_text` |
 | Visual Jobs SVG intake (`lib/prism-visual-assets.js:326` + `app.js:63487` `rasterizeSvgFileToPngForVisualJob`) | Any user-uploaded or pasted `.svg` / `image/svg+xml` graphic (e.g. `number_line_segments`, custom diagrams) | **Generic across all product families** using Visual Jobs | **Rasterised to 2× PNG** (capped at 2400px) before attachment/publication; **not** retained or published as native SVG | Full security validation (`SVG_FORBIDDEN_TAG_RE`, `SVG_EVENT_HANDLER_RE`, `SVG_JS_URI_RE`, `SVG_EXTERNAL_HREF_RE`, root `<svg>` & dimension/viewBox normalisation) — currently only used pre-rasterisation |
 | `number_line_segments` & conceptual diagrams (`lib/sprint38-visual-affordances.js`, `lib/utilities-visual-jobs-workspace.js`, `lib/learner-renderer-vnext/expository-structured-materials.js`) | Quantitative number lines / scales (`number_line_segments`) and node/edge conceptual diagrams (`expository_diagram_specification`) | Expository, Practice, Situated Task, Interactive (via Visual Jobs) | **External image production** (image brief allows PNG or SVG upload, which is rasterised to PNG); no native SVG renderer yet (`D-016`) | `sprint38-visual-affordances.js` enforces `requires_exact_data_match: true` for `number_line_segments`; `expository-structured-materials.js` suppresses unrendered diagram specs cleanly or fails closed if no faithful learner-facing fallback exists |
@@ -625,11 +629,15 @@ Distinguish **explicit requirements**, **inferred requirements**, **delegated de
 - **Visual-planning routing decision:** Enable visual planning (`sprint38-visual-affordances.js`) to distinguish *native deterministic SVG* (no external image generation required) from *external raster/editorial illustration*, reducing unnecessary generative image production.
 - **Safe native SVG asset retention (optional):** Evaluate retaining validated, sanitised SVG natively (reusing and hardening `lib/prism-visual-assets.js` sanitisation, and upgrading `assessment-interactive.js`'s `<script`-only check) instead of mandatory 2× PNG rasterisation when vector fidelity and accessibility are preferable.
 
-**Boundaries:** Backlog item only — **no implementation before Connect More**. **Not** an S104 closure dependency.
+**Boundaries:** The 2026-12-09 scatterplot increment is delivered on the existing renderer. The generalised remainder stays unallocated. **Not** an S104 closure dependency.
 
 **Situated Task scatterplot (accepted 2026-12-08).** Progressive Situated Task Design Pages may carry optional `sections[].evidence`. The existing scatterplot renderer plots those observations, and the accessible table is derived from them. The figure does not calculate or display a statistic. Live visual acceptance passed. Validation of the evidence object does not establish fidelity to the locked source; comparison with dataset E remains a manual check. This acceptance does not close this item. Structured charts, disciplinary graphics, and generalised SVG stay open, and no architecture is chosen here.
 
-**Readiness:** Recorded 2026-11-26 following a bounded read-only SVG capability audit. Approach and acceptance criteria for the generalised capability are not yet written. **Not sprint-allocated.**
+**Scatterplot contract increment (2026-12-09, delivered outside a sprint; this item stays open).** Straight reference lines are drawn from authored `from` and `to` coordinates in Practice, Expository, Situated Task and Assessment Pack, including fitted lines and horizontal zero-residual lines when those endpoints are supplied. Each line keeps its label and accessible description. Slope and intercept are not evaluated. A commission that requires several scatterplots can keep one material per figure, or a `scatterplots` array on a Practice or Expository material. Assessment Pack multi-panel figures already used `panels[]`. Each figure keeps its own observations, accessible description, numerical alternative and reference lines. Regression coverage is in `tests/scatterplot-reference-lines.test.js`, `tests/heteroscedasticity-live-acceptance.test.js` and `tests/heteroscedasticity-qa-corrective.test.js`.
+
+**Still outstanding on this item:** a unified representation catalogue; native number lines and quantitative scales ([D-016](../development/governance/ARCHITECTURAL-DEBT.md#d-016--native-deterministic-number-line-and-quantitative-scale-rendering)); other chart types; safe retention of general SVG instead of rasterisation; visual-planning routes that choose native SVG rather than an image brief. Captures that store a line only as slope and intercept still do not draw that line. That is a capture correction, not a new scatterplot representation. Instructional-graphics continuity across a journey is [PB-FA-058](#pb-fa-058--learning-journey-graphics-capability), not this item. Decorative opening images remain [PB-FA-047](#pb-fa-047--learning-journey-editorial-image-orchestration).
+
+**Readiness:** Recorded 2026-11-26 following a bounded read-only SVG capability audit. The 2026-12-09 scatterplot increment is delivered. Approach and acceptance criteria for the generalised capability are not yet written. **Not sprint-allocated.**
 
 ### PB-FA-036 — Learning Journey Teaching Companion
 
@@ -643,6 +651,8 @@ Distinguish **explicit requirements**, **inferred requirements**, **delegated de
 **Potential outputs:** Module-wide teaching strategy, weekly lecture guides, seminar and tutorial questions, facilitated activities, teaching notes, assessment preparation and delivery plans. Preserve learning outcomes, intellectual progression, evidence, assessment intentions and feedback relationships. Complement rather than unnecessarily duplicate independent learning. Identify opportunities to use learner-authored work without assuming access to individual responses or preserved pre-feedback snapshots.
 
 **Initial experiment:** Use existing custom workflow functionality with the Political Economy ten-week Learning Journey. Establish a module-wide teaching strategy, then generate and verify detailed teaching packs one week at a time. Compare against realised components when available; distinguish planned provision from confirmed realisation. No requirement to finish all constituent resources first.
+
+**Flagship production (2026-12-09):** After Christmas, the intention is to develop the complete **Becoming a Political Economist** Learning Journey — the same ten-week, 30-hour journey — as a flagship production exercise. That production is not this teaching-companion item. The companion remains an unallocated custom-workflow experiment that can use the journey once it exists. The production intention, and the requirements it is expected to surface, are recorded in [HANDOVER-2026-12-09.md](../sprints/HANDOVER-2026-12-09.md). No sprint is opened for it.
 
 **Acceptance direction:** An educator can use the resulting materials to plan and facilitate teaching that is aligned with the journey, appropriate to the teaching context and faithful to authoritative subject material. Review pedagogical complementarity, practical feasibility, accessibility and disciplinary accuracy.
 
@@ -785,13 +795,13 @@ The shared Markdown renderer (`renderMarkdownBlock`) mishandles a `$$…$$` disp
 
 **Status:** **Open — recorded 2026-11-27 (S104-D09), minor, not sprint-allocated.**
 
-Some Practice and Assessment components carry review or self-check instructions earlier than the learner can act on them. Low severity; no accepted component is blocked. Address through authoring guidance or a narrow contract adjustment when next touched.
+Some Practice and Assessment components carry review or self-check instructions earlier than the learner can act on them. Low severity; no accepted component is blocked. Address through authoring guidance or a narrow contract adjustment when next touched. Sequencing of independent commitment, feedback and supported reconsideration is the broader requirement in [PB-FA-056](#pb-fa-056--assessment-disclosure-orchestration), not this minor instruction defect.
 
 ### PB-FA-041 — QA reconciliation of declared, authored and realised learner responses
 
 **Status:** **Open — recorded 2026-11-27 (S104-D09), not sprint-allocated.**
 
-Educational QA should reconcile the responses a component **declares**, the responses its material **authors**, and the responses the learner runtime actually **realises**, so mismatches (as in the C2/C6 selection defect) surface before publication rather than at live acceptance. Related: [PB-FA-038](#pb-fa-038--mandatory-selection-declaration-enforcement-for-newly-authored-captures).
+Educational QA should reconcile the responses a component **declares**, the responses its material **authors**, and the responses the learner runtime actually **realises**, so mismatches (as in the C2/C6 selection defect) surface before publication rather than at live acceptance. Related: [PB-FA-038](#pb-fa-038--mandatory-selection-declaration-enforcement-for-newly-authored-captures). Repeatable browser verification of navigation, feedback, persistence, disclosure, responsive presentation and keyboard access is runtime assurance under [PB-FA-054](#pb-fa-054--published-resource-interaction-assurance). It is not this educational QA item.
 
 ### PB-FA-042 — Learning Journey commissioning granularity and proportionate component consolidation
 
@@ -848,7 +858,7 @@ Learning Return on a progressive Situated Task receives the existing producer de
 
 Northbridge C1, a Situated Task, omitted its editorial opening because that product's Design Page prompt commissioned one only when extra pedagogical visuals were required. That prompt defect is fixed and live-accepted: a newly authored Situated Design Page always commissions an editorial opening, separately from instructional visuals. The accepted exemplar was not regenerated for this record.
 
-What remains is orchestration and visual storytelling, not that prompt. A Learning Journey commissions its own editorial opening, and Expository, Practice, Assessment Pack and Situated Task may each commission `editorial_opening_image` as well. Those policies differ (Practice may generate, skip or omit; the journey and Expository favour generate; Situated now always generates). The assembled shell has no single rule for which decorative openings the learner sees. The reserved session should decide that once, without merging decorative openings into instructional graphics and without editing Northbridge for the demonstration. This is not the Situated Task pipeline migration ([PB-FA-032](#pb-fa-032--situated-task-v2-migration--structured-progressive-capture-and-pipeline-alignment)) and not the Journal reference work ([PB-FA-045](#pb-fa-045--structured-incoming-artefact-references-on-commissioned-workflows), [PB-FA-046](#pb-fa-046--situated-task-producer-side-artefact-elicitation-guidance)). **Do not begin under Sprint 106, Sprint 107, or Sprint 108, and do not begin before the reserved session.**
+What remains is orchestration and visual storytelling, not that prompt. Coherent instructional graphics, recurring characters and shared visual assets across constituents are [PB-FA-058](#pb-fa-058--learning-journey-graphics-capability). Do not merge that production requirement into this decorative-opening item. A Learning Journey commissions its own editorial opening, and Expository, Practice, Assessment Pack and Situated Task may each commission `editorial_opening_image` as well. Those policies differ (Practice may generate, skip or omit; the journey and Expository favour generate; Situated now always generates). The assembled shell has no single rule for which decorative openings the learner sees. The reserved session should decide that once, without merging decorative openings into instructional graphics and without editing Northbridge for the demonstration. This is not the Situated Task pipeline migration ([PB-FA-032](#pb-fa-032--situated-task-v2-migration--structured-progressive-capture-and-pipeline-alignment)) and not the Journal reference work ([PB-FA-045](#pb-fa-045--structured-incoming-artefact-references-on-commissioned-workflows), [PB-FA-046](#pb-fa-046--situated-task-producer-side-artefact-elicitation-guidance)). **Do not begin under Sprint 106, Sprint 107, or Sprint 108, and do not begin before the reserved session.**
 
 ### PB-FA-048 — Generation Failure Recovery and Diagnostics
 
@@ -897,6 +907,113 @@ Grouped presentation follows the stored sequence runs, so each component keeps o
 **Classification:** future learner-facing presentation.
 
 The future opportunity is to surface existing learner-generated Journal entries alongside the corresponding editorial narrative in the Learning Journey overview. That presentation must not duplicate Journal data and must not change the Journal's authoritative responsibilities. The Journal remains the place that stores and owns those entries.
+
+---
+
+### PB-FA-052 — Computational verification of derived quantitative evidence
+
+**Status:** **Open — unallocated.** Recorded 2026-12-09 during the Heteroscedasticity Learning Journey corrective pass. Not implemented in that pass. Acceptance case added the same day from an independent recomputation. The shared corpus was not edited.
+
+**Classification:** architectural assurance. Do not build a general statistical computation framework under this item until it is allocated.
+
+**Acceptance case — Heteroscedasticity household regression (2026-12-09).** The canonical 40 observations were fitted independently, without using the corpus's pre-authored inferential quantities. The fitted line Y-hat = 0.50 + 0.55X and the centred income sum of squares of 210 match the corpus. The derived quantities do not:
+
+| Quantity | From the 40 observations | Stated in the shared corpus |
+| --- | ---: | ---: |
+| Residual sum of squares | 7.1 | 6.575 |
+| HC1 numerator, the sum of (X − X-bar)² × e² | 41.475 | 38.5875 |
+| Conventional slope standard error | approximately 0.02983 | approximately 0.0287 |
+| HC1 slope standard error | approximately 0.03146 | approximately 0.0303 |
+
+Using the corpus's reference critical value of approximately 2.024, the observation-based intervals are about [0.490, 0.610] and [0.486, 0.614]. The corpus states about [0.492, 0.608] and [0.489, 0.611]. Both observation-based intervals still exclude zero, and the HC1 standard error remains slightly larger than the conventional standard error. The inconsistency originated in the shared evidence corpus, not in constituent generation. A constituent that copies the corpus inherits it. The corpus text was left unchanged on 9 December. Correcting that prose, and any constituent that repeated it, is an editorial republication. It is not delivery of this item.
+
+**Architectural requirement:** Verify derived quantities against the canonical observations **before shared evidence is locked**. Checking a constituent only against a corpus that already contains the wrong derived quantities will preserve the error.
+
+Shared authoritative material already preserves raw observations and authored derived quantities together, as prose. The existing sanitiser recomputes sample means and sample standard deviations from listed observations and can correct those claims. It does not verify regression quantities such as residual sums of squares, conventional standard errors, heteroscedasticity-robust standard errors, or confidence intervals.
+
+The required capability is to check those derived quantities against the observations before the shared corpus is locked, and to reject or flag a locked corpus or a later constituent whose published standard errors, intervals, or other derived statistics contradict the observations. It must not replace authored observations or invent a new estimation pipeline.
+
+---
+
+### PB-FA-053 — Referenced instructional evidence integrity
+
+**Status:** **Open — unallocated.** Recorded 2026-12-09 from Heteroscedasticity educational QA and the same day's maintenance. Not sprint-allocated. Not implemented beyond the fixes recorded in [HANDOVER-2026-12-09.md](../sprints/HANDOVER-2026-12-09.md).
+
+**Classification:** requirement needing further investigation. One point-of-use failure was confirmed and corrected in the Open path. Missing figures that were never stored remain capture repairs.
+
+Essential figures, tables and datasets referenced by learner-facing materials must be available at the intended point of use. A Learning Journey Open document that refers to a constituent image, a comparison the commission required, or a table the question depends on, must not leave the learner without that evidence.
+
+**Already corrected, and not this item's remaining work:** Learning Journey Open now inlines constituent media so a relative image such as the Heteroscedasticity C5 graphic resolves in a blank document. ZIP packages still use file paths. Practice and Expository now keep every scatterplot in a `scatterplots` array, with its description, table and reference lines. Those fixes are closed engineering.
+
+**Still open:** a general check that a learner-facing reference to a figure, table or dataset resolves to evidence present at that point in the published resource. The Heteroscedasticity C2 comparison plot, if the stored expository material contains only one scatterplot, is a capture that needs the missing figure regenerated. It is not evidence that the renderer still drops a second stored plot.
+
+**Boundaries:** Distinct from incoming workflow artefact references ([PB-FA-045](#pb-fa-045--structured-incoming-artefact-references-on-commissioned-workflows)) and from derived-quantity verification ([PB-FA-052](#pb-fa-052--computational-verification-of-derived-quantitative-evidence)).
+
+---
+
+### PB-FA-054 — Published-resource interaction assurance
+
+**Status:** **Open — unallocated.** Recorded 2026-12-09. Not sprint-allocated.
+
+**Classification:** proposed enhancement. Runtime assurance, not educational QA.
+
+Establish repeatable browser-based verification of the published learner experience: navigation, feedback, response persistence, assessment disclosure, responsive presentation and keyboard accessibility. The check should be repeatable for a published resource and should fail when those interactions break.
+
+Educational QA of learning design, subject accuracy and whether authored responses match the educational intent remains [PB-FA-041](#pb-fa-041--qa-reconciliation-of-declared-authored-and-realised-learner-responses). A browser pass does not replace that review, and an educational review does not replace the browser pass.
+
+On 9 December, one practice question was checked in the browser for a correct response and an incorrect response after the feedback-coercion fix. That check is evidence for the need. It is not this assurance capability.
+
+---
+
+### PB-FA-055 — Diagnostic feedback quality
+
+**Status:** **Open — unallocated.** Recorded 2026-12-09. Not sprint-allocated.
+
+**Classification:** proposed enhancement. The object-to-string defect is a completed fix, not this item.
+
+Support misconception-sensitive explanatory feedback that lets a learner reconsider the reasoning behind the response they gave. Feedback should address the selected option, or the relevant misconception, rather than only announcing correctness.
+
+**Completed separately:** Practice, Expository and Assessment Pack no longer coerce a feedback object to `[object Object]`. Readable option maps and prose objects are preserved. Unreadable feedback is rejected before publication. Regression coverage is in `tests/heteroscedasticity-qa-corrective.test.js`.
+
+**Capture repair, not this item:** If a stored Heteroscedasticity question in C1, C4 or C6 already contains the literal `[object Object]`, the original prose is gone and that question needs regeneration. If the capture still holds the feedback object, republication recovers it.
+
+---
+
+### PB-FA-056 — Assessment disclosure orchestration
+
+**Status:** **Open — unallocated.** Recorded 2026-12-09. Not sprint-allocated.
+
+**Classification:** requirement needing further investigation.
+
+Independent learner commitment, explanatory feedback and supported reconsideration need to be sequenced according to the educational intent of the resource. A learner should be able to commit an answer before the preferred reasoning is disclosed, receive feedback that supports reconsideration, and retry without a second full assessment where the design calls for that.
+
+The current runtime can show feedback per component or at the end of an Assessment Pack. That mechanism is not, by itself, a decision about when commitment, disclosure and reconsideration should occur. [PB-FA-040](#pb-fa-040--minor-premature-review-instructions) remains the minor case of review instructions that appear before the learner can act. Do not treat this item as a request to redesign Assessment Pack ([PB-FA-017](#pb-fa-017--assessment-pack-first-class-product-revisit) is closed) or to migrate its capture pipeline ([PB-FA-034](#pb-fa-034--assessment-pack-progressive-capture-and-deterministic-assembly)).
+
+---
+
+### PB-FA-057 — Custom workflow execution contracts
+
+**Status:** **Open — unallocated.** Recorded 2026-12-09. Not sprint-allocated.
+
+**Classification:** confirmed defect class, partially corrected. The remaining contract is a requirement, not a reopening of the corrected matcher.
+
+Custom workflows must explicitly support both interactive consultation and autonomous execution. Runner instructions must not contradict the selected mode. Output contracts must match the step. A library-prompt or consultation step must not acquire a production-pipeline identity because its title partially resembles a catalogue step.
+
+**Completed on 9 December:** Fuzzy title matching no longer assigns `step_design_page` unless every catalogue-title token appears in the step title. A stored `step_design_page` identity is cleared on a library-prompt step whose title does not name that pattern. Production exact, alias and cover matching, and local-override steps that already carry the identity, are unchanged. Coverage is `tests/workflow-custom-step-canonical-identity.test.js`.
+
+**Still open:** an explicit execution contract for interactive consultation and for autonomous execution, including runner instructions and output contracts that do not conflict. Optional prompt-format tidy-up remains [PB-FA-010](#pb-fa-010--prompt-contract-consistency). Brief development that uses these workflows remains [PB-FA-026](#pb-fa-026--assisted-brief-development-from-teaching-intention-to-learning-experience).
+
+---
+
+### PB-FA-058 — Learning Journey graphics capability
+
+**Status:** **Open — unallocated.** Recorded 2026-12-09. Not sprint-allocated. Do not write a technical specification for this item before an authentic production exercise has exposed the requirements.
+
+**Classification:** requirement to be developed through production. Not a confirmed renderer defect.
+
+Support coherent visual identity, recurring characters, shared visual assets and continuity of instructional graphics across Learning Journey constituents. Requirements should come from producing a real journey, not from a premature graphics architecture.
+
+**Not this item:** deterministic scatterplots and reference lines ([PB-FA-035](#pb-fa-035--shared-structured-representations-and-native-svg-rendering)); decorative editorial openings ([PB-FA-047](#pb-fa-047--learning-journey-editorial-image-orchestration)); precision scientific diagrams ([PB-FA-020](#pb-fa-020--precision-graphics-and-structured-visual-specifications)). The post-Christmas **Becoming a Political Economist** production is the intended source of authentic requirements. It is recorded in [HANDOVER-2026-12-09.md](../sprints/HANDOVER-2026-12-09.md). No sprint is opened.
 
 ---
 
@@ -1209,7 +1326,7 @@ These IDs are **no longer live planning items**. Historical detail remains in pr
 
 ## Related
 
-- Programme pointer: [docs/sprints/NEXT-SPRINT.md](../sprints/NEXT-SPRINT.md) — **No open sprint.** Sprint 108 **CLOSED — COMPLETE** (`S108-D12`). PB-FA-050 delivered. PB-FA-047 stays reserved for the vibe coding day. [PB-FA-027](#pb-fa-027--learning-design-extraction-analysis-and-refinement) is January strategic work. [PB-FA-051](#pb-fa-051--contextual-journal-entries-within-the-learning-journey-overview) is open and unallocated.  
+- Programme pointer: [docs/sprints/NEXT-SPRINT.md](../sprints/NEXT-SPRINT.md) — **No open sprint.** Sprint 108 **CLOSED — COMPLETE** (`S108-D12`). Resume after Christmas from [HANDOVER-2026-12-09.md](../sprints/HANDOVER-2026-12-09.md). PB-FA-050 delivered. PB-FA-047 stays reserved for the vibe coding day. [PB-FA-027](#pb-fa-027--learning-design-extraction-analysis-and-refinement) remains January strategic analysis. The post-Christmas flagship production is the **Becoming a Political Economist** Learning Journey, not a new architectural sprint.  
 - Architectural policy: [S103-D01 — Learning Journey-first architecture](../development/sprints/2026-11-20-sprint-102-learning-journey-owned-outcomes/decisions.md#s103-d01--learning-journey-first-architecture) — **Accepted**; commissioning alignment verified in Sprint 103  
 - Alpha close: [SPRINT-82-CLOSURE.md](../development/sprints/2026-09-01-sprint-82-maths-entry-and-alpha-completion/SPRINT-82-CLOSURE.md) · [S82-D04](../development/sprints/2026-09-01-sprint-82-maths-entry-and-alpha-completion/decisions.md#s82-d04--alpha-development-complete)  
 - Legacy notes (non-planning): [ideas.md](ideas.md) · [known-issues.md](known-issues.md) · [future-directions.md](future-directions.md)  

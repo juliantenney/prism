@@ -135,12 +135,12 @@ test("M2 overflow: shell CSS rebases table breakouts onto main container width",
   ]);
   assert.equal(shell.ok, true);
   assert.match(shell.html, /container-type:inline-size/);
-  assert.match(shell.html, /--learner-breakout-basis:100cqw/);
   assert.match(
     shell.html,
-    /body\.lj-shell-body[\s\S]*util-material-table-block[\s\S]*100cqw/
+    /util-material-table-block,body\.lj-shell-body \.util-learner-renderer-vnext \.util-exposition-table-breakout\{width:100%;max-width:var\(--learner-reading-width,70ch\)/
   );
-  // Shell breakouts stay on 100cqw (not unrestricted 100vw). Shared learner CSS may still mention 100vw.
+  assert.doesNotMatch(shell.html, /width:min\(75rem/);
+  // Table materials stay inside the reading measure. Shared learner CSS may still mention 100vw.
   assert.match(shell.html, /--lj-shell-prose-inset/);
   assert.match(shell.html, /--learner-reading-width:70ch/);
 });
@@ -224,7 +224,7 @@ test(
       const page = await context.newPage();
       await page.goto(staticServer.baseUrl, { waitUntil: "domcontentloaded", timeout: 60000 });
       await page.waitForFunction(() => window.__PRISM_LJ_SHELL__, { timeout: 30000 });
-      await page.locator('[data-lj-nav-id="c1"]').click();
+      await page.locator('.lj-shell__toc-link[data-lj-nav-id="c1"]').click();
       await page.waitForFunction(() => window.__PRISM_LJ_SHELL__.currentId === "c1", {
         timeout: 15000
       });
@@ -245,6 +245,10 @@ test(
             ? workspace.scrollWidth - workspace.clientWidth
             : null,
           breakoutOverflowX: breakout ? getComputedStyle(breakout).overflowX : null,
+          scrollHostOverflowX: (function () {
+            var host = document.querySelector(".util-material-table-block .util-table-scroll");
+            return host ? getComputedStyle(host).overflowX : null;
+          })(),
           breakoutRight: breakout ? breakout.getBoundingClientRect().right : null,
           viewportWidth: window.innerWidth,
           tableScrollWidth: table ? table.scrollWidth : null,
@@ -258,7 +262,7 @@ test(
         metrics.workspaceOverflow <= 1,
         "workspace must not grow a document-level horizontal scrollbar"
       );
-      assert.equal(metrics.breakoutOverflowX, "auto");
+      assert.equal(metrics.scrollHostOverflowX, "auto");
       assert.ok(metrics.breakoutRight <= metrics.viewportWidth + 1);
       assert.ok(metrics.tableScrollWidth > 0);
       assert.ok(metrics.breakoutClientWidth > 0);
@@ -283,9 +287,9 @@ test(
       await page.locator("#lj-c1--ws-ov").fill("overflow draft");
       await page.locator("#lj-c1--ws-ov").blur();
       await page.waitForTimeout(500);
-      await page.locator('[data-lj-nav-id="overview"]').click();
+      await page.locator('.lj-shell__toc-link[data-lj-nav-id="overview"]').click();
       await page.waitForFunction(() => window.__PRISM_LJ_SHELL__.currentId === "overview");
-      await page.locator('[data-lj-nav-id="c1"]').click();
+      await page.locator('.lj-shell__toc-link[data-lj-nav-id="c1"]').click();
       await page.waitForFunction(() => window.__PRISM_LJ_SHELL__.currentId === "c1");
       assert.equal(await page.locator("#lj-c1--ws-ov").inputValue(), "overflow draft");
     } finally {

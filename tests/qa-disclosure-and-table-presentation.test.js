@@ -559,7 +559,7 @@ test(
       // C02 unified Learning Journey 3-column table width check at 1280x800
       const page3 = await browser.newPage({ viewport: { width: 1280, height: 800 } });
       await page3.goto(srv3.baseUrl, { waitUntil: "load" });
-      await page3.locator('[data-lj-nav-id="c02"]').click();
+      await page3.locator('.lj-shell__toc-link[data-lj-nav-id="c02"]').click();
       await page3.waitForSelector(".util-exposition-table-scroll");
       const ljWidths = await page3.evaluate(() => {
         const pageEl = document.querySelector("#lj-shell-main .util-learner-page");

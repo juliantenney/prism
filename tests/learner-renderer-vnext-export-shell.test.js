@@ -339,7 +339,8 @@ test("vNext export: 320px-safe layout and print rule present", () => {
   assert.match(html, /overflow-x:clip/);
   assert.match(html, /@media \(max-width:720px\)/);
   assert.match(html, /@media print\{/);
-  assert.match(html, /min-width:34rem/);
+  assert.match(html, /width:max-content;min-width:100%/);
+  assert.doesNotMatch(html, /min-width:34rem/);
 });
 
 test("vNext export: material markdown headings are scoped and not browser defaults", () => {

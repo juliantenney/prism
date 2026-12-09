@@ -32441,6 +32441,39 @@
     return overlap / Math.max(ta.length, tb.length);
   }
 
+  /**
+   * Fuzzy catalog binding may only claim a production step when the editable
+   * title actually contains that step's name. A shared word such as "design"
+   * is not an identity ("Design Consultation" is not "Design Page").
+   */
+  function workflowStepTitleCoversPatternTitle(stepTitle, patternTitle) {
+    var stepTokens = normalizeWorkflowTitleTokens(stepTitle);
+    var patternTokens = normalizeWorkflowTitleTokens(patternTitle);
+    if (!stepTokens.length || !patternTokens.length) return false;
+    var present = {};
+    stepTokens.forEach(function (token) {
+      present[token] = true;
+    });
+    var i;
+    for (i = 0; i < patternTokens.length; i += 1) {
+      if (!present[patternTokens[i]]) return false;
+    }
+    return true;
+  }
+
+  function workflowStepTitleNamesPattern(stepTitle, pattern) {
+    var title = String(stepTitle || "").trim().toLowerCase();
+    if (!title || !pattern || typeof pattern !== "object") return false;
+    var patternTitle = String(pattern.title || "").trim();
+    if (patternTitle && patternTitle.toLowerCase() === title) return true;
+    var aliases = Array.isArray(pattern.aliases) ? pattern.aliases : [];
+    var i;
+    for (i = 0; i < aliases.length; i += 1) {
+      if (String(aliases[i] || "").trim().toLowerCase() === title) return true;
+    }
+    return workflowStepTitleCoversPatternTitle(title, patternTitle);
+  }
+
   function getCanonicalTitleOrderMap(stepPatternCatalog) {
     var map = {};
     (Array.isArray(stepPatternCatalog) ? stepPatternCatalog : []).forEach(function (p, idx) {
@@ -32511,12 +32544,13 @@
         }
       }
     }
-    // 3) Token similarity fallback
+    // 3) Token similarity fallback. The step title must contain every catalog
+    // title token; overlap on a shared word must not rename the step.
     var best = title;
     var bestScore = 0;
     pool.forEach(function (pattern) {
       var candidate = String(pattern && pattern.title ? pattern.title : "").trim();
-      if (!candidate) return;
+      if (!candidate || !workflowStepTitleCoversPatternTitle(title, candidate)) return;
       var s = scoreWorkflowTitleMatch(title, candidate);
       if (s > bestScore) {
         bestScore = s;
@@ -32545,7 +32579,7 @@
     var bestScore = 0;
     pool.forEach(function (pattern) {
       var candidate = String(pattern && pattern.title ? pattern.title : "").trim();
-      if (!candidate) return;
+      if (!candidate || !workflowStepTitleCoversPatternTitle(title, candidate)) return;
       var s = scoreWorkflowTitleMatch(String(title || ""), candidate);
       if (s > bestScore) {
         bestScore = s;
@@ -32624,6 +32658,15 @@
               matchedPattern.promptFactory.canonicalStepId)) ||
           ""
       ).trim();
+    }
+    // A library prompt has no production identity of its own. Drop one that
+    // title overlap previously wrote when the title does not name that step.
+    if (getStepPromptSourceType(next) === "library_prompt") {
+      var heldId = String(next.canonical_step_id || next.canonicalStepId || "").trim();
+      var heldPattern = heldId ? getPatternByCanonicalStepId(heldId, catalog) : null;
+      if (heldPattern && !workflowStepTitleNamesPattern(next.title, heldPattern)) {
+        next.canonical_step_id = "";
+      }
     }
     if (!String(next.outputName || "").trim()) {
       var suggested = suggestWorkflowOutputNameForStepTitle(
@@ -48356,7 +48399,10 @@
         null
       );
       s.outputName = backfilled.outputName || s.outputName || "";
-      s.canonical_step_id = backfilled.canonical_step_id || s.canonical_step_id || "";
+      s.canonical_step_id =
+        backfilled.canonical_step_id != null
+          ? String(backfilled.canonical_step_id).trim()
+          : String(s.canonical_step_id || "").trim();
       outputNameByStepId[s.id] = s.outputName || "";
     });
 
@@ -61143,7 +61189,7 @@
       "@media print{.util-learner-renderer-vnext .util-ordering-workspace{break-inside:avoid-page}.util-learner-renderer-vnext .util-ordering-item__controls,.util-learner-renderer-vnext .util-ordering-workspace__check{display:none}}",
       ".util-learner-renderer-vnext .util-learner-workspace__note{font-size:var(--learner-text-xs);line-height:1.45;color:#64748b;margin:var(--learner-space-2) 0 0}",
       ".util-learner-renderer-vnext .util-learner-table-workspace{margin-top:var(--learner-space-3);padding:var(--learner-space-3);border:1px solid #bfdbfe;border-radius:10px;background:#f8fbff}",
-      ".util-learner-renderer-vnext .util-learner-table-breakout,.util-learner-renderer-vnext .util-material-table-block{--learner-breakout-left:max(var(--learner-page-gutter),calc((100vw - var(--learner-reading-width))/2));width:min(75rem,calc(100vw - var(--learner-breakout-left) - var(--learner-page-gutter)));max-width:none;margin-left:0;margin-right:0}",
+      ".util-learner-renderer-vnext .util-learner-table-breakout,.util-learner-renderer-vnext .util-material-table-block{width:100%;max-width:100%;min-width:0;margin-left:0;margin-right:0;box-sizing:border-box}",
       ".util-learner-renderer-vnext .util-learner-table-workspace__material{margin:0;border:0;padding:0;background:transparent}",
       ".util-learner-renderer-vnext .util-learner-table-workspace__guidance{font-size:var(--learner-text-xs);line-height:1.45;color:#64748b;margin:0 0 var(--learner-space-2)}",
       ".util-learner-renderer-vnext .util-learner-table-workspace__table{margin:0}",
@@ -61274,11 +61320,7 @@
       '-webkit-overflow-scrolling:touch' +
       '}' +
       root +
-      ' .util-exposition-table-breakout{' +
-      '--learner-breakout-left:max(var(--learner-page-gutter),calc((100vw - var(--learner-reading-width)) / 2));' +
-      'width:min(75rem,calc(100vw - var(--learner-breakout-left) - var(--learner-page-gutter)));' +
-      'max-width:none' +
-      '}' +
+      ' .util-exposition-table-breakout{width:100%;max-width:100%;min-width:0;overflow-x:auto}' +
       root +
       ' .util-exposition-source-note,' +
       root +
@@ -61491,14 +61533,19 @@
       "@media (prefers-reduced-motion:reduce){.util-learner-renderer-vnext .util-guided-review__panel{transition:none}}" +
       "@media print{.util-learner-renderer-vnext .util-guided-review__nav{display:none!important}.util-learner-renderer-vnext .util-guided-review__panel,.util-learner-renderer-vnext .util-guided-review__panel[hidden]{display:block!important}}" +
       ".util-learner-renderer-vnext .util-prose-measure{max-width:var(--learner-reading-width);margin-left:0;margin-right:0}" +
+      ".util-learner-renderer-vnext .util-notation-hat{position:relative;display:inline-block;padding-top:.4em;line-height:1}" +
+      ".util-learner-renderer-vnext .util-notation-hat::before{content:\"ˆ\";position:absolute;left:50%;top:-.05em;transform:translateX(-50%);font-size:.72em;font-weight:400;line-height:1}" +
       ".util-learner-renderer-vnext .util-fenced-text{max-width:100%;margin:var(--learner-space-3) 0;overflow-x:auto;-webkit-overflow-scrolling:touch}" +
       ".util-learner-renderer-vnext .util-fenced-text pre{margin:0;width:max-content;min-width:100%;font-family:ui-monospace,\"Cascadia Mono\",\"Segoe UI Mono\",Consolas,monospace;font-size:.8125rem;line-height:1.35;white-space:pre;tab-size:4}" +
       ".util-learner-renderer-vnext .util-page-video__content iframe,.util-learner-renderer-vnext .util-page-video__content video{max-width:100%}" +
-      ".util-learner-renderer-vnext .util-table-scroll,.util-learner-renderer-vnext .util-material-table,.util-learner-renderer-vnext .util-material-table-block{max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}" +
+      ".util-learner-renderer-vnext .util-material-table-block{max-width:var(--learner-reading-width,70ch);min-width:0;overflow:visible}" +
+      ".util-learner-renderer-vnext .util-material-table-block>p,.util-learner-renderer-vnext .util-material-table-block>h2,.util-learner-renderer-vnext .util-material-table-block>h3,.util-learner-renderer-vnext .util-material-table-block>h4,.util-learner-renderer-vnext .util-material-table-block>ul,.util-learner-renderer-vnext .util-material-table-block>ol,.util-learner-renderer-vnext .util-material-table-block .util-exposition-equation,.util-learner-renderer-vnext .util-scatterplot-caption,.util-learner-renderer-vnext .util-scatterplot-source-note,.util-learner-renderer-vnext .util-visual-asset-caption{max-width:var(--learner-reading-width,70ch)}" +
+      ".util-learner-renderer-vnext .util-table-scroll,.util-learner-renderer-vnext .util-material-table,.util-learner-renderer-vnext .util-exposition-table-scroll{display:block;max-width:100%;min-width:0;overflow-x:auto;-webkit-overflow-scrolling:touch}" +
+      ".util-learner-renderer-vnext .util-table-scroll table,.util-learner-renderer-vnext .util-exposition-table-scroll table{width:max-content;min-width:100%;max-width:none;table-layout:auto;border-collapse:collapse}" +
       ".util-learner-renderer-vnext .util-table-scroll.util-material-table table{width:100%;table-layout:auto}" +
-      ".util-learner-renderer-vnext .util-table-scroll.util-material-table th,.util-learner-renderer-vnext .util-table-scroll.util-material-table td{min-width:8rem;white-space:normal;overflow-wrap:normal;word-break:normal;vertical-align:top}" +
-      ".util-learner-renderer-vnext .util-table-scroll.util-material-table th:first-child,.util-learner-renderer-vnext .util-table-scroll.util-material-table td:first-child{min-width:6rem;white-space:normal}" +
-      ".util-learner-renderer-vnext table{width:100%;border-collapse:collapse;min-width:34rem}" +
+      ".util-learner-renderer-vnext .util-table-scroll th,.util-learner-renderer-vnext .util-table-scroll td,.util-learner-renderer-vnext .util-exposition-table-scroll th,.util-learner-renderer-vnext .util-exposition-table-scroll td{min-width:0;white-space:normal;overflow-wrap:anywhere;word-break:normal;vertical-align:top}" +
+      ".util-learner-renderer-vnext td.util-table-numeric,.util-learner-renderer-vnext th.util-table-numeric{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}" +
+      ".util-learner-renderer-vnext table{width:100%;border-collapse:collapse}" +
       ".util-learner-renderer-vnext th,.util-learner-renderer-vnext td{border:1px solid #e5e7eb;padding:.6rem .75rem;text-align:left;vertical-align:top;line-height:1.5}" +
       ".util-learner-renderer-vnext td{font-size:.9375rem;color:#1f2937}" +
       ".util-learner-renderer-vnext th{font-size:.875rem;background:#f9fafb;font-weight:600;color:#374151}" +
@@ -67946,6 +67993,47 @@
    * Authoring learner-page export pipeline — always vNext (S74A-D02 / S74A-T-045).
    * Non-page artefacts (e.g. slide_deck) use renderUtilitiesArtefactHtmlWithResolvedPlan → runUtilityRendererByPlan.
    */
+  function positiveWholeMinutes(value) {
+    var n = Number(value);
+    if (!isFinite(n) || n <= 0) return null;
+    return Math.round(n);
+  }
+
+  function pageDeclaresLearnerDuration(page) {
+    if (!page || typeof page !== "object") return false;
+    if (positiveWholeMinutes(page.duration_minutes) || positiveWholeMinutes(page.allocated_minutes)) {
+      return true;
+    }
+    var sequence = page.learning_sequence;
+    if (sequence && positiveWholeMinutes(sequence.total_duration_minutes)) return true;
+    var activities = Array.isArray(page.activities) ? page.activities : [];
+    return activities.some(function (activity) {
+      return !!(activity && positiveWholeMinutes(activity.duration_minutes));
+    });
+  }
+
+  function resolveConstituentCommissionedDurationMinutes(workflow) {
+    if (!workflow || typeof workflow !== "object") return null;
+    var seed =
+      workflow.deliverySeed && typeof workflow.deliverySeed === "object" ? workflow.deliverySeed : {};
+    var parameters =
+      workflow.adjustments && workflow.adjustments.parameters
+        ? workflow.adjustments.parameters
+        : {};
+    var candidates = [
+      parameters.duration_minutes,
+      seed.commissioned_duration_minutes,
+      seed.duration_minutes,
+      seed.allocated_minutes
+    ];
+    var i;
+    for (i = 0; i < candidates.length; i += 1) {
+      var minutes = positiveWholeMinutes(candidates[i]);
+      if (minutes != null) return minutes;
+    }
+    return null;
+  }
+
   function runUtilityPageExportPipeline(parsed, pipelineOpts) {
     var opts = pipelineOpts && typeof pipelineOpts === "object" ? pipelineOpts : {};
     if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
@@ -68071,7 +68159,14 @@
         };
       }
     }
-    return runLearnerRendererVNextExport(parsed, {
+    var pageForRender = parsed;
+    if (opts.workflow && !pageDeclaresLearnerDuration(parsed)) {
+      var commissionedMinutes = resolveConstituentCommissionedDurationMinutes(opts.workflow);
+      if (commissionedMinutes != null) {
+        pageForRender = Object.assign({}, parsed, { duration_minutes: commissionedMinutes });
+      }
+    }
+    return runLearnerRendererVNextExport(pageForRender, {
       compositionMode: opts.compositionMode,
       visualAssets: opts.visualAssets || null,
       videoProjection: opts.videoProjection || null,
@@ -70047,6 +70142,9 @@
             readinessByCommissionId: readinessByCommissionId,
             visualAssets: manifest
           });
+          if (builtShell && builtShell.ok && builtShell.html && typeof shellMod.inlineConstituentMediaForBlankDocument === "function") {
+            builtShell.html = shellMod.inlineConstituentMediaForBlankDocument(builtShell.html, resources);
+          }
           if (!builtShell || !builtShell.ok || !builtShell.html) {
             showToast("Could not open the learning journey preview.", "error");
             return {

@@ -9,6 +9,8 @@
 
 **Programme note (2026-09-03):** Alpha development is **complete**. Items below are **not** retroactive Alpha blockers and are **not** automatically product-backlog planning obligations. Current planning authority: [PRODUCT-BACKLOG.md](../../backlog/PRODUCT-BACKLOG.md). Handle evidenced defects from alpha use; do not invent work from historical debt alone.
 
+**Programme note (2026-12-09):** Inter-sprint maintenance is recorded in [HANDOVER-2026-12-09.md](../../sprints/HANDOVER-2026-12-09.md). No sprint was opened. Scatterplot reference lines and multiple scatterplots were implemented on the existing scatterplot renderer. That does not close [D-016](#d-016--native-deterministic-number-line-and-quantitative-scale-rendering). Verification of derived quantitative evidence before shared evidence is locked is product backlog [PB-FA-052](../../backlog/PRODUCT-BACKLOG.md#pb-fa-052--computational-verification-of-derived-quantitative-evidence), not a second debt identifier. Implementation tasks from 9 December stay in the backlog and the handover. They are not copied into this register.
+
 ## D-001 — Episode Plan → DLA lineage status
 
 **Priority:** High (if reopened)  
@@ -273,6 +275,8 @@ Investigations should remain context-driven rather than forced into a rigid univ
 **Enhancement target:** Add a native deterministic inline SVG renderer for structured number-line and quantitative-scale specifications (paired with semantic accessible equivalents and exempted from `isUnrealizedIllustrationSpecification` in the same way as `isNativeScatterplotMaterial`), so precision numeric scales do not depend on external image generation.
 
 **Disposition:** Retain as a future architectural enhancement; preserve external `number_line_segments` routing and Sprint 105 SVG intake + rasterisation in the interim.
+
+**2026-12-09:** Straight scatterplot reference lines, drawn from authored endpoints, and multiple scatterplots in Practice, Expository and Assessment Pack, were added to the existing scatterplot renderer. Those increments do not render number lines or quantitative scales. D-016 remains deferred. The scatterplot work is recorded on [PB-FA-035](../../backlog/PRODUCT-BACKLOG.md#pb-fa-035--shared-structured-representations-and-native-svg-rendering).
 
 ---
 

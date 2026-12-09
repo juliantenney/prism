@@ -93,12 +93,9 @@ test("Expository CSS: table hosts use breakout width; scroll is fallback only", 
   assert.ok(expositoryCss.length > 100, "expected Expository publishing CSS slice");
   assert.match(expositoryCss, /util-exposition-table-breakout/);
   assert.match(expositoryCss, /util-exposition-table-scroll/);
-  // Established breakout principle (viewport-relative width, not measure-locked)
-  assert.match(
-    expositoryCss,
-    /width:min\(75rem,calc\(100vw - var\(--learner-breakout-left\) - var\(--learner-page-gutter\)\)\)/
-  );
-  assert.match(expositoryCss, /max-width:none/);
+  // Wide tables stay inside the reading measure and scroll locally.
+  assert.match(expositoryCss, /\.util-exposition-table-breakout\{width:100%;max-width:100%;min-width:0;overflow-x:auto\}/);
+  assert.doesNotMatch(expositoryCss, /width:min\(75rem/);
   // Table fills breakout host (not width:auto / min-width:100% as the solution)
   assert.match(
     expositoryCss,
@@ -112,8 +109,9 @@ test("Expository CSS: table hosts use breakout width; scroll is fallback only", 
   assert.match(expositoryCss, /overflow-x:auto/);
   assert.match(expositoryCss, /util-exposition-explanation > \.util-table-scroll/);
   assert.match(expositoryCss, /util-exposition-material > \.util-table-scroll/);
-  // Interactive shared floor remains untouched
-  assert.match(appJs, /\.util-learner-renderer-vnext table\{[^}]*min-width:34rem/);
+  // Shared tables size to their content inside a local scroll host.
+  assert.match(appJs, /\.util-table-scroll table,\.util-learner-renderer-vnext \.util-exposition-table-scroll table\{width:max-content;min-width:100%/);
+  assert.doesNotMatch(appJs, /\.util-learner-renderer-vnext table\{[^}]*min-width:34rem/);
   assert.match(appJs, /--learner-reading-width:70ch/);
   // Shared Interactive breakout selector unchanged
   assert.match(

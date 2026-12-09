@@ -207,7 +207,7 @@ test("presentation css: editable and fixed workspace cells use separate padding"
   const source = fs.readFileSync(appJsPath, "utf8");
   assert.match(
     source,
-    /\.util-learner-table-breakout,\.util-learner-renderer-vnext \.util-material-table-block\{[^"]*width:min\(75rem,calc\(100vw - var\(--learner-breakout-left\) - var\(--learner-page-gutter\)\)\)[^"]*max-width:none/
+    /\.util-learner-table-breakout,\.util-learner-renderer-vnext \.util-material-table-block\{width:100%;max-width:100%;min-width:0/
   );
   assert.match(
     source,

@@ -116,13 +116,14 @@ test("~70ch prose measure retained; Expository publishing CSS is scoped", () => 
   assert.match(expositoryCssSlice, /data-page-kind="expository"/);
   assert.match(expositoryCssSlice, /body\.util-page-export--expository/);
   assert.match(expositoryCssSlice, /\.util-visual-asset-image\{border:0;border-radius:0/);
-  // Wide tables: Expository-scoped breakout (not measure-locked scroll-as-primary)
+  // Wide tables stay inside the reading measure and scroll locally.
   assert.match(expositoryCssSlice, /util-exposition-table-breakout/);
   assert.match(expositoryCssSlice, /util-exposition-table-scroll/);
   assert.match(
     expositoryCssSlice,
-    /width:min\(75rem,calc\(100vw - var\(--learner-breakout-left\) - var\(--learner-page-gutter\)\)\)/
+    /\.util-exposition-table-breakout\{width:100%;max-width:100%;min-width:0;overflow-x:auto\}/
   );
+  assert.doesNotMatch(expositoryCssSlice, /width:min\(75rem/);
   assert.match(
     expositoryCssSlice,
     /\.util-exposition-structured-table\{width:100%;min-width:0;max-width:none/
@@ -136,7 +137,8 @@ test("~70ch prose measure retained; Expository publishing CSS is scoped", () => 
     appJs,
     /\.util-learner-renderer-vnext \.util-visual-asset-image\{[^}]*border:1px solid #e5e7eb;border-radius:8px/
   );
-  assert.match(appJs, /\.util-learner-renderer-vnext table\{[^}]*min-width:34rem/);
+  assert.match(appJs, /\.util-table-scroll table,\.util-learner-renderer-vnext \.util-exposition-table-scroll table\{width:max-content;min-width:100%/);
+  assert.doesNotMatch(appJs, /\.util-learner-renderer-vnext table\{[^}]*min-width:34rem/);
   assert.match(expositoryCssSlice, /overflow-x:auto/);
 });
 

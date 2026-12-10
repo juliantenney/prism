@@ -170,8 +170,7 @@ function loadApi() {
       "lib/first-class-commission-intake.js",
       "lib/learning-journey-design-page.js",
       "lib/ld-dla-page-enrich-contract.js",
-      "lib/ld-practice-presentation-contracts.js"
-    ]
+      ]
   });
   if (loaded.window && loaded.window.Utils && !loaded.window.Utils.uuid) {
     loaded.window.Utils.uuid = function () {

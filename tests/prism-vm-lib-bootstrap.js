@@ -55,7 +55,8 @@ const DEFAULT_LIBS = [
   "lib/assessment-component-forms.js",
   "lib/assessment-pack-canonical.js",
   "lib/first-class-workflow-family.js",
-  "lib/ld-practice-presentation-contracts.js",
+  "lib/practice-sibling-prompts.js",
+  "lib/practice-study-flow.js",
   "lib/workflow-artefact-json-strict.js",
   "lib/generation-failure-recovery.js",
   "lib/generation-failure-diagnostics.js",
@@ -145,7 +146,7 @@ function runPrismLibScriptsInSandbox(sandbox, repoRoot, libs, options) {
       "PRISM_ASSESSMENT_COMPONENT_FORMS",
       "PRISM_ASSESSMENT_PACK_CANONICAL",
       "PRISM_FIRST_CLASS_WORKFLOW_FAMILY",
-      "PRISM_LD_PRACTICE_PRESENTATION_CONTRACTS",
+      "PRISM_PRACTICE_SIBLING_PROMPTS",
       "PRISM_WORKFLOW_ARTEFACT_JSON_STRICT",
       "PRISM_LEARNING_JOURNEY_SHARED_SOURCE",
       "PRISM_LEARNING_JOURNEY_DESIGN_PAGE",
@@ -502,6 +503,17 @@ function loadPrismAppJsTestApi(options) {
     skipGamCanonicalAssemblerInject: !!opts.skipGamCanonicalAssemblerInject,
     skipPracticeEpisodePlanDepsInject: !!opts.skipPracticeEpisodePlanDepsInject
   });
+  try {
+    var practiceSiblingPrompts = require(path.join(root, "lib", "practice-sibling-prompts.js"));
+    sandbox.PRISM_PRACTICE_SIBLING_PROMPTS = practiceSiblingPrompts;
+    windowStub.PRISM_PRACTICE_SIBLING_PROMPTS = practiceSiblingPrompts;
+  } catch (_practiceSiblingErr) {}
+  try {
+    var practiceStudyFlow = require(path.join(root, "lib", "practice-study-flow.js"));
+    sandbox.PRISM_PRACTICE_STUDY_FLOW = practiceStudyFlow;
+    windowStub.PRISM_PRACTICE_STUDY_FLOW = practiceStudyFlow;
+    if (sandbox.globalThis) sandbox.globalThis.PRISM_PRACTICE_STUDY_FLOW = practiceStudyFlow;
+  } catch (_practiceStudyFlowErr) {}
   // Use one shared catalogue-store instance for libs + app.js so init() loadWorkflows
   // and later test saves cannot diverge across separate module copies.
   try {

@@ -4,7 +4,7 @@
 
 **Programme status:** **Alpha development complete** (2026-09-02). Current phase is the **alpha-use period**.
 
-**Open sprint:** **None.** [Sprint 108 — Learning Journey Phase Preservation and Realisation](../development/sprints/2026-12-07-sprint-108-learning-journey-phase-preservation-and-realisation/SPRINT-108-CLOSURE.md) is **CLOSED — COMPLETE** (`S108-D12`, 2026-12-08). Inter-sprint maintenance on 9 December is in [HANDOVER-2026-12-09.md](../sprints/HANDOVER-2026-12-09.md).  
+**Open sprint:** [Sprint 109 — Practice Architectural Simplification and Editorial Coherence](../development/sprints/2026-12-10-sprint-109-practice-architectural-simplification-and-editorial-coherence/SPRINT-109-START-HERE.md) — **OPEN — S109-D02 accepted.** M1 accepted. M2 accepted. M3 accepted. S109-D03 is accepted. M4 is implemented and awaiting review. Do not begin M5. [PB-FA-059](PRODUCT-BACKLOG.md#pb-fa-059--practice-architectural-simplification-and-editorial-coherence). Inter-sprint maintenance on 9 December remains [HANDOVER-2026-12-09.md](../sprints/HANDOVER-2026-12-09.md).  
 **Last closed:** Sprint 108. Prior: [Sprint 107](../development/sprints/2026-12-07-sprint-107-situated-task-v2/SPRINT-107-CLOSURE.md) — **CLOSED — COMPLETE**. [Sprint 104](../development/sprints/2026-11-24-sprint-104-workload-fidelity-and-proportionate-authoring/SPRINT-104-START-HERE.md) is **CLOSED — COMPLETE WITH QUALIFICATIONS** (`S104-D09`); [PB-FA-025](PRODUCT-BACKLOG.md#pb-fa-025--duration-fidelity-learner-workload-budgeting) remains open and the estimator stays deferred.  
 **Architectural policy:** [S103-D01 — Learning Journey-first](../development/sprints/2026-11-20-sprint-102-learning-journey-owned-outcomes/decisions.md#s103-d01--learning-journey-first-architecture) — **Accepted**; commissioning alignment verified in Sprint 103.
 
@@ -31,6 +31,6 @@ Do **not** promote historical sprint architectural-debt ledgers wholesale into t
 
 ## Navigation
 
-- Programme pointer: [NEXT-SPRINT.md](../sprints/NEXT-SPRINT.md) — **No open sprint.** Sprint 108 **CLOSED — COMPLETE** (`S108-D12`). Resume after Christmas from [HANDOVER-2026-12-09.md](../sprints/HANDOVER-2026-12-09.md). S103-D01 remains the accepted architectural policy  
+- Programme pointer: [NEXT-SPRINT.md](../sprints/NEXT-SPRINT.md) — **Sprint 109 OPEN — S109-D02 accepted.** M1 accepted. M2 accepted. M3 accepted. S109-D03 is accepted. M4 is implemented and awaiting review. Do not begin M5. S103-D01 remains the accepted architectural policy  
 - Alpha close: [SPRINT-82-CLOSURE.md](../development/sprints/2026-09-01-sprint-82-maths-entry-and-alpha-completion/SPRINT-82-CLOSURE.md)  
 - Sprint index: [docs/sprints/README.md](../sprints/README.md)  

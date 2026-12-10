@@ -1,0 +1,697 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Practice contract 109 exemplars</title>
+<style>
+html { box-sizing: border-box; }
+*, *::before, *::after { box-sizing: inherit; }
+body { margin: 0; background: #f5f5f8; color: #14151f; font-family: system-ui, -apple-system, Segoe UI, sans-serif; line-height: 1.5; }
+main { max-width: 42rem; margin: 0 auto; padding: 1.5rem 1.25rem 3rem; }
+nav { display: flex; flex-wrap: wrap; gap: 0.75rem 1rem; margin: 0 0 2rem; font-size: 0.9rem; }
+a { color: #1d4ed8; }
+.practice-109 { margin: 0 0 3rem; padding: 0 0 0.5rem; }
+.practice-109 h1 { font-size: 1.6rem; line-height: 1.25; font-weight: 650; margin: 0 0 0.75rem; }
+.practice-109-duration { margin: 0 0 1rem; color: #5c6275; }
+.practice-109-editorial { margin: 0 0 1.25rem; }
+.practice-109-editorial img { display: block; max-width: 100%; height: auto; }
+.practice-109-editorial figcaption { margin-top: 0.35rem; color: #5c6275; font-size: 0.9rem; }
+.practice-109-preamble, .practice-109-closure, .practice-109-action { margin: 0.85rem 0; }
+.practice-109-activity { margin: 1.75rem 0 0; }
+.practice-109-activity + .practice-109-activity { margin-top: 2rem; padding-top: 1.5rem; border-top: 1px solid #d8dce5; }
+.practice-109-activity-title { font-size: 1.15rem; line-height: 1.3; font-weight: 650; margin: 0 0 0.75rem; }
+.practice-109 .util-learner-workspace { margin: 0.85rem 0 0.35rem; }
+.practice-109 .util-learner-workspace__label { display: block; margin: 0 0 var(--learner-space-2, 0.75rem); font-size: 1rem; font-weight: 400; line-height: var(--learner-leading-body, 1.65); }
+.practice-109 .util-learner-workspace__instruction > p { margin: 0 0 var(--learner-space-2, 0.75rem); }
+.practice-109 .util-learner-workspace__instruction > p:last-child { margin-bottom: 0; }
+.practice-109 textarea { width: 100%; min-height: 7rem; padding: 0.6rem 0.7rem; font: inherit; color: inherit; background: #fff; border: 1px solid #b3b9c9; border-radius: 6px; }
+.practice-109-commit, .practice-109 .util-assessment-check { appearance: none; display: inline-flex; align-items: center; justify-content: center; margin-top: 0.6rem; min-height: 44px; padding: 0.55rem 1rem; font: inherit; font-size: var(--learner-text-sm, 0.875rem); font-weight: 600; line-height: 1.3; color: #fff; background: #1d4ed8; border: 0; border-radius: 8px; cursor: pointer; }
+.practice-109-commit:hover:not(:disabled), .practice-109 .util-assessment-check:hover:not(:disabled) { background: #1e40af; }
+.practice-109-commit:focus-visible, .practice-109 .util-assessment-check:focus-visible { outline: 2px solid #2563eb; outline-offset: 2px; }
+.practice-109-commit:disabled, .practice-109 .util-assessment-check:disabled { color: #fff; background: #93c5fd; cursor: not-allowed; opacity: 0.7; }
+.practice-109 .util-material-block, .practice-109 .util-worked-example, .practice-109 .util-assessment-item { margin: 0.85rem 0; }
+.practice-109 table { border-collapse: collapse; width: 100%; margin: 0.75rem 0; }
+.practice-109 th, .practice-109 td { border: 1px solid #d8dce5; padding: 0.35rem 0.5rem; text-align: left; vertical-align: top; }
+.practice-109 fieldset { margin: 0.5rem 0; padding: 0.75rem 1rem; border: 1px solid #d8dce5; }
+.practice-109-withheld[hidden] { display: none !important; }
+.practice-109-live { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+.practice-109 :focus-visible { outline: 2px solid #1d4ed8; outline-offset: 2px; }
+</style>
+<script>window.MathJax={tex:{inlineMath:[['\\(','\\)']],displayMath:[['\\[','\\]']],processEscapes:true},options:{skipHtmlTags:['script','noscript','style','textarea','pre','code']}};</script>
+<script src="../../../lib/mathjax/es5/tex-chtml.js"></script>
+</head>
+<body>
+<main class="util-learner-renderer-vnext" data-persistence-page-key="s109-m3-practice-contract-109">
+<nav aria-label="Exemplars"><a href="#exemplar-worked-example">Worked example then attempt</a><a href="#exemplar-attempt-first">Attempt then explanation</a><a href="#exemplar-selection">Selection with feedback</a><a href="#exemplar-multi-response">Two responses</a><a href="#exemplar-production">Production, feedback, revision</a><a href="#exemplar-evaluative">Evaluate the comparison</a><a href="#exemplar-material-free">Response without a new material</a><a href="#exemplar-journey">Practice in a journey</a><a href="#exemplar-standalone">Standalone practice</a></nav>
+<article id="exemplar-worked-example" class="practice-109" data-renderer="vnext" data-practice-context="standalone" data-exemplar="worked-example" aria-labelledby="practice-109-title-worked-example"><h1 id="practice-109-title-worked-example">Worked example then attempt</h1><p class="practice-109-duration">10 minutes</p><figure class="practice-109-editorial" data-editorial-image="asset"><img src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22320%22%20height%3D%22120%22%20viewBox%3D%220%200%20320%20120%22%3E%3Crect%20width%3D%22320%22%20height%3D%22120%22%20fill%3D%22%23f5f5f8%22%2F%3E%3Cline%20x1%3D%2224%22%20y1%3D%2296%22%20x2%3D%22296%22%20y2%3D%2228%22%20stroke%3D%22%231d4ed8%22%20stroke-width%3D%222%22%2F%3E%3C%2Fsvg%3E" alt="A straight line rising across a plain field."></figure><p class="practice-109-live" data-practice-109-announce aria-live="polite"></p><p class="practice-109-preamble" id="practice-preamble-worked-example" data-journey-section="true">Use the worked reading, then try the comparison yourself.</p><section class="practice-109-activity" id="activity-A-example" data-activity-id="A-example" data-journey-section="true"><h2 class="practice-109-activity-title">Read, then compare</h2><p class="practice-109-action">Follow the worked reading.</p><article class="util-worked-example util-prose-measure" data-material-id="M-example" data-material-type="worked_example" data-body-format="markdown"><p class="util-material-heading util-icon-heading"><span class="util-semantic-icon" aria-hidden="true"><svg class="util-lucide-icon util-lucide-icon--md util-material-icon util-semantic-icon__svg util-generic-material-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path d="m21 21-4.34-4.34"></path><circle cx="11" cy="11" r="8"></circle></svg></span><span class="util-semantic-icon__label">Two readings of a line</span></p><p>Read the fitted line before you answer.</p><table><thead><tr><th>Reading</th><th>What it uses</th></tr></thead><tbody><tr><td>Fitted line</td><td>The whole set of points</td></tr><tr><td>Single point</td><td>One case</td></tr></tbody></table><p>The slope is \(b_1\).</p></article><article class="util-material-block util-prose-measure" data-material-id="M-plot" data-material-type="text" data-body-format="markdown"><p class="util-material-heading util-icon-heading"><span class="util-semantic-icon" aria-hidden="true"><svg class="util-lucide-icon util-lucide-icon--md util-material-icon util-semantic-icon__svg util-generic-material-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path d="M12 7v14"></path><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"></path></svg></span><span class="util-semantic-icon__label">Schematic plot</span></p><figure class="util-scatterplot-figure" data-scatterplot-figure="true"><svg xmlns="http://www.w3.org/2000/svg" role="img" viewBox="0 0 600 380" class="util-scatterplot-svg" style="width:100%;max-width:600px;height:auto;display:block;margin:0.75rem 0;background:#ffffff;border:1px solid #d9e1e8;border-radius:6px;" aria-labelledby="scatterplot-title-M-plot scatterplot-desc-M-plot"><title id="scatterplot-title-M-plot">Schematic plot</title><desc id="scatterplot-desc-M-plot">Schematic plot with two points.</desc><line x1="74.00" y1="24" x2="74.00" y2="318" stroke="#e8edf2" stroke-width="1"></line><line x1="74.00" y1="318" x2="74.00" y2="323" stroke="#4a5568" stroke-width="1"></line><text x="74.00" y="338" text-anchor="middle" font-family="system-ui,-apple-system,sans-serif" font-size="12" fill="#334155">0</text><line x1="325.00" y1="24" x2="325.00" y2="318" stroke="#e8edf2" stroke-width="1"></line><line x1="325.00" y1="318" x2="325.00" y2="323" stroke="#4a5568" stroke-width="1"></line><text x="325.00" y="338" text-anchor="middle" font-family="system-ui,-apple-system,sans-serif" font-size="12" fill="#334155">1</text><line x1="576.00" y1="24" x2="576.00" y2="318" stroke="#e8edf2" stroke-width="1"></line><line x1="576.00" y1="318" x2="576.00" y2="323" stroke="#4a5568" stroke-width="1"></line><text x="576.00" y="338" text-anchor="middle" font-family="system-ui,-apple-system,sans-serif" font-size="12" fill="#334155">2</text><line x1="74" y1="318.00" x2="576" y2="318.00" stroke="#e8edf2" stroke-width="1"></line><line x1="69" y1="318.00" x2="74" y2="318.00" stroke="#4a5568" stroke-width="1"></line><text x="64" y="322.00" text-anchor="end" font-family="system-ui,-apple-system,sans-serif" font-size="12" fill="#334155">0</text><line x1="74" y1="171.00" x2="576" y2="171.00" stroke="#e8edf2" stroke-width="1"></line><line x1="69" y1="171.00" x2="74" y2="171.00" stroke="#4a5568" stroke-width="1"></line><text x="64" y="175.00" text-anchor="end" font-family="system-ui,-apple-system,sans-serif" font-size="12" fill="#334155">1</text><line x1="74" y1="24.00" x2="576" y2="24.00" stroke="#e8edf2" stroke-width="1"></line><line x1="69" y1="24.00" x2="74" y2="24.00" stroke="#4a5568" stroke-width="1"></line><text x="64" y="28.00" text-anchor="end" font-family="system-ui,-apple-system,sans-serif" font-size="12" fill="#334155">2</text><line x1="74" y1="318" x2="576" y2="318" stroke="#1e293b" stroke-width="1.5"></line><line x1="74" y1="24" x2="74" y2="318" stroke="#1e293b" stroke-width="1.5"></line><text x="325.00" y="366" text-anchor="middle" font-family="system-ui,-apple-system,sans-serif" font-size="13" font-weight="600" fill="#1e293b">Measure A</text><text x="18" y="171.00" text-anchor="middle" font-family="system-ui,-apple-system,sans-serif" font-size="13" font-weight="600" fill="#1e293b" transform="rotate(-90 18 171.00)">Measure B</text><circle class="util-scatterplot-point" cx="325.00" cy="171.00" r="5" fill="#1f4e79" stroke="#ffffff" stroke-width="1.5" data-point-label="P1" data-x="1" data-y="1"><title>P1: (1, 1)</title></circle><text class="util-scatterplot-point-label" x="325.00" y="162.00" text-anchor="middle" font-family="system-ui,-apple-system,sans-serif" font-size="11" fill="#334155">P1</text><circle class="util-scatterplot-point" cx="576.00" cy="24.00" r="5" fill="#1f4e79" stroke="#ffffff" stroke-width="1.5" data-point-label="P2" data-x="2" data-y="2"><title>P2: (2, 2)</title></circle><text class="util-scatterplot-point-label" x="576.00" y="35.00" text-anchor="middle" font-family="system-ui,-apple-system,sans-serif" font-size="11" fill="#334155">P2</text></svg></figure></article><article class="util-material-block util-prose-measure" data-material-id="M-prompt" data-material-type="text" data-body-format="markdown"><p class="util-material-heading util-icon-heading"><span class="util-semantic-icon" aria-hidden="true"><svg class="util-lucide-icon util-lucide-icon--md util-material-icon util-semantic-icon__svg util-generic-material-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path d="M12 7v14"></path><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"></path></svg></span><span class="util-semantic-icon__label">Your comparison</span></p><p>The two readings are in front of you.</p></article><div class="practice-109-response" data-practice-109-response="practice-109-A-example-step-2"><div class="util-learner-workspace util-prose-measure" data-workspace-step="2" data-workspace-capability="text_entry" data-workspace-kind="text_entry" data-workspace-id="practice-109-A-example-step-2" data-response-part-id="practice-109-A-example-step-2"><label class="util-composition-subheading util-learner-workspace__label" id="practice-109-A-example-step-2-label" for="practice-109-A-example-step-2">Now compare the two readings.</label><textarea class="util-learner-workspace__input" id="practice-109-A-example-step-2" name="practice-109-A-example-step-2" rows="6"></textarea></div></div></section><p class="practice-109-closure" id="practice-closure-worked-example" data-journey-section="true">Leave the comparison in your own words.</p></article>
+<article id="exemplar-attempt-first" class="practice-109" data-renderer="vnext" data-practice-context="standalone" data-exemplar="attempt-first" aria-labelledby="practice-109-title-attempt-first"><h1 id="practice-109-title-attempt-first">Attempt then explanation</h1><p class="practice-109-live" data-practice-109-announce aria-live="polite"></p><section class="practice-109-activity" id="activity-A-attempt" data-activity-id="A-attempt" data-journey-section="true"><h2 class="practice-109-activity-title">Commit, then read</h2><article class="util-material-block util-prose-measure" data-material-id="M-stem" data-material-type="text" data-body-format="markdown"><p>Two readings of the same line are available.</p></article><div class="practice-109-response" data-practice-109-response="practice-109-A-attempt-step-1"><div class="util-learner-workspace util-prose-measure" data-workspace-step="1" data-workspace-capability="text_entry" data-workspace-kind="text_entry" data-workspace-id="practice-109-A-attempt-step-1" data-response-part-id="practice-109-A-attempt-step-1"><label class="util-composition-subheading util-learner-workspace__label" id="practice-109-A-attempt-step-1-label" for="practice-109-A-attempt-step-1">Make the comparison before you read the note.</label><textarea class="util-learner-workspace__input" id="practice-109-A-attempt-step-1" name="practice-109-A-attempt-step-1" rows="6"></textarea></div><button type="button" class="practice-109-commit" data-practice-109-commit>Submit</button></div><div class="practice-109-withheld" data-practice-109-release="practice-109-A-attempt-step-1" hidden><p class="practice-109-action">Read the note on your comparison.</p><article class="util-material-block util-prose-measure" data-material-id="M-note" data-material-type="text" data-body-format="markdown"><p>The fitted reading uses every point. A single point does not.</p></article></div></section></article>
+<article id="exemplar-selection" class="practice-109" data-renderer="vnext" data-practice-context="standalone" data-exemplar="selection" aria-labelledby="practice-109-title-selection"><h1 id="practice-109-title-selection">Selection with feedback</h1><p class="practice-109-live" data-practice-109-announce aria-live="polite"></p><section class="practice-109-activity" id="activity-A-select" data-activity-id="A-select" data-journey-section="true"><h2 class="practice-109-activity-title">Choose a reading</h2><div class="practice-109-response" data-practice-109-response="practice-109-A-select-step-1"><p class="practice-109-action">Choose the statement that matches the line.</p><article class="util-material-block util-material-selection util-prose-measure" data-material-id="M-sel" data-material-type="selection" data-body-format="markdown"><div class="util-practice-selection-workspace util-prose-measure" data-workspace-capability="single_select" data-response-part-id="A-select-selection-M-sel" data-workspace-step="0"><article data-assessment-correct="fitted" class="util-task-block util-assessment-item util-practice-selection util-assessment-item--formative util-assessment-item--interactive" data-assessment-mode="interactive" data-assessment-form="single_answer_mcq" data-workspace-kind="assessment_selection" data-practice-selection="true" data-practice-determinate="true" data-workspace-id="assessment-selection-a-select-a-select-selection-m-sel" data-assessment-item-id="selection-a-select-a-select-selection-m-sel" data-assessment-rationale="The line summarises the plotted points." data-assessment-feedback-map="{&quot;fitted&quot;:&quot;That matches the fitted line.&quot;,&quot;case&quot;:&quot;One point is not the line.&quot;}"><header class="util-assessment-item-header"><h3 class="util-assessment-title util-practice-selection__title">The line</h3></header><div class="util-assessment-item-body"><fieldset class="util-assessment-fieldset"><legend class="util-assessment-legend">Which statement describes the line?</legend><div class="util-assessment-choices"><div class="util-assessment-option"><input type="radio" class="util-assessment-option__input" id="assessment-selection-a-select-a-select-selection-m-sel-opt-1" name="assessment-group-selection-a-select-a-select-selection-m-sel" value="fitted" data-assessment-option="fitted"><label class="util-assessment-option__label" for="assessment-selection-a-select-a-select-selection-m-sel-opt-1">The line is a fitted summary.</label></div><div class="util-assessment-option"><input type="radio" class="util-assessment-option__input" id="assessment-selection-a-select-a-select-selection-m-sel-opt-2" name="assessment-group-selection-a-select-a-select-selection-m-sel" value="case" data-assessment-option="case"><label class="util-assessment-option__label" for="assessment-selection-a-select-a-select-selection-m-sel-opt-2">The line is one case.</label></div></div></fieldset><button type="button" class="util-assessment-check" data-assessment-check>Check answer</button><div class="util-assessment-result" data-assessment-result aria-live="polite" hidden></div></div></article><p class="util-learner-workspace__note">Your draft is saved on this device when possible. It is not submitted.</p></div></article></div></section></article>
+<article id="exemplar-multi-response" class="practice-109" data-renderer="vnext" data-practice-context="standalone" data-exemplar="multi-response" aria-labelledby="practice-109-title-multi-response"><h1 id="practice-109-title-multi-response">Two responses</h1><p class="practice-109-live" data-practice-109-announce aria-live="polite"></p><section class="practice-109-activity" id="activity-A-multi" data-activity-id="A-multi" data-journey-section="true"><h2 class="practice-109-activity-title">Two separate comparisons</h2><article class="util-material-block util-prose-measure" data-material-id="M-r1" data-material-type="text" data-body-format="markdown"><p>Stimulus for the first comparison.</p></article><div class="practice-109-response" data-practice-109-response="practice-109-A-multi-step-1"><div class="util-learner-workspace util-prose-measure" data-workspace-step="1" data-workspace-capability="text_entry" data-workspace-kind="text_entry" data-workspace-id="practice-109-A-multi-step-1" data-response-part-id="practice-109-A-multi-step-1"><label class="util-composition-subheading util-learner-workspace__label" id="practice-109-A-multi-step-1-label" for="practice-109-A-multi-step-1">First comparison.</label><textarea class="util-learner-workspace__input" id="practice-109-A-multi-step-1" name="practice-109-A-multi-step-1" rows="6"></textarea></div><button type="button" class="practice-109-commit" data-practice-109-commit>Submit</button></div><div class="practice-109-withheld" data-practice-109-release="practice-109-A-multi-step-1" hidden><p class="practice-109-action">Read the first note.</p><article class="util-material-block util-prose-measure" data-material-id="M-p1" data-material-type="text" data-body-format="markdown"><p>First note, released only by the first response.</p></article></div><article class="util-material-block util-prose-measure" data-material-id="M-r2" data-material-type="text" data-body-format="markdown"><p>Stimulus for the second comparison.</p></article><div class="practice-109-response" data-practice-109-response="practice-109-A-multi-step-3"><div class="util-learner-workspace util-prose-measure" data-workspace-step="3" data-workspace-capability="text_entry" data-workspace-kind="text_entry" data-workspace-id="practice-109-A-multi-step-3" data-response-part-id="practice-109-A-multi-step-3"><label class="util-composition-subheading util-learner-workspace__label" id="practice-109-A-multi-step-3-label" for="practice-109-A-multi-step-3">Second comparison.</label><textarea class="util-learner-workspace__input" id="practice-109-A-multi-step-3" name="practice-109-A-multi-step-3" rows="6"></textarea></div><button type="button" class="practice-109-commit" data-practice-109-commit>Submit</button></div><div class="practice-109-withheld" data-practice-109-release="practice-109-A-multi-step-3" hidden><p class="practice-109-action">Read the second note.</p><article class="util-material-block util-prose-measure" data-material-id="M-p2" data-material-type="text" data-body-format="markdown"><p>Second note, released only by the second response.</p></article></div></section></article>
+<article id="exemplar-production" class="practice-109" data-renderer="vnext" data-practice-context="standalone" data-exemplar="production" aria-labelledby="practice-109-title-production"><h1 id="practice-109-title-production">Production, feedback, revision</h1><p class="practice-109-live" data-practice-109-announce aria-live="polite"></p><section class="practice-109-activity" id="activity-A-produce" data-activity-id="A-produce" data-journey-section="true"><h2 class="practice-109-activity-title">Write, then revise</h2><article class="util-material-block util-prose-measure" data-material-id="M-brief" data-material-type="text" data-body-format="markdown"><p>Write from the two readings. Do not add a second answer box later.</p></article><div class="practice-109-response" data-practice-109-response="practice-109-A-produce-step-1"><div class="util-learner-workspace util-prose-measure" data-workspace-step="1" data-workspace-capability="text_entry" data-workspace-kind="text_entry" data-workspace-id="practice-109-A-produce-step-1" data-response-part-id="practice-109-A-produce-step-1"><label class="util-composition-subheading util-learner-workspace__label" id="practice-109-A-produce-step-1-label" for="practice-109-A-produce-step-1">Write the comparison in your own words.</label><textarea class="util-learner-workspace__input" id="practice-109-A-produce-step-1" name="practice-109-A-produce-step-1" rows="6"></textarea></div><button type="button" class="practice-109-commit" data-practice-109-commit>Submit</button></div><div class="practice-109-withheld" data-practice-109-release="practice-109-A-produce-step-1" hidden><p class="practice-109-action">Read the note, then return to your comparison.</p><article class="util-material-block util-prose-measure" data-material-id="M-feedback" data-material-type="text" data-body-format="markdown"><p>A fitted reading has to account for every point.</p></article></div><div class="practice-109-withheld" data-practice-109-release="practice-109-A-produce-step-1" data-practice-109-reconsideration-for="practice-109-A-produce-step-1" hidden><p class="practice-109-action">Revise the comparison you already wrote.</p></div></section></article>
+<article id="exemplar-evaluative" class="practice-109" data-renderer="vnext" data-practice-context="standalone" data-exemplar="evaluative" aria-labelledby="practice-109-title-evaluative"><h1 id="practice-109-title-evaluative">Evaluate the comparison</h1><p class="practice-109-live" data-practice-109-announce aria-live="polite"></p><section class="practice-109-activity" id="activity-A-eval" data-activity-id="A-eval" data-journey-section="true"><h2 class="practice-109-activity-title">Judge the comparison</h2><p class="practice-109-action">Read the two claims.</p><article class="util-material-block util-prose-measure" data-material-id="M-claims" data-material-type="text" data-body-format="markdown"><p>Claim A uses the fitted line. Claim B uses one point.</p></article><div class="practice-109-response" data-practice-109-response="practice-109-A-eval-step-2"><div class="util-learner-workspace util-prose-measure" data-workspace-step="2" data-workspace-capability="text_entry" data-workspace-kind="text_entry" data-workspace-id="practice-109-A-eval-step-2" data-response-part-id="practice-109-A-eval-step-2"><label class="util-composition-subheading util-learner-workspace__label" id="practice-109-A-eval-step-2-label" for="practice-109-A-eval-step-2">Judge which comparison is better supported.</label><textarea class="util-learner-workspace__input" id="practice-109-A-eval-step-2" name="practice-109-A-eval-step-2" rows="6"></textarea></div></div></section></article>
+<article id="exemplar-material-free" class="practice-109" data-renderer="vnext" data-practice-context="standalone" data-exemplar="material-free" aria-labelledby="practice-109-title-material-free"><h1 id="practice-109-title-material-free">Response without a new material</h1><p class="practice-109-live" data-practice-109-announce aria-live="polite"></p><section class="practice-109-activity" id="activity-A-free" data-activity-id="A-free" data-journey-section="true"><h2 class="practice-109-activity-title">Use the earlier comparison</h2><div class="practice-109-response" data-practice-109-response="practice-109-A-free-step-1"><div class="util-learner-workspace util-prose-measure" data-workspace-step="1" data-workspace-capability="text_entry" data-workspace-kind="text_entry" data-workspace-id="practice-109-A-free-step-1" data-response-part-id="practice-109-A-free-step-1"><label class="util-composition-subheading util-learner-workspace__label" id="practice-109-A-free-step-1-label" for="practice-109-A-free-step-1">Use the earlier comparison.</label><textarea class="util-learner-workspace__input" id="practice-109-A-free-step-1" name="practice-109-A-free-step-1" rows="6"></textarea></div></div></section></article>
+<article id="exemplar-journey" class="practice-109" data-renderer="vnext" data-practice-context="journey" data-exemplar="journey" aria-labelledby="practice-109-title-journey"><h1 id="practice-109-title-journey">Practice in a journey</h1><p class="practice-109-duration">10 minutes</p><p class="practice-109-live" data-practice-109-announce aria-live="polite"></p><p class="practice-109-preamble" id="practice-preamble-journey" data-journey-section="true">This follows the comparison you just read.</p><section class="practice-109-activity" id="activity-A-j1" data-activity-id="A-j1" data-journey-section="true"><h2 class="practice-109-activity-title">First comparison</h2><div class="practice-109-response" data-practice-109-response="practice-109-A-j1-step-1"><div class="util-learner-workspace util-prose-measure" data-workspace-step="1" data-workspace-capability="text_entry" data-workspace-kind="text_entry" data-workspace-id="practice-109-A-j1-step-1" data-response-part-id="practice-109-A-j1-step-1"><label class="util-composition-subheading util-learner-workspace__label" id="practice-109-A-j1-step-1-label" for="practice-109-A-j1-step-1">Carry the earlier reading into this comparison.</label><textarea class="util-learner-workspace__input" id="practice-109-A-j1-step-1" name="practice-109-A-j1-step-1" rows="6"></textarea></div></div></section><section class="practice-109-activity" id="activity-A-j2" data-activity-id="A-j2" data-journey-section="true"><h2 class="practice-109-activity-title">Second comparison</h2><div class="practice-109-response" data-practice-109-response="practice-109-A-j2-step-1"><div class="util-learner-workspace util-prose-measure" data-workspace-step="1" data-workspace-capability="text_entry" data-workspace-kind="text_entry" data-workspace-id="practice-109-A-j2-step-1" data-response-part-id="practice-109-A-j2-step-1"><label class="util-composition-subheading util-learner-workspace__label" id="practice-109-A-j2-step-1-label" for="practice-109-A-j2-step-1">Make a second comparison from the same reading.</label><textarea class="util-learner-workspace__input" id="practice-109-A-j2-step-1" name="practice-109-A-j2-step-1" rows="6"></textarea></div></div></section><p class="practice-109-closure" id="practice-closure-journey" data-journey-section="true">The next component uses this comparison.</p></article>
+<article id="exemplar-standalone" class="practice-109" data-renderer="vnext" data-practice-context="standalone" data-exemplar="standalone" aria-labelledby="practice-109-title-standalone"><h1 id="practice-109-title-standalone">Standalone practice</h1><p class="practice-109-live" data-practice-109-announce aria-live="polite"></p><p class="practice-109-preamble" id="practice-preamble-standalone" data-journey-section="true">Practise reading a fitted line.</p><section class="practice-109-activity" id="activity-A-stand" data-activity-id="A-stand" data-journey-section="true"><h2 class="practice-109-activity-title">A fitted line</h2><div class="practice-109-response" data-practice-109-response="practice-109-A-stand-step-1"><div class="util-learner-workspace util-prose-measure" data-workspace-step="1" data-workspace-capability="text_entry" data-workspace-kind="text_entry" data-workspace-id="practice-109-A-stand-step-1" data-response-part-id="practice-109-A-stand-step-1"><label class="util-composition-subheading util-learner-workspace__label" id="practice-109-A-stand-step-1-label" for="practice-109-A-stand-step-1">Describe what the fitted line is doing.</label><textarea class="util-learner-workspace__input" id="practice-109-A-stand-step-1" name="practice-109-A-stand-step-1" rows="6"></textarea></div></div></section></article>
+</main>
+<script src="../../../lib/learner-renderer-vnext-browser.js?v=20261210-s109-m4"></script>
+<script>(function(){function installAssessmentRuntime(root) {
+  if (!root) return { ok: false, dispose: function () {} };
+  if (root.__prismAssessmentRuntime) return root.__prismAssessmentRuntime;
+
+  function q(scope, sel) {
+    return scope.querySelector(sel);
+  }
+  function qa(scope, sel) {
+    return Array.prototype.slice.call(scope.querySelectorAll(sel));
+  }
+  function escapeHtml(value) {
+    return String(value || "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+  function typesetMathInNode(node) {
+    if (!node || typeof window === "undefined") return;
+    var mj = window.MathJax;
+    if (!mj || typeof mj.typesetPromise !== "function") return;
+    var text = String(node.textContent || "");
+    if (!/\\\([\s\S]*?\\\)|\\\[[\s\S]*?\\\]/.test(text)) return;
+    try {
+      if (typeof mj.typesetClear === "function") mj.typesetClear([node]);
+    } catch (_) {}
+    try {
+      Promise.resolve(mj.typesetPromise([node])).catch(function () {});
+    } catch (_) {}
+  }
+  function setResult(item, html, isError) {
+    var region = q(item, "[data-assessment-result]");
+    if (!region) return;
+    region.hidden = false;
+    region.className = "util-assessment-result" + (isError ? " util-assessment-result--prompt" : "");
+    region.innerHTML = html;
+    typesetMathInNode(region);
+  }
+  function rationale(item, selected) {
+    var shared = String(item.getAttribute("data-assessment-rationale") || "").trim();
+    if (shared === "[object Object]") shared = "";
+    var rawMap = String(item.getAttribute("data-assessment-feedback-map") || "");
+    var map = {};
+    if (rawMap) {
+      try {
+        map = JSON.parse(rawMap) || {};
+      } catch (e) {
+        map = {};
+      }
+    }
+    var keys = [];
+    if (Array.isArray(selected)) keys = selected;
+    else if (selected) keys = [String(selected)];
+    var parts = [];
+    keys.forEach(function (key) {
+      var value = map[key];
+      if (typeof value === "string" && value.trim() && value.trim() !== "[object Object]") {
+        parts.push(value.trim());
+      }
+    });
+    if (!parts.length && keys.length === 1) {
+      var correctKey = String(item.getAttribute("data-assessment-correct") || "");
+      var fallback = keys[0] === correctKey ? map.correct : map.incorrect;
+      if (typeof fallback === "string" && fallback.trim() && fallback.trim() !== "[object Object]") {
+        parts.push(fallback.trim());
+      }
+    }
+    var text = parts.length ? parts.join("\n\n") : shared;
+    if (!text || text === "[object Object]") return "";
+    return '<p class="util-assessment-rationale">' + escapeHtml(text) + "</p>";
+  }
+  function notify(item) {
+    try {
+      var target = resolveRendererRoot(item) || item;
+      var event = null;
+      if (typeof CustomEvent === "function") {
+        event = new CustomEvent("prism:learner-workspace-change", {
+          bubbles: true,
+          detail: {
+            kind: "assessment_selection",
+            workspaceId: item.getAttribute("data-workspace-id") || ""
+          }
+        });
+      } else if (typeof document !== "undefined" && document.createEvent) {
+        event = document.createEvent("Event");
+        event.initEvent("prism:learner-workspace-change", true, true);
+      }
+      if (event && target && target.dispatchEvent) target.dispatchEvent(event);
+    } catch (e) {}
+  }
+  function syncExplanation(item) {
+    if (!item || !item.closest) return;
+    var unit = item.closest('[data-assessment-mode="determinate"]');
+    if (!unit) return;
+    var region = q(unit, "[data-assessment-explanation]");
+    if (!region) return;
+    var items = qa(unit, ".util-assessment-item--interactive");
+    var ready =
+      items.length > 0 &&
+      items.every(function (node) {
+        return String(node.getAttribute("data-assessment-checked") || "") === "true";
+      });
+    if (ready) {
+      region.hidden = false;
+      if (region.removeAttribute) region.removeAttribute("hidden");
+      typesetMathInNode(region);
+    } else {
+      region.hidden = true;
+      region.setAttribute("hidden", "");
+    }
+  }
+  function invalidate(item) {
+    if (!item || String(item.getAttribute("data-assessment-checked") || "") !== "true") {
+      syncExplanation(item);
+      return;
+    }
+    item.setAttribute("data-assessment-checked", "false");
+    item.removeAttribute("data-assessment-last-result");
+    var region = q(item, "[data-assessment-result]");
+    if (region) {
+      region.hidden = true;
+      region.innerHTML = "";
+    }
+    var host = item.closest ? item.closest('[data-region="assessment"]') : null;
+    if (host && host.getAttribute("data-feedback-timing") === "end_of_pack") {
+      var finish = q(host, "[data-assessment-finish]");
+      if (finish) finish.disabled = false;
+    }
+    syncExplanation(item);
+    notify(item);
+  }
+  function mark(item, result) {
+    item.setAttribute("data-assessment-checked", "true");
+    item.setAttribute("data-assessment-last-result", result);
+    notify(item);
+  }
+  function splitList(value) {
+    return String(value || "")
+      .split("|")
+      .map(function (part) {
+        return part.trim();
+      })
+      .filter(Boolean);
+  }
+  function sameSet(left, right) {
+    if (left.length !== right.length) return false;
+    var copy = right.slice();
+    var i;
+    for (i = 0; i < left.length; i += 1) {
+      var at = copy.indexOf(left[i]);
+      if (at < 0) return false;
+      copy.splice(at, 1);
+    }
+    return true;
+  }
+  function parseMap(value) {
+    var out = {};
+    splitList(value).forEach(function (pair) {
+      var cut = pair.indexOf(":");
+      if (cut < 1) return;
+      out[pair.slice(0, cut)] = pair.slice(cut + 1);
+    });
+    return out;
+  }
+  function checkSingle(item) {
+    var selected = q(item, "input[type=radio]:checked");
+    var value = selected ? String(selected.value || "") : "";
+    if (!value) {
+      setResult(item, "<p>Select an answer before checking.</p>", true);
+      item.setAttribute("data-assessment-checked", "false");
+      notify(item);
+      return;
+    }
+    var ok = value === String(item.getAttribute("data-assessment-correct") || "");
+    setResult(
+      item,
+      (ok ? "<p><strong>Correct.</strong></p>" : "<p><strong>Not quite.</strong></p>") +
+        rationale(item, value),
+      false
+    );
+    mark(item, ok ? "correct" : "incorrect");
+  }
+  function checkMultiple(item) {
+    var selected = qa(item, "input[type=checkbox]:checked").map(function (input) {
+      return String(input.value || "");
+    });
+    if (!selected.length) {
+      setResult(item, "<p>Select at least one answer before checking.</p>", true);
+      return;
+    }
+    var expected = splitList(item.getAttribute("data-assessment-correct-set"));
+    var ok = sameSet(selected, expected);
+    var message = "<p><strong>" + (ok ? "Correct." : "Not quite.") + "</strong></p>";
+    if (!ok) {
+      var missing = expected.filter(function (key) {
+        return selected.indexOf(key) < 0;
+      });
+      var extra = selected.filter(function (key) {
+        return expected.indexOf(key) < 0;
+      });
+      if (missing.length && !extra.length) message += "<p>The selection is incomplete.</p>";
+      else if (extra.length && !missing.length) {
+        message += "<p>The selection includes an option that does not belong.</p>";
+      } else {
+        message +=
+          "<p>The selection is missing a correct option and includes an option that does not belong.</p>";
+      }
+    }
+    setResult(item, message + rationale(item, selected), false);
+    mark(item, ok ? "correct" : "incorrect");
+  }
+  function checkOrder(item) {
+    var current = qa(item, "[data-assessment-element-id]").map(function (node) {
+      return String(node.getAttribute("data-assessment-element-id") || "");
+    });
+    var expected = splitList(item.getAttribute("data-assessment-correct-order"));
+    var ok = current.join("|") === expected.join("|");
+    setResult(
+      item,
+      (ok
+        ? "<p><strong>Correct.</strong></p>"
+        : "<p><strong>Not quite.</strong> That order is not the one this question asks for.</p>") +
+        rationale(item),
+      false
+    );
+    mark(item, ok ? "correct" : "incorrect");
+  }
+  function checkMap(item, selector, emptyMessage) {
+    var expected = parseMap(item.getAttribute("data-assessment-correct-map"));
+    var nodes = qa(item, selector);
+    if (!nodes.length) {
+      setResult(item, "<p>" + emptyMessage + "</p>", true);
+      return;
+    }
+    var missing = false;
+    var wrong = false;
+    nodes.forEach(function (node) {
+      var subject = String(node.getAttribute("data-assessment-subject") || "");
+      var value = String(node.value || "");
+      if (!value) missing = true;
+      else if (expected[subject] !== value) wrong = true;
+    });
+    if (missing) {
+      setResult(item, "<p>" + emptyMessage + "</p>", true);
+      return;
+    }
+    var ok = !wrong;
+    setResult(
+      item,
+      (ok ? "<p><strong>Correct.</strong></p>" : "<p><strong>Not quite.</strong></p>") + rationale(item),
+      false
+    );
+    mark(item, ok ? "correct" : "incorrect");
+  }
+  function checkItem(item) {
+    var form = String(item.getAttribute("data-assessment-form") || "single_answer_mcq");
+    if (form === "multiple_answer_mcq") checkMultiple(item);
+    else if (form === "ordering") checkOrder(item);
+    else if (form === "classification") {
+      checkMap(item, "select[data-assessment-assignment]", "Choose a category for each item before checking.");
+    } else if (form === "matching") {
+      checkMap(item, "select[data-assessment-pair]", "Choose a match for each item before checking.");
+    } else checkSingle(item);
+    syncExplanation(item);
+  }
+  function refreshOrder(list) {
+    if (!list) return;
+    var rows = qa(list, "li");
+    rows.forEach(function (li, index) {
+      var pos = q(li, "[data-assessment-position]");
+      if (pos) pos.textContent = String(index + 1);
+      var up = q(li, "[data-assessment-move=up]");
+      var down = q(li, "[data-assessment-move=down]");
+      if (up) up.disabled = index === 0;
+      if (down) down.disabled = index === rows.length - 1;
+    });
+  }
+  function moveElement(button) {
+    var li = button.closest ? button.closest("li") : null;
+    if (!li || !li.parentNode) return;
+    var direction = button.getAttribute("data-assessment-move");
+    if (direction === "up" && li.previousElementSibling && !button.disabled) {
+      li.parentNode.insertBefore(li, li.previousElementSibling);
+    }
+    if (direction === "down" && li.nextElementSibling && !button.disabled) {
+      li.parentNode.insertBefore(li.nextElementSibling, li);
+    }
+    refreshOrder(li.parentNode);
+    var item = button.closest ? button.closest(".util-assessment-item--interactive") : null;
+    if (item && String(item.getAttribute("data-assessment-checked") || "") === "true") invalidate(item);
+    else if (item) notify(item);
+  }
+  function evidenceWords(successful, checked) {
+    if (checked <= 1) {
+      return "Limited evidence: " + checked + " checked component" + (checked === 1 ? "" : "s") + ".";
+    }
+    if (successful === checked) {
+      return "Consistently successful evidence across " + checked + " checked components.";
+    }
+    if (successful === 0) {
+      return "These checked components did not yet provide successful evidence for this outcome.";
+    }
+    return "Mixed evidence across " + checked + " checked components.";
+  }
+  function evidenceBar(label, successful, checked) {
+    var pct = checked ? Math.round((100 * successful) / checked) : 0;
+    var words = evidenceWords(successful, checked);
+    var count = successful + " of " + checked + " successful";
+    return (
+      '<div class="util-evidence-row"><p class="util-evidence-statement">' +
+      escapeHtml(label) +
+      '</p><div class="util-evidence-bar" role="img" aria-label="' +
+      escapeHtml(count + " " + words) +
+      '"><span style="width:' +
+      pct +
+      '%"></span></div><p class="util-evidence-count">' +
+      escapeHtml(count) +
+      '</p><p class="util-evidence-note">' +
+      escapeHtml(words) +
+      "</p></div>"
+    );
+  }
+  function finishAssessment(section) {
+    qa(section, ".util-assessment-item--interactive").forEach(function (item) {
+      var form = String(item.getAttribute("data-assessment-form") || "single_answer_mcq");
+      var ready = true;
+      if (form === "multiple_answer_mcq") ready = qa(item, "input[type=checkbox]:checked").length > 0;
+      else if (form === "ordering") ready = true;
+      else if (form === "classification") {
+        ready = qa(item, "select[data-assessment-assignment]").every(function (node) {
+          return !!node.value;
+        });
+      } else if (form === "matching") {
+        ready = qa(item, "select[data-assessment-pair]").every(function (node) {
+          return !!node.value;
+        });
+      } else ready = !!q(item, "input[type=radio]:checked");
+      if (ready) checkItem(item);
+    });
+    summarise(section);
+    var button = q(section, "[data-assessment-finish]");
+    if (button) button.disabled = true;
+  }
+  function summarise(section) {
+    var region = q(section, "[data-assessment-summary]");
+    if (!region) return;
+    var index = {};
+    try {
+      index = JSON.parse(section.getAttribute("data-assessment-outcome-index") || "{}");
+    } catch (e) {
+      index = {};
+    }
+    var buckets = {};
+    function bucket(id) {
+      if (!buckets[id]) buckets[id] = { correct: 0, incorrect: 0, named: "" };
+      return buckets[id];
+    }
+    var items = qa(section, ".util-assessment-item--interactive");
+    items.forEach(function (item) {
+      var result = String(item.getAttribute("data-assessment-last-result") || "");
+      var ids = splitList(item.getAttribute("data-assessment-outcomes"));
+      if (!result) return;
+      ids.forEach(function (id) {
+        var row = bucket(id);
+        var label = String(index[id] || "").trim();
+        if (label && label !== id) row.named = label;
+        if (result === "correct") row.correct += 1;
+        else row.incorrect += 1;
+      });
+    });
+    var namedRows = [];
+    Object.keys(buckets).forEach(function (id) {
+      var row = buckets[id];
+      var checked = row.correct + row.incorrect;
+      if (!row.named || !checked) return;
+      namedRows.push({ label: row.named, successful: row.correct, checked: checked });
+    });
+    var intent = String(section.getAttribute("data-assessment-intent") || "formative_check");
+    var htmlOut = "";
+    if (!namedRows.length) {
+      htmlOut =
+        "<p>Checked responses cannot be named from the learning-outcome statements, so this summary does not distinguish areas.</p>";
+    } else {
+      if (intent === "pretest_diagnostic") {
+        htmlOut +=
+          "<p><strong>Advisory recommendation.</strong> This does not change what you can study, and it does not certify what you know.</p>";
+      }
+      namedRows.forEach(function (row) {
+        htmlOut += evidenceBar(row.label, row.successful, row.checked);
+      });
+    }
+    region.hidden = false;
+    region.innerHTML = htmlOut;
+    typesetMathInNode(region);
+  }
+
+  function eventInScope(event) {
+    var target = event && event.target;
+    if (!target) return false;
+    if (root === target) return true;
+    if (root.nodeType === 9) return true;
+    if (typeof document !== "undefined" && root === document) return true;
+    if (typeof root.contains === "function") return root.contains(target);
+    return true;
+  }
+
+  function onClick(event) {
+    if (!eventInScope(event)) return;
+    var move =
+      event.target && event.target.closest ? event.target.closest("[data-assessment-move]") : null;
+    if (move) {
+      event.preventDefault();
+      if (!move.disabled) moveElement(move);
+      return;
+    }
+    var finish =
+      event.target && event.target.closest ? event.target.closest("[data-assessment-finish]") : null;
+    if (finish) {
+      event.preventDefault();
+      var finished = finish.closest('[data-region="assessment"]');
+      if (finished) finishAssessment(finished);
+      return;
+    }
+    var openReview =
+      event.target && event.target.closest
+        ? event.target.closest("[data-assessment-open-review]")
+        : null;
+    if (openReview) {
+      event.preventDefault();
+      var article = openReview.closest('[data-assessment-mode="constructed"]');
+      var review = article ? q(article, "[data-assessment-review-region]") : null;
+      if (review) {
+        var alreadyOpen =
+          openReview.getAttribute("aria-expanded") === "true" || review.hidden === false;
+        if (!alreadyOpen) {
+          var primaryResponse = null;
+          var responseWorkspaces = qa(
+            article,
+            '[data-workspace-kind="text_entry"][data-assessment-judgement="none"]'
+          );
+          for (var wi = 0; wi < responseWorkspaces.length; wi++) {
+            if (
+              responseWorkspaces[wi].closest &&
+              responseWorkspaces[wi].closest("[data-assessment-review-region]")
+            ) {
+              continue;
+            }
+            primaryResponse = q(responseWorkspaces[wi], "textarea.util-learner-workspace__input");
+            if (primaryResponse) break;
+          }
+          var hasAttempt = !!(primaryResponse && String(primaryResponse.value || "").trim());
+          if (!hasAttempt) {
+            var confirmHost =
+              typeof window !== "undefined"
+                ? window
+                : typeof globalThis !== "undefined"
+                  ? globalThis
+                  : null;
+            var confirmed =
+              confirmHost && typeof confirmHost.confirm === "function"
+                ? confirmHost.confirm(
+                    "You haven't written a response yet. The review guidance may reveal information you could otherwise work out independently. You can try the task first, or open the guidance now if you'd prefer to use it to help you learn.\n\nOpen the review guidance?"
+                  )
+                : false;
+            if (!confirmed) return;
+          }
+        }
+        review.hidden = false;
+        if (review.removeAttribute) review.removeAttribute("hidden");
+        openReview.setAttribute("aria-expanded", "true");
+        var status = q(review, "[data-assessment-review-status]");
+        if (status) {
+          status.textContent =
+            "Self-review guidance is available. Your written response is not marked.";
+        }
+        try {
+          if (review.focus) review.focus();
+        } catch (err) {}
+      }
+      return;
+    }
+    var reviewSummary =
+      event.target && event.target.closest ? event.target.closest("[data-assessment-review]") : null;
+    if (reviewSummary) {
+      var section = reviewSummary.closest('[data-region="assessment"]');
+      if (section) summarise(section);
+      return;
+    }
+    var btn =
+      event.target && event.target.closest ? event.target.closest("[data-assessment-check]") : null;
+    if (!btn) return;
+    var item = btn.closest(".util-assessment-item--interactive");
+    if (!item) return;
+    var host = item.closest('[data-region="assessment"]');
+    if (host && host.getAttribute("data-feedback-timing") === "end_of_pack") return;
+    event.preventDefault();
+    checkItem(item);
+  }
+
+  function onChange(event) {
+    if (!eventInScope(event)) return;
+    var target = event.target;
+    if (!target || !target.closest || !target.matches) return;
+    var watched =
+      target.matches('input[type="radio"][data-assessment-option]') ||
+      target.matches('input[type="checkbox"][data-assessment-option]') ||
+      target.matches("select[data-assessment-assignment]") ||
+      target.matches("select[data-assessment-pair]");
+    if (!watched) return;
+    var changed = target.closest(".util-assessment-item--interactive");
+    if (changed) invalidate(changed);
+  }
+
+  qa(root, "[data-assessment-order]").forEach(refreshOrder);
+  function rehydrateChecked() {
+    qa(root, '.util-assessment-item--interactive[data-assessment-checked="true"]').forEach(checkItem);
+  }
+  root.addEventListener("click", onClick);
+  root.addEventListener("change", onChange);
+  root.addEventListener("prism:learner-draft-restored", rehydrateChecked);
+  rehydrateChecked();
+
+  function dispose() {
+    if (!root.__prismAssessmentRuntime) return;
+    if (typeof root.removeEventListener === "function") {
+      root.removeEventListener("click", onClick);
+      root.removeEventListener("change", onChange);
+      root.removeEventListener("prism:learner-draft-restored", rehydrateChecked);
+    }
+    delete root.__prismAssessmentRuntime;
+  }
+
+  var api = { ok: true, dispose: dispose };
+  root.__prismAssessmentRuntime = api;
+  return api;
+}function disposeAssessmentRuntime(root) {
+  if (root && root.__prismAssessmentRuntime && typeof root.__prismAssessmentRuntime.dispose === "function") {
+    root.__prismAssessmentRuntime.dispose();
+  }
+}function resolveRendererRoot(node) {
+  if (!node || !node.closest) return null;
+  return (
+    node.closest('[data-renderer="vnext"]') ||
+    node.closest("main.util-learner-renderer-vnext") ||
+    null
+  );
+}function boot(){var roots=document.querySelectorAll('[data-renderer="vnext"]');if(roots&&roots.length){Array.prototype.forEach.call(roots,function(root){installAssessmentRuntime(root);});return;}installAssessmentRuntime(document);}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();})();</script>
+<script>(function(){function boot(){var api=window.PRISM_LEARNER_RENDERER_VNEXT;var main=document.querySelector('main.util-learner-renderer-vnext[data-persistence-page-key]');if(api&&main&&typeof api.initializeLearnerDraftPersistence==='function'){api.initializeLearnerDraftPersistence(main);}}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();})();</script>
+<script>(function installPracticeDisclosure(root) {
+  var scope = root && root.querySelectorAll ? root : document;
+  if (!scope || scope.__prismPracticeDisclosure) {
+    return scope && scope.__prismPracticeDisclosure
+      ? scope.__prismPracticeDisclosure
+      : { ok: false, dispose: function () {} };
+  }
+  function nodes(selector) {
+    return Array.prototype.slice.call(scope.querySelectorAll(selector));
+  }
+  function responseFor(id) {
+    var found = null;
+    nodes("[data-practice-109-response]").forEach(function (node) {
+      if (!found && node.getAttribute("data-practice-109-response") === id) found = node;
+    });
+    return found;
+  }
+  function committed(node) {
+    if (!node) return false;
+    if (node.getAttribute("data-practice-109-committed") === "true") return true;
+    var workspace = node.querySelector("[data-workspace-id]");
+    if (workspace && workspace.getAttribute("data-practice-109-committed") === "true") return true;
+    if (node.querySelector('[data-assessment-checked="true"]')) return true;
+    return false;
+  }
+  function announce(block) {
+    var article = block && block.closest ? block.closest("article.practice-109") : null;
+    var live = (article || scope).querySelector("[data-practice-109-announce]");
+    if (!live) return;
+    live.textContent = "";
+    live.textContent = "Further material is now available.";
+  }
+  function sync() {
+    nodes("[data-practice-109-release]").forEach(function (block) {
+      var wasHidden = block.hasAttribute("hidden");
+      var id = block.getAttribute("data-practice-109-release") || "";
+      var open = committed(responseFor(id));
+      if (open) {
+        block.removeAttribute("hidden");
+        if (wasHidden) announce(block);
+      } else {
+        block.setAttribute("hidden", "");
+      }
+    });
+  }
+  function notifyWorkspace(workspace) {
+    if (!workspace || !workspace.dispatchEvent) return;
+    try {
+      workspace.dispatchEvent(new CustomEvent("prism:learner-workspace-change", { bubbles: true }));
+    } catch (_err) {
+      var event = document.createEvent("Event");
+      event.initEvent("prism:learner-workspace-change", true, true);
+      workspace.dispatchEvent(event);
+    }
+  }
+  function onClick(event) {
+    var target = event.target;
+    var button = target && target.closest ? target.closest("[data-practice-109-commit]") : null;
+    if (button && scope.contains(button)) {
+      var surface = button.closest("[data-practice-109-response]");
+      var field = surface && surface.querySelector("textarea");
+      var workspace = surface && surface.querySelector("[data-workspace-id]");
+      if (surface && field && String(field.value || "").trim()) {
+        surface.setAttribute("data-practice-109-committed", "true");
+        if (workspace) {
+          workspace.setAttribute("data-practice-109-committed", "true");
+          notifyWorkspace(workspace);
+        }
+      }
+    }
+    setTimeout(sync, 0);
+  }
+  scope.addEventListener("click", onClick);
+  scope.addEventListener("prism:learner-draft-restored", sync);
+  scope.addEventListener("prism:learner-draft-saved", sync);
+  sync();
+  var api = {
+    ok: true,
+    sync: sync,
+    dispose: function () {
+      if (!scope.__prismPracticeDisclosure) return;
+      scope.removeEventListener("click", onClick);
+      scope.removeEventListener("prism:learner-draft-restored", sync);
+      scope.removeEventListener("prism:learner-draft-saved", sync);
+      delete scope.__prismPracticeDisclosure;
+    }
+  };
+  scope.__prismPracticeDisclosure = api;
+  return api;
+})(document);</script>
+</body>
+</html>

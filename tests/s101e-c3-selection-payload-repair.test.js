@@ -9,7 +9,6 @@ const assert = require("node:assert/strict");
 
 const gamEnrich = require("../lib/page-gam-enrich.js");
 const gamContract = require("../lib/ld-gam-page-enrich-contract.js");
-const practiceContracts = require("../lib/ld-practice-presentation-contracts.js");
 const selectionContract = require("../lib/selection-material-contract.js");
 const normalizeSelection =
   require("../lib/learner-renderer-vnext/normalize-selection.js").normalizeSelectionSemantics;
@@ -238,22 +237,21 @@ test("101E C3 fixtures: repaired materials render native radios, check, and draf
   const repaired = selectionContract.repairPageSelectionMaterials(broken);
   assert.equal(repaired.ok, true);
 
-  const packaged = renderLearnerPageHtml(repaired.page, { includeRuntimeScripts: true });
-  assert.equal(packaged.error, null, packaged.error);
-  assert.ok(packaged.html);
-  assert.doesNotMatch(packaged.html, /data-selection-invalid/);
-  assert.doesNotMatch(packaged.html, /Selection form must be/);
-  assert.ok((packaged.html.match(/data-practice-selection="true"/g) || []).length >= 5);
-  assert.ok((packaged.html.match(/type="radio"/g) || []).length >= 14);
-  assert.match(packaged.html, /data-assessment-check/);
-  assert.equal(typeof assessmentRuntime, "object");
-  assert.equal(typeof draftAdapters.serializeWorkspaceState, "function");
-
+  // Shared selection markup capability: repaired materials render through the
+  // material/composer path. Live Practice publication requires study flow and
+  // is covered by s109-m4-final-checks.
   const built = buildPageModel(repaired.page);
   assert.equal(built.ok, true);
   const html = renderPage(built.model, { includeRuntimeScripts: true });
+  assert.doesNotMatch(html, /data-selection-invalid/);
+  assert.doesNotMatch(html, /Selection form must be/);
+  assert.ok((html.match(/data-practice-selection="true"/g) || []).length >= 5);
+  assert.ok((html.match(/type="radio"/g) || []).length >= 14);
+  assert.match(html, /data-assessment-check/);
   assert.match(html, /Justified by the stated evidence/);
   assert.match(html, /Neither/);
+  assert.equal(typeof assessmentRuntime, "object");
+  assert.equal(typeof draftAdapters.serializeWorkspaceState, "function");
 });
 
 test("101E contracts: GAM + Practice forbid markdown-only selection encoding", () => {
@@ -266,9 +264,9 @@ test("101E contracts: GAM + Practice forbid markdown-only selection encoding", (
   assert.match(shape, /"form": "single_select"/);
   assert.match(shape, /without a sibling selection object/);
 
-  const practiceGam = practiceContracts.buildPracticePresentationContractBlock("gam");
-  assert.match(practiceGam, /FORBIDDEN for selection/);
-  assert.match(practiceGam, /GAM-SEL-01/);
+  const practiceGam = require("../lib/practice-sibling-prompts.js").buildGenerateActivityMaterialsPrompt();
+  assert.match(practiceGam, /Selection materials require a sibling selection object/);
+  assert.match(practiceGam, /Do not encode the form, the options, or the correct key only in Markdown/);
 });
 
 test("101E structured selection still validates at GAM", () => {

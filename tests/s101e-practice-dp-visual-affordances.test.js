@@ -13,7 +13,6 @@ const path = require("node:path");
 const fs = require("node:fs");
 
 const { loadPrismAppJsTestApi, DEFAULT_LIBS } = require("./prism-vm-lib-bootstrap.js");
-const practiceContracts = require("../lib/ld-practice-presentation-contracts.js");
 const s38 = require("../lib/sprint38-visual-affordances.js");
 const vpc = require("../lib/visual-planning-contract.js");
 const workspace = require("../lib/utilities-visual-jobs-workspace.js");
@@ -176,16 +175,15 @@ function validSkip() {
   };
 }
 
-test("101E: Practice presentation contract points at shared Sprint 38 VA + forbids invented slots", () => {
-  const block = practiceContracts.buildPracticePresentationContractBlock();
-  assert.match(block, /Sprint 38 visual-affordance authoring contract/i);
-  assert.match(block, /materials-entry/);
+test("101E: Practice Design Page sibling points at shared VA contract and forbids invented slots", () => {
+  const block = require("../lib/practice-sibling-prompts.js").buildDesignPagePrompt();
+  assert.match(block, /shared visual-affordance contract/i);
   assert.match(block, /Never invent slots such as materials-after-feedback/i);
-  assert.match(block, /Purpose-driven page_synthesis furniture/i);
-  assert.match(block, /page_synthesis: \{\} or partial omissions are valid/i);
-  const shape = practiceContracts.buildCanonicalPracticeDesignPageShapeSnippet();
-  assert.match(shape, /visual_affordance_schema_version": "38.4"/);
-  assert.match(shape, /"visual_affordances": \[\]/);
+  assert.match(block, /page_synthesis may contain only preamble and closure/i);
+  assert.match(block, /visual_affordance_schema_version "38.4"/);
+  assert.match(block, /visual_affordances \[\]/);
+  assert.match(block, /region preamble|page_synthesis\.preamble/);
+  assert.match(block, /Do not use region knowledge_summary/);
 });
 
 test("101E: Practice Design Page runtime augmentation includes Sprint 38 VA authoring contract", () => {
@@ -197,7 +195,10 @@ test("101E: Practice Design Page runtime augmentation includes Sprint 38 VA auth
     {}
   );
 
-  assert.match(augmented, /LD-PRACTICE-PRESENTATION-CONTRACTS \(auto-applied\)/i);
+  assert.doesNotMatch(augmented, /LD-PRACTICE-PRESENTATION-CONTRACTS \(auto-applied\)/i);
+  assert.match(augmented, /## Role and purpose/);
+  assert.match(augmented, /optional preamble/);
+  assert.match(augmented, /Do not author overview, learning_purpose, knowledge_summary/);
   assert.match(augmented, /Sprint 38 visual affordance authoring contract \(auto-applied\):/i);
   assert.match(augmented, /visual_affordance_schema_version/i);
   assert.match(augmented, /activities_visual_review/i);
@@ -235,8 +236,9 @@ test("101E: Practice Design Page runtime augmentation includes Sprint 38 VA auth
 
   assert.doesNotMatch(augmented, /LD-DESIGN-PAGE-PARTIAL-CONTRACT \(auto-applied\)/i);
   assert.doesNotMatch(augmented, /page_synthesis\.knowledge_summary is mandatory/i);
-  assert.match(augmented, /Purpose-driven page_synthesis furniture/i);
-  assert.match(augmented, /page_synthesis: \{\} or partial omissions are valid/i);
+  assert.doesNotMatch(augmented, /Purpose-driven page_synthesis furniture/i);
+  assert.match(augmented, /region preamble|page_synthesis\.preamble/);
+  assert.match(augmented, /Do not use region knowledge_summary/);
 });
 
 test("101E: Practice non-Design-Page steps do not receive Sprint 38 VA contract", () => {
@@ -252,7 +254,8 @@ test("101E: Practice non-Design-Page steps do not receive Sprint 38 VA contract"
     {}
   );
   assert.doesNotMatch(gam, /Sprint 38 visual affordance authoring contract \(auto-applied\):/i);
-  assert.match(gam, /LD-PRACTICE-PRESENTATION-CONTRACTS \(auto-applied\)/i);
+  assert.match(gam, /Practice local instructional design/);
+  assert.doesNotMatch(gam, /LD-PRACTICE-PRESENTATION-CONTRACTS \(auto-applied\)/i);
 });
 
 test("101E: Interactive Design Page still receives Sprint 38 VA contract", () => {
@@ -382,11 +385,10 @@ test("101E: Design Page Sprint 38 prompt requires region on page-scope skip/defe
     /Example page-scope Knowledge Summary skip[\s\S]*"region":"knowledge_summary"/i
   );
 
-  const practiceBlock = practiceContracts.buildPracticePresentationContractBlock("design_page");
-  assert.match(
-    practiceBlock,
-    /Page-scoped rows[\s\S]*region "knowledge_summary"/i
-  );
+  const practiceBlock = require("../lib/practice-sibling-prompts.js").buildDesignPagePrompt();
+  assert.match(practiceBlock, /region preamble|page_synthesis\.preamble/);
+  assert.match(practiceBlock, /region closure|page_synthesis\.closure/);
+  assert.match(practiceBlock, /Do not use region knowledge_summary/);
 });
 
 test("101E: live-failure shapes fail capture and VPC; invented slot rejected", () => {
@@ -603,18 +605,17 @@ test("101E / 104M3: Practice Design Page prompt requires editorial_opening_image
     practiceDesignPageWf(),
     {}
   );
-  assert.match(augmented, /LD-PRACTICE-PRESENTATION-CONTRACTS \(auto-applied\)/i);
-  assert.match(augmented, /editorial_opening_image: REQUIRED/i);
-  assert.match(augmented, /Do not use decision "skip"/i);
-  assert.match(augmented, /Purpose-driven page_synthesis furniture: every page_synthesis element/i);
+  assert.doesNotMatch(augmented, /LD-PRACTICE-PRESENTATION-CONTRACTS \(auto-applied\)/i);
+  assert.match(augmented, /editorial_opening_image is required/i);
+  assert.match(augmented, /Do not use decision skip/i);
+  assert.match(augmented, /Do not author overview, learning_purpose, knowledge_summary/i);
   assert.doesNotMatch(augmented, /editorial_opening_image: optional and purpose-driven/i);
 
-  const block = practiceContracts.buildPracticePresentationContractBlock("design_page");
-  assert.match(block, /editorial_opening_image: REQUIRED/i);
+  const block = require("../lib/practice-sibling-prompts.js").buildDesignPagePrompt();
+  assert.match(block, /editorial_opening_image is required/i);
   assert.doesNotMatch(block, /editorial_opening_image: optional and purpose-driven/i);
-  const shape = practiceContracts.buildCanonicalPracticeDesignPageShapeSnippet();
-  assert.match(shape, /"page_synthesis": \{\}/);
-  assert.match(shape, /"editorial_opening_image": \{ "decision": "generate"/);
+  assert.match(block, /page_synthesis may contain only preamble and closure/i);
+  assert.match(block, /decision generate/);
 
   const wf = Object.assign({ id: "wf-practice-editorial-copy", steps: [designPageStep()] }, practiceDesignPageWf());
   wf.steps[0] = Object.assign({}, designPageStep(), {
@@ -630,6 +631,6 @@ test("101E / 104M3: Practice Design Page prompt requires editorial_opening_image
   );
   assert.match(instr, /Always emit decision "generate"/i);
   assert.match(instr, /Do not use decision "skip" and do not omit editorial_opening_image/i);
-  assert.match(instr, /Purpose-driven page_synthesis \(Practice\)/i);
+  assert.match(instr, /Do not author overview, learning_purpose, knowledge_summary, study_tips, or closing_paragraph/i);
   assert.doesNotMatch(instr, /Purpose-driven editorial_opening_image \(Practice\): optional/i);
 });

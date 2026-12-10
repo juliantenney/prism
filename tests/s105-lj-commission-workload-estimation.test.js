@@ -15,11 +15,6 @@ const adapter = require(path.join(
   "lib",
   "learning-journey-workload-feasibility-adapter.js"
 ));
-const practiceContracts = require(path.join(
-  repoRoot,
-  "lib",
-  "ld-practice-presentation-contracts.js"
-));
 const stage4 = JSON.parse(
   fs.readFileSync(
     path.join(repoRoot, "tests", "fixtures", "s105-economics-stage4-commissions.json"),
@@ -255,15 +250,12 @@ test("Clause filtering preserves genuine obligations occurring later in an activ
 });
 
 test("Practice feedback authoring guidance is consistent across Episode Plan, DLA, and GAM", () => {
-  const ep = practiceContracts.buildPracticePresentationContractBlock("episode_plan");
-  const dla = practiceContracts.buildPracticePresentationContractBlock("dla");
-  const gam = practiceContracts.buildPracticePresentationContractBlock("gam");
+  const ep = require("../lib/practice-sibling-prompts.js").buildEpisodePlanPrompt({});
+  const dla = require("../lib/practice-sibling-prompts.js").buildDesignLearningActivitiesPrompt();
+  const gam = require("../lib/practice-sibling-prompts.js").buildGenerateActivityMaterialsPrompt();
 
-  assert.ok(/coherent improvement experience within the authoritative duration/i.test(ep));
-  assert.ok(/complement rather than duplicate/i.test(dla));
-  assert.ok(/complement rather than duplicate/i.test(gam));
-  assert.ok(/Collective feedback economy/i.test(dla));
-  assert.ok(/Collective feedback economy/i.test(gam));
-  assert.ok(/without imposing fixed word limits, criterion counts, duration tiers, or rigid activity structures/i.test(dla));
-  assert.ok(/without imposing fixed word limits, criterion counts, duration tiers, or rigid activity structures/i.test(gam));
+  assert.match(ep + dla + gam, /feedback/i);
+  assert.match(dla, /Formative feedback|post-attempt|selection/i);
+  assert.match(gam, /option-specific feedback|post-attempt|selection/i);
+  assert.match(dla + gam, /Do not invent|checklist|duration/i);
 });

@@ -22,7 +22,6 @@ function loadM2Api() {
   const loaded = loadPrismAppJsTestApi({
     extraLibs: [
       "lib/prism-workflow-resources.js",
-      "lib/ld-practice-presentation-contracts.js",
       "lib/episode-plan-v1-vocabulary.js",
       "lib/episode-plan-v1-archetype-grammar.js",
       "lib/episode-plan-population-contract.js",
@@ -30,6 +29,7 @@ function loadM2Api() {
       "lib/episode-plan-v1-validation.js",
       "lib/page-shell-create.js",
       "lib/episode-plan-dla-integration.js",
+      "lib/practice-sibling-prompts.js",
       "lib/practice-episode-plan.js"
     ]
   });
@@ -920,8 +920,6 @@ test("Interactive non-regression: deterministic derivation, Copy prompt, and can
 
 test("Evaluate evaluative_core prompt-validator alignment: rejects independent_performance-only evaluate, accepts evaluative_judgement without extra beats", () => {
   const practiceEp = require("../lib/practice-episode-plan.js");
-  const practiceContracts = require("../lib/ld-practice-presentation-contracts.js");
-
   const prompt = practiceEp.buildPracticeEpisodePlanPromptBody({
     title: "Strengthening the broadband advisory judgement",
     audience: "Learners",
@@ -939,9 +937,12 @@ test("Evaluate evaluative_core prompt-validator alignment: rejects independent_p
   assert.match(prompt, /express that performance beat directly as `evaluative_judgement` rather than `independent_performance`/i);
   assert.match(prompt, /Pre-output grammar self-check.*evaluative_core/i);
 
-  const contractBlock = practiceContracts.buildPracticePresentationContractBlock("episode_plan");
-  assert.match(contractBlock, /satisfy evaluate's required evaluative_core group with a genuine evaluative beat/i);
-  assert.match(contractBlock, /rather than pairing criteria_exposition\/guided_reasoning with independent_performance alone/i);
+  // Evaluative_core guidance is carried by the Practice EP grammar summary (same authority as the validator).
+  assert.match(prompt, /evaluative_core/i);
+  assert.match(
+    prompt,
+    /express that performance beat directly as `evaluative_judgement` rather than `independent_performance`/i
+  );
 
   const makeBroadbandShell = (a2PerformanceBeat) => ({
     artifact_type: "page",

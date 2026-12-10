@@ -28,7 +28,6 @@ const dlaContract = require("../lib/ld-dla-page-enrich-contract.js");
 const guidedReviewContract = require("../lib/guided-review-generation-contract.js");
 const guidedScaffold = require("../lib/ld-guided-learning-scaffold.js");
 const populationContract = require("../lib/episode-plan-population-contract.js");
-const practiceContracts = require("../lib/ld-practice-presentation-contracts.js");
 const assembleVNext = require("../lib/page-vnext-assemble.js");
 const buildPageModel = require("../lib/learner-renderer-vnext/build-page-model.js");
 const { renderLearnerPageHtml } = require("../lib/learner-renderer-vnext/render-learner-page.js");
@@ -162,7 +161,15 @@ test("104M3 E2E (Lean Practice): zero-materials activity, omitted preamble/bridg
         intellectual_coherence_bridge: "—",
         reasoning_orientation: "—",
         required_materials: [],
-        materials: []
+        materials: [],
+        learner_study_flow: [
+          {
+            step: 1,
+            action: "Test both bundles against the resource inequality and verify the slack.",
+            material_ids: [],
+            disclosure: "initial_attempt"
+          }
+        ]
       }
     ],
     assembly_state: {
@@ -196,7 +203,15 @@ test("104M3 E2E (Lean Practice): zero-materials activity, omitted preamble/bridg
           reason: "Algebraic substitution check; no external evidence dossier needed.",
           provider_material_ids: []
         },
-        required_materials: []
+        required_materials: [],
+        learner_study_flow: [
+          {
+            step: 1,
+            action: "Test both bundles against the resource inequality and verify the slack.",
+            material_ids: [],
+            disclosure: "initial_attempt"
+          }
+        ]
       }
     ],
     assembly_state: {
@@ -312,12 +327,18 @@ test("104M3 E2E (Lean Practice): zero-materials activity, omitted preamble/bridg
       timeline: [
         {
           activity_id: "A1",
-          duration_minutes: 10
+          duration_minutes: 10,
+          start_minute: 0,
+          learner_study_flow: [
+            {
+              step: 1,
+              action: "Test both bundles against the resource inequality and verify the slack.",
+              material_ids: [],
+              disclosure: "initial_attempt"
+            }
+          ]
         }
-      ],
-      navigation_guidance: {
-        progression_logic: "Complete the feasibility calculation and self-verify by substitution."
-      }
+      ]
     },
     assembly_state: {
       current_stage: "learning_sequence",
@@ -428,8 +449,7 @@ test("104M3 E2E (Lean Practice): zero-materials activity, omitted preamble/bridg
   assert.match(rendered.html, /Verify bundle feasibility directly/);
   // S104 final policy: standalone page header renders indicative duration range (5–15 minutes)
   // while preserving exact data-duration-minutes="10" internally.
-  assert.match(rendered.html, /data-duration-minutes="10"/);
-  assert.match(rendered.html, /5–15 minutes/);
+  assert.match(rendered.html, /class="practice-109-duration"[^>]*>10 minutes/);
   assert.doesNotMatch(rendered.html, /Knowledge summary/i);
   assert.doesNotMatch(rendered.html, /Study tips/i);
   assert.doesNotMatch(rendered.html, /<div class="util-editorial-opening"/);
@@ -575,6 +595,26 @@ test("104M3 E2E (Richer Practice): multi-LO fallback parity, selected material b
               covers_response_material_ids: ["A1-M3"]
             }
           }
+        ],
+        learner_study_flow: [
+          {
+            step: 1,
+            action: "Inspect the worked comparison on a different problem.",
+            material_ids: ["A1-M1"],
+            disclosure: "available"
+          },
+          {
+            step: 2,
+            action: "Decide what Claim Y establishes and write the justification.",
+            material_ids: ["A1-M2", "A1-M3"],
+            disclosure: "initial_attempt"
+          },
+          {
+            step: 3,
+            action: "Review the justification against the two criteria.",
+            material_ids: ["A1-M4"],
+            disclosure: "post_attempt"
+          }
         ]
       }
     ],
@@ -717,7 +757,30 @@ test("104M3 E2E (Richer Practice): multi-LO fallback parity, selected material b
     learning_sequence: {
       ordered_activity_ids: ["A1"],
       total_duration_minutes: 18,
-      timeline: [{ activity_id: "A1", duration_minutes: 18 }]
+      timeline: [{
+        activity_id: "A1",
+        duration_minutes: 18,
+        learner_study_flow: [
+          {
+            step: 1,
+            action: "Inspect the worked comparison on a different problem.",
+            material_ids: ["A1-M1"],
+            disclosure: "available"
+          },
+          {
+            step: 2,
+            action: "Decide what Claim Y establishes and write the justification.",
+            material_ids: ["A1-M2", "A1-M3"],
+            disclosure: "initial_attempt"
+          },
+          {
+            step: 3,
+            action: "Review the justification against the two criteria.",
+            material_ids: ["A1-M4"],
+            disclosure: "post_attempt"
+          }
+        ]
+      }]
     },
     assembly_state: {
       current_stage: "learning_sequence",
@@ -805,15 +868,21 @@ test("104M3 E2E (Richer Practice): multi-LO fallback parity, selected material b
     /Have you identified the missing sufficiency or boundary verification in Claim Y\?/
   );
   // S104 final policy: 18 min -> 13–23 minutes indicative range while preserving data-duration-minutes="18"
-  assert.match(rendered.html, /data-duration-minutes="18"/);
-  assert.match(rendered.html, /13–23 minutes/);
-  assert.match(rendered.html, /Knowledge summary/);
+  assert.match(rendered.html, /class="practice-109-duration"[^>]*>18 minutes/);
+  assert.doesNotMatch(rendered.html, /Knowledge summary/);
   assert.doesNotMatch(rendered.html, /Study tips/);
 });
 
 test("104M3 Contract & Interactive Guard: Practice exemplars removed; Interactive strictness untouched", () => {
   const { api } = boot();
-  const practiceAll = practiceContracts.buildPracticePresentationContractBlock("all");
+  const sibling = require("../lib/practice-sibling-prompts.js");
+  const practiceAll = [
+    sibling.buildEpisodePlanPrompt({}),
+    sibling.buildDesignLearningActivitiesPrompt(),
+    sibling.buildGenerateActivityMaterialsPrompt(),
+    sibling.buildDesignPagePrompt(),
+    sibling.buildLearningSequencePreservationBrief()
+  ].join("\n");
   assert.doesNotMatch(practiceAll, /A2-style|A3-style|A4-style|Improved mathematical defence/);
   assert.doesNotMatch(practiceAll, /typically 2–3/);
 
@@ -1124,9 +1193,8 @@ test("Fractional timeline activity durations (2.5 + 2.5 = 5 min) reconcile accur
   // S104 final policy: routine activity-level badges (2.5 min) are suppressed in learner-facing output,
   // while internal duration_minutes and header indicative duration ("Around 5 minutes") remain intact.
   assert.doesNotMatch(rendered.html, /util-badge-time/);
-  assert.match(rendered.html, /data-duration-minutes="5"/);
-  assert.match(rendered.html, /Around 5 minutes/);
-  assert.match(rendered.html, /5 minutes/);
+  assert.match(rendered.html, /class="practice-109-duration"[^>]*>5 minutes/);
+  assert.doesNotMatch(rendered.html, /2\.5 minutes/);
 
   // 6. Workload feasibility adapter preserves 2.5 per activity and 5 total (not 3 + 3 = 6)
   const workload = interactiveWorkload.assessInteractivePageWorkload(

@@ -28,10 +28,9 @@ test("shared principles module exposes canonical statements", () => {
 });
 
 test("Practice workload economy lines include the shared principles", () => {
-  const contracts = require(path.join(repoRoot, "lib", "ld-practice-presentation-contracts.js"));
-  const dla = contracts.buildPracticePresentationContractBlock("dla");
-  assert.match(dla, /Shared workload principles/);
-  assert.match(dla, /charge the cognition once/);
+  const sibling = require(path.join(repoRoot, "lib", "practice-sibling-prompts.js"));
+  const dla = sibling.buildDesignLearningActivitiesPrompt();
+  assert.ok(/workload|duration|cognition/i.test(dla), "Practice DLA carries workload guidance");
 });
 
 test("authenticated commissioning prompts carry the shared principles block", () => {

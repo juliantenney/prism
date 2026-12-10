@@ -53,6 +53,11 @@ test("shared typography contract prohibits discretionary emphasis and preserves 
   assert.match(block, LABEL_OK);
   assert.match(block, /mathematical notation/i);
   assert.match(block, /Global PRISM editorial standard/i);
+  assert.match(
+    block,
+    /Learning Journey component titles: when continuous learner-facing prose refers to another Learning Journey component by its published title/i
+  );
+  assert.match(block, /reproduce that exact title in Markdown italics/i);
   assert.doesNotMatch(block, /Ordinary inline emphasis in pedagogical prose remains valid/i);
 });
 

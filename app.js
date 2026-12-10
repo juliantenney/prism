@@ -6868,7 +6868,7 @@
     } else if (isPracticeBf) {
       lines.push(
         "",
-        "Practice. Place any required bring-forward once, in the activity_preamble or learner_task of the first activity that needs the earlier work. Do not repeat it in other activities, materials, page_synthesis, study tips or sections, and do not create a stand-alone preparation or \"have available\" section. Do not ask learners to have, keep, copy, bring or locate their earlier responses and do not list earlier responses for them to have to hand. Name the earlier resource by published title and say how the earlier work is used in this activity."
+        "Practice. Place any required bring-forward once, in the activity setup or the study-flow action of the first activity that uses the earlier work. Design Learning Activities owns that wording. Do not repeat it in other activities, materials, or page prose, and do not create a stand-alone preparation or \"have available\" section. Do not ask learners to have, keep, copy, bring or locate their earlier responses and do not list earlier responses for them to have to hand. Name the earlier resource by published title and say how the earlier work is used in this activity."
       );
     } else if (isInteractive) {
       lines.push(
@@ -7044,10 +7044,10 @@
   }
 
   /**
-   * Design Page stages of commissioned Situated Task and Practice workflows write
-   * learner-facing page prose but are not full commission-context
-   * delivery steps (the brief is carried by earlier stages / the same conversation).
-   * They receive only the shared bring-forward rule. Strict Design Page identity —
+   * Design Page stages of commissioned Situated Task workflows write learner-facing
+   * page prose but are not full commission-context delivery steps. They receive
+   * only the shared bring-forward rule. Practice Design Page does not: Design
+   * Learning Activities owns earlier-work wording. Strict Design Page identity —
    * never the looser output-name "page" match used by Practice v2 Episode Plan rows.
    */
   function isSituatedDesignPageStep(step) {
@@ -7075,7 +7075,9 @@
     // Assessment Pack is deliberately excluded (S94 contract): its bring-forward is owned by
     // Interpret Evidence Purpose and carried by learner_context.bring_forward; the AP Design
     // Page prompt itself forbids restating it, so no block is injected there.
-    return !!(isSituatedTaskWorkflow(wf) || workflowRecordIsSituatedTask(wf) || isPracticeWorkflow(wf));
+    // Practice Design Page does not own activity setup or learner_task. Design Learning
+    // Activities receives the Practice placement rule as a learner-facing copy step.
+    return !!(isSituatedTaskWorkflow(wf) || workflowRecordIsSituatedTask(wf));
   }
 
   function composeCommissionNativePlanningBlocks(wf, step) {
@@ -14349,6 +14351,8 @@
     if (baseline) options.baseline = baseline;
     if (workflow && isPracticeWorkflow(workflow)) {
       options.practiceProduct = true;
+      var practiceMinutes = resolveEffectiveWorkflowDurationMinutes(workflow);
+      if (practiceMinutes != null) options.commissionedDurationMinutes = practiceMinutes;
     }
     if (resolveFacilitatedDeliveryForWorkflow(workflow, context)) {
       options.facilitatedDelivery = true;
@@ -15966,13 +15970,25 @@
       });
     }
     var assembledResult = null;
+    var assembleOptions = {};
+    if (workflow && isPracticeWorkflow(workflow)) {
+      assembleOptions.practiceSequence = "deterministic";
+      var practiceCommission = readWorkflowCommissionContext(workflow);
+      var practiceMinutes =
+        practiceCommission && practiceCommission.commissionedDurationMinutes != null
+          ? practiceCommission.commissionedDurationMinutes
+          : resolveEffectiveWorkflowDurationMinutes(workflow);
+      if (practiceMinutes != null) assembleOptions.commissionedDurationMinutes = practiceMinutes;
+    }
     try {
       if (typeof assembleMod.assembleVNextPageFromPartials === "function") {
-        assembledResult = assembleMod.assembleVNextPageFromPartials(partials);
+        assembledResult = assembleMod.assembleVNextPageFromPartials(partials, assembleOptions);
       } else if (typeof assembleMod.assembleVNextPageFromWorkflowCaptures === "function") {
         assembledResult = assembleMod.assembleVNextPageFromWorkflowCaptures(workflow, {
           captures: captures,
-          capturesRaw: capturesRaw
+          capturesRaw: capturesRaw,
+          practiceSequence: assembleOptions.practiceSequence,
+          commissionedDurationMinutes: assembleOptions.commissionedDurationMinutes
         });
       } else {
         throw new Error("No compatible assembly function available");
@@ -16742,56 +16758,48 @@
     return null;
   }
 
-  function resolveLdPracticePresentationContractsLib() {
+  function resolvePracticeSiblingPromptsLib() {
     var roots = [];
     var w = ldTableFidelityGlobalRoot();
     if (w) roots.push(w);
     if (typeof globalThis !== "undefined" && globalThis !== w) roots.push(globalThis);
     var i;
     for (i = 0; i < roots.length; i += 1) {
-      if (roots[i] && roots[i].PRISM_LD_PRACTICE_PRESENTATION_CONTRACTS) {
-        return roots[i].PRISM_LD_PRACTICE_PRESENTATION_CONTRACTS;
+      if (roots[i] && roots[i].PRISM_PRACTICE_SIBLING_PROMPTS) {
+        return roots[i].PRISM_PRACTICE_SIBLING_PROMPTS;
       }
     }
     if (typeof require === "function") {
       try {
-        return require("./lib/ld-practice-presentation-contracts.js");
+        return require("./lib/practice-sibling-prompts.js");
       } catch (_err) {}
     }
     return null;
   }
 
-  function isPracticeWorkflow(wf) {
-    return firstClassPromptRoute(wf) === "practice";
+  function resolvePracticeSiblingPromptBodyForStep(step, wf) {
+    if (!isPracticeWorkflow(wf)) return "";
+    var sibling = resolvePracticeSiblingPromptsLib();
+    if (!sibling || typeof sibling.stageFromStep !== "function") return "";
+    var stage = sibling.stageFromStep(step || {});
+    if (!stage || stage === "episode_plan") return "";
+    if (typeof sibling.buildForStage !== "function") return "";
+    return String(sibling.buildForStage(stage) || "").trim();
   }
 
-  function applyPracticePresentationContractsToDraft(draftText, context, wf) {
-    var draftBody = String(draftText || "").trim();
-    if (!draftBody) return "";
-    var lib = resolveLdPracticePresentationContractsLib();
-    if (!lib || typeof lib.buildPracticePresentationContractBlock !== "function") {
-      return draftBody;
-    }
-    if (lib.MARKER && draftBody.indexOf(lib.MARKER) !== -1) {
-      return draftBody;
-    }
-    var stage = "all";
-    if (typeof lib.resolvePracticeContractStage === "function") {
-      stage = lib.resolvePracticeContractStage(context, {
-        isDesignEpisodePlan: isWorkflowStepDesignEpisodePlan,
-        isDesignLearningActivities: isWorkflowStepDesignLearningActivities,
-        isGenerateActivityMaterials: isWorkflowStepGenerateActivityMaterials,
-        isConstructLearningSequence: isWorkflowStepConstructLearningSequence,
-        isDesignPage: isWorkflowStepDesignPage
-      });
-    }
-    var block = lib.buildPracticePresentationContractBlock(stage);
-    var shape =
-      isWorkflowStepDesignPage(context) &&
-      typeof lib.buildCanonicalPracticeDesignPageShapeSnippet === "function"
-        ? lib.buildCanonicalPracticeDesignPageShapeSnippet()
-        : "";
-    return [draftBody, block, shape].filter(Boolean).join("\n\n").trim();
+  function practiceDesignPageRunnerInstructions() {
+    return {
+      what_this_step_does:
+        "Author the Practice title, optional component preamble and closure, the editorial opening image, and activity-scoped visuals.",
+      what_to_expect:
+        "A partial page artefact. Activities and materials are already authored.",
+      what_to_check:
+        "Title present. page_synthesis contains only optional preamble and closure. editorial_opening_image decision is generate, with subject, context, caption_intent, detailed_description, and alt_text empty. No overview, learning_purpose, knowledge_summary, study_tips, or closing_paragraph. A page-scoped visual row is allowed only for an authored preamble or closure. Activities, materials, outcomes, and episode plans are not regenerated."
+    };
+  }
+
+  function isPracticeWorkflow(wf) {
+    return firstClassPromptRoute(wf) === "practice";
   }
 
   function resolveLdGaiPageEnrichContractLib() {
@@ -17493,6 +17501,32 @@
   }
 
   function assembleLiveDlaCanonicalPrompt(context, wf) {
+    if (isPracticeWorkflow(wf)) {
+      var practiceSibling = resolvePracticeSiblingPromptsLib();
+      if (
+        !practiceSibling ||
+        typeof practiceSibling.buildDesignLearningActivitiesPrompt !== "function"
+      ) {
+        throw new Error("Practice sibling prompts unavailable");
+      }
+      var practicePedagogy = String(practiceSibling.buildDesignLearningActivitiesPrompt() || "").trim();
+      var practiceContractMod = requireLdDlaPageEnrichContractLib();
+      if (
+        !practiceContractMod ||
+        typeof practiceContractMod.buildPracticeDlaMachineReadableContract !== "function"
+      ) {
+        throw new Error("Practice DLA machine-readable contract unavailable");
+      }
+      var practiceSchema = String(
+        practiceContractMod.buildPracticeDlaMachineReadableContract(
+          buildDlaCanonicalSlotContext(context, wf)
+        ) || ""
+      ).trim();
+      if (!practicePedagogy || !practiceSchema) {
+        throw new Error("Practice DLA prompt assembly incomplete");
+      }
+      return practicePedagogy + "\n\n" + practiceSchema;
+    }
     var contractMod = requireLdDlaPageEnrichContractLib();
     var assembled = contractMod.assembleDlaCanonicalContract(
       buildDlaCanonicalSlotContext(context, wf)
@@ -17695,7 +17729,11 @@
         var gamBaseline = tryParseWorkflowArtefactJson(
           resolveDlaEnrichedPageJsonForGamCopy(workflow) || ""
         );
-        return gamMod.validateGamPartialPageCapture(parsed, { baseline: gamBaseline || null });
+        return gamMod.validateGamPartialPageCapture(parsed, {
+          baseline: gamBaseline || null,
+          practiceProduct: !!(workflow && isPracticeWorkflow(workflow)),
+          commissionedDurationMinutes: workflow ? resolveEffectiveWorkflowDurationMinutes(workflow) : null
+        });
       }
     }
     if (stage === "learning_sequence") {
@@ -18265,6 +18303,7 @@
   }
 
   function isLearningSequencePageEnrichmentV2CopyStep(step, wf) {
+    if (wf && isPracticeWorkflow(wf)) return false;
     return (
       isWorkflowStepConstructLearningSequence({
         stepCanonicalStepId: step && (step.canonical_step_id || step.canonicalStepId || ""),
@@ -18274,8 +18313,23 @@
     );
   }
 
+  function practiceSequenceStageUnsupportedMessage() {
+    return "Practice workflows do not include Construct Learning Sequence. Regenerate this workflow. The learning sequence is assembled from the Episode Plan and each activity's learner_study_flow.";
+  }
+
+  function resolvePracticeStudyFlowLib() {
+    if (typeof PRISM_PRACTICE_STUDY_FLOW !== "undefined" && PRISM_PRACTICE_STUDY_FLOW) {
+      return PRISM_PRACTICE_STUDY_FLOW;
+    }
+    if (typeof window !== "undefined" && window.PRISM_PRACTICE_STUDY_FLOW) {
+      return window.PRISM_PRACTICE_STUDY_FLOW;
+    }
+    return null;
+  }
+
   function buildLearningSequenceV2CopyAuthoringBrief(wf) {
-    var baseLines = [
+    if (wf && isPracticeWorkflow(wf)) return practiceSequenceStageUnsupportedMessage();
+    return [
       "Output contract: return a partial page artefact only (not a full-page replay).",
       'Required envelope: artifact_type "page", schema_version "2.0.0", assembly_state.current_stage "learning_sequence", and assembly_state.enriched_by including "learning_sequence".',
       "Required payload: learning_sequence object (ordered_activity_ids/timeline and sequence-owned navigation fields as needed).",
@@ -18283,15 +18337,7 @@
       "Use Copilot conversation context for upstream instructional content; PRISM does not embed stored prior step outputs in this mode.",
       "Forbidden: activities[], materials[], shell fields (title/audience/page_profile/learning_outcomes/episode_plans), page_synthesis, and full-page replay.",
       "Do not reconstruct or preserve non-owned stage fields."
-    ];
-    if (wf && isPracticeWorkflow(wf)) {
-      baseLines.splice(
-        4,
-        0,
-        "Practice Episode Plan preservation (S104-M3): preserve the authored Episode Plan's activities[] count, activity_id sequence, and beat structure without inventing extra activities, consolidation stops, or timing expansion. Keep total_duration_minutes and timeline durations aligned with the authoritative workflow duration."
-      );
-    }
-    return baseLines.join("\n");
+    ].join("\n");
   }
 
   function buildUpstreamGamPageEmbedSectionForLearningSequenceCopy(wf) {
@@ -18451,6 +18497,62 @@
     }
   }
 
+  function appendPracticeDeterministicSequenceErrors(parsed, options, errors) {
+    var opts = options && typeof options === "object" ? options : {};
+    if (opts.practiceProduct !== true || !opts.baselinePage) return;
+    var lib = resolvePracticeStudyFlowLib();
+    if (!lib || typeof lib.buildPracticeLearningSequencePartial !== "function") return;
+    var built = lib.buildPracticeLearningSequencePartial(opts.baselinePage, {
+      commissionedDurationMinutes: opts.effectiveDurationMinutes
+    });
+    if (!built || !built.applicable) return;
+    if (!built.ok) {
+      (built.errors || []).forEach(function (err) {
+        errors.push(err);
+      });
+      return;
+    }
+    var expected = built.partial && built.partial.learning_sequence;
+    var actual = parsed && parsed.learning_sequence;
+    if (!lib.learningSequencesMatch(actual, expected)) {
+      errors.push(
+        "learning_sequence must be the deterministic study-flow sequence (" +
+          lib.describeLearningSequence(expected) +
+          "). Capture has (" +
+          lib.describeLearningSequence(actual) +
+          "). PRISM does not accept a model-authored revision."
+      );
+    }
+  }
+
+  function derivePracticeLearningSequenceCaptureJson(wf) {
+    var lib = resolvePracticeStudyFlowLib();
+    if (!lib) return { ok: false, applicable: false, errors: ["practice study-flow module unavailable"] };
+    var baselineJson =
+      resolveGamEnrichedPageJsonForLearningSequenceCopy(wf) ||
+      resolveDlaEnrichedPageJsonForGamCopy(wf) ||
+      "";
+    var page = tryParseWorkflowArtefactJson(baselineJson);
+    if (!page) return { ok: false, applicable: false, errors: ["no Practice page is available for sequence construction"] };
+    var minutes = resolveEffectiveWorkflowDurationMinutes(wf);
+    var commission = readWorkflowCommissionContext(wf);
+    if (commission && commission.commissionedDurationMinutes != null) {
+      minutes = commission.commissionedDurationMinutes;
+    }
+    var built = lib.buildPracticeLearningSequencePartial(page, {
+      commissionedDurationMinutes: minutes
+    });
+    if (!built || !built.applicable) return { ok: true, applicable: false, errors: [], json: "" };
+    if (!built.ok) return { ok: false, applicable: true, errors: built.errors || [], json: "" };
+    return {
+      ok: true,
+      applicable: true,
+      errors: [],
+      json: JSON.stringify(built.partial, null, 2),
+      partial: built.partial
+    };
+  }
+
   function validateLearningSequencePartialPageCapture(parsed, options) {
     if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
       return { ok: false, errors: ["invalid capture object"], warnings: [] };
@@ -18474,6 +18576,7 @@
     }
     appendLearningSequenceDurationComplianceErrors(parsed, options, errors);
     appendPracticeLearningSequencePreservationErrors(parsed, options, errors);
+    appendPracticeDeterministicSequenceErrors(parsed, options, errors);
     if (errors.length) {
       return { ok: false, errors: errors, warnings: [] };
     }
@@ -19130,6 +19233,29 @@
     if (!partialMode) {
       upstreamJson = String(resolveDlaEnrichedPageJsonForGamCopy(workflow) || "").trim();
     }
+    if (isPracticeWorkflow(workflow)) {
+      var practiceSibling = resolvePracticeSiblingPromptsLib();
+      var practiceGamBody =
+        practiceSibling && typeof practiceSibling.buildGenerateActivityMaterialsPrompt === "function"
+          ? practiceSibling.buildGenerateActivityMaterialsPrompt()
+          : draftBody;
+      return asm.applyGamStudioGraft(practiceGamBody, {
+        profile: partialMode ? asm.PROFILES.STUDIO_V2_PARTIAL : asm.PROFILES.STUDIO_V2_NONPARTIAL,
+        partialMode: partialMode,
+        practiceProduct: true,
+        includeStudioEqf: false,
+        upstreamDlaPageJson: upstreamJson,
+        authoritativeSharedSourceText: resolveAuthoritativeSharedSourceTextForGamPrompt(workflow),
+        adapters: {
+          // Shared GAM schema authority (Practice-gated). Do not omit — sibling pedagogy
+          // alone lacks the machine-readable envelope the GAM validator enforces.
+          buildOutputContractAndShape: function () {
+            return buildGamV2CopilotSchemaInstructions(workflow);
+          }
+        }
+      });
+    }
+
     return asm.applyGamStudioGraft(draftBody, {
       profile: partialMode
         ? asm.PROFILES.STUDIO_V2_PARTIAL
@@ -25004,18 +25130,26 @@
       return finalizeJsonPresentation(draft);
     }
     if (promptRoute === "practice") {
-      // Sprint 101D/E — Practice-owned presentation contracts; do not enter Interactive
-      // scaffold/KS stack. Shared Sprint 38 visual-affordance authoring is product-
-      // independent and must still apply on Design Page (101E defect fix).
-      // Apply Practice contracts LAST: DLA v2 assembleLiveDlaCanonicalPrompt replaces
-      // the draft body, so earlier Practice injection would be wiped.
-      draft = applyEducationalQualityFrameworkPromptBlockToDraft(draft, ctx);
-      if (isWorkflowStepDesignPage(ctx)) {
-        draft = stripContradictoryDesignPageVisualAffordanceOmitClauses(draft);
-        draft = applySprint38VisualAffordanceContractToDraft(draft, ctx);
+      // Sprint 109 M1 — dedicated Practice bodies. Do not apply the Interactive
+      // educational-quality block or the Practice presentation waiver. Shared
+      // visual, maths, prose, and JSON contracts still apply. DLA and GAM
+      // replacement happens before those shared contracts so the replacement
+      // does not wipe them.
+      var practiceSiblingLib = resolvePracticeSiblingPromptsLib();
+      if (
+        practiceSiblingLib &&
+        typeof practiceSiblingLib.buildForStage === "function" &&
+        String(draft).indexOf(practiceSiblingLib.MARKER) === -1
+      ) {
+        var practiceStage = practiceSiblingLib.stageFromStep({
+          canonical_step_id: ctx.stepCanonicalStepId,
+          title: ctx.stepTitle || ctx.stepCanonicalTitle
+        });
+        if (practiceStage && practiceStage !== "episode_plan") {
+          var practiceStageBody = practiceSiblingLib.buildForStage(practiceStage);
+          if (practiceStageBody) draft = practiceStageBody;
+        }
       }
-      draft = applyMathSafeOutputContractToDraft(draft, ctx);
-      draft = applyStrictJsonArtefactContractToDraft(draft, ctx);
       if (
         isWorkflowStepDesignLearningActivities(ctx) &&
         isPageEnrichmentV2WorkflowEnabled(wf)
@@ -25023,7 +25157,13 @@
         draft = applyEpisodePlanDlaPopulationPromptBlockToDraft(draft, ctx, wf);
       }
       draft = applyGamPageEnrichPromptBlockToDraft(draft, ctx, wf);
-      draft = applyPracticePresentationContractsToDraft(draft, ctx, wf);
+      if (isWorkflowStepDesignPage(ctx)) {
+        draft = stripContradictoryDesignPageVisualAffordanceOmitClauses(draft);
+        draft = applySprint38VisualAffordanceContractToDraft(draft, ctx);
+      }
+      draft = applyLearnerFacingProseTypographyContractToDraft(draft, ctx);
+      draft = applyMathSafeOutputContractToDraft(draft, ctx);
+      draft = applyStrictJsonArtefactContractToDraft(draft, ctx);
       return finalizeJsonPresentation(draft);
     }
     if (promptRoute !== "interactive") {
@@ -33114,13 +33254,51 @@
             return String(row && row.id ? row.id : "") === sid;
           }) || null
         : null;
+    var bindings = [];
     if (matched && Array.isArray(matched.inputBindings) && matched.inputBindings.length) {
-      return normalizeStepInputBindings(matched.inputBindings);
+      bindings = normalizeStepInputBindings(matched.inputBindings);
+    } else if (domElement) {
+      bindings = normalizeStepInputBindings(readStepInputBindings(domElement));
+    } else {
+      bindings = normalizeStepInputBindings(stepRow.inputBindings || []);
     }
-    if (domElement) {
-      return normalizeStepInputBindings(readStepInputBindings(domElement));
+    if (wfResolved && isPracticeWorkflow(wfResolved)) {
+      bindings = omitPracticeSelfAndDownstreamBindings(matched || stepRow, bindings, steps);
     }
-    return normalizeStepInputBindings(stepRow.inputBindings || []);
+    return bindings;
+  }
+
+  /**
+   * v2 page stages all output "page". Shared binders still treat every such
+   * stage as Design Page, so Episode Plan is offered its own page and later
+   * stages. Practice prompts keep only earlier steps. Other families are unchanged.
+   */
+  function omitPracticeSelfAndDownstreamBindings(step, bindings, orderedSteps) {
+    var sid = String(step && step.id ? step.id : "").trim();
+    var rows = Array.isArray(orderedSteps) ? orderedSteps : [];
+    var idx = -1;
+    var i;
+    for (i = 0; i < rows.length; i += 1) {
+      if (String(rows[i] && rows[i].id ? rows[i].id : "") === sid) {
+        idx = i;
+        break;
+      }
+    }
+    if (!sid || idx < 0) return bindings;
+    return (Array.isArray(bindings) ? bindings : []).filter(function (b) {
+      if (!b || b.kind !== "internal") return true;
+      var src = String(b.sourceStepId || "").trim();
+      if (!src || src === sid) return false;
+      var srcIdx = -1;
+      var j;
+      for (j = 0; j < rows.length; j += 1) {
+        if (String(rows[j] && rows[j].id ? rows[j].id : "") === src) {
+          srcIdx = j;
+          break;
+        }
+      }
+      return srcIdx >= 0 && srcIdx < idx;
+    });
   }
 
   function bindingArtifactMatchesProducer(prod, artifactName) {
@@ -35420,6 +35598,24 @@
       if (state.workflowRunStrictJsonValidation) {
         delete state.workflowRunStrictJsonValidation[sid];
       }
+    }
+    if (
+      stepRow &&
+      wf &&
+      isPracticeWorkflow(wf) &&
+      isWorkflowStepConstructLearningSequence({
+        stepCanonicalStepId: stepRow.canonical_step_id || stepRow.canonicalStepId || "",
+        stepCanonicalTitle: stepRow.title || "",
+        stepTitle: stepRow.title || ""
+      })
+    ) {
+      state.workflowRunPageValidation = state.workflowRunPageValidation || {};
+      if (sid) state.workflowRunPageValidation[sid] = practiceSequenceStageUnsupportedMessage();
+      if (sid && state.workflowRunStepCompleted && state.workflowRunStepCompleted[sid]) {
+        delete state.workflowRunStepCompleted[sid];
+      }
+      if (ta) ta.value = "";
+      raw = "";
     }
     if (
       stepRow &&
@@ -42920,6 +43116,23 @@
     if (!wfRec && state.selectedWorkflowId) {
       wfRec = findWorkflowById(state.selectedWorkflowId);
     }
+    if (
+      step &&
+      wfRec &&
+      isPracticeWorkflow(wfRec) &&
+      isWorkflowStepConstructLearningSequence({
+        stepCanonicalStepId: step.canonical_step_id || step.canonicalStepId || "",
+        stepCanonicalTitle: step.title || "",
+        stepTitle: step.title || ""
+      })
+    ) {
+      return {
+        sourceType: "practice_sequence_unsupported",
+        text: practiceSequenceStageUnsupportedMessage(),
+        error: practiceSequenceStageUnsupportedMessage(),
+        callsModel: false
+      };
+    }
     var isPracticeEpV2 = !!(
       step &&
       isWorkflowStepDesignEpisodePlanRow(step) &&
@@ -42970,6 +43183,14 @@
       return {
         sourceType: "practice_episode_plan",
         text: finalizePromptBody(buildPracticeDesignEpisodePlanPromptBody(step, wfRec), {}),
+        error: ""
+      };
+    }
+    var practiceSiblingBody = resolvePracticeSiblingPromptBodyForStep(step, wfRec);
+    if (practiceSiblingBody) {
+      return {
+        sourceType: "practice_sibling",
+        text: finalizePromptBody(practiceSiblingBody, {}),
         error: ""
       };
     }
@@ -45779,7 +46000,15 @@
         : "Paste text";
 
     var runnerGuidanceLines = null;
-    var runnerInstructions = getRunnerInstructionsForStep(step);
+    var runnerInstructions = isPracticeWorkflow(workflow)
+      ? {
+          what_this_step_does:
+            "Realise the commissioned Practice materials. Do not add materials or reorder the study flow.",
+          what_to_expect: "A partial page whose materials match the commissioned ids.",
+          what_to_check:
+            "Every required material id is realised once. Selection materials keep options, keys, and option-specific feedback together. Separate answer-bearing explanations sit on post-attempt materials. No uncommissioned transfer prompt. No page synthesis."
+        }
+      : getRunnerInstructionsForStep(step);
     if (runnerInstructions) {
       runnerGuidanceLines = ["", "Runner guidance:"];
       if (runnerInstructions.what_this_step_does) {
@@ -45835,11 +46064,19 @@
       includeCopyMath: false,
       includePipelineClose: false,
       adapters: {
-        // Live contract/shape adapter preserves guided-review VM resolution parity.
-        // Pre-emit gate: assembler buildSectionPreEmitGate owns insertion (S79-T-006).
         buildOutputContractAndShape: function () {
+          if (isPracticeWorkflow(workflow)) return "";
           return buildGamV2CopilotSchemaInstructions(workflow);
         },
+        buildAuthoringBrief: isPracticeWorkflow(workflow)
+          ? function () {
+              var practiceSibling = resolvePracticeSiblingPromptsLib();
+              return practiceSibling &&
+                typeof practiceSibling.buildGenerateActivityMaterialsPrompt === "function"
+                ? practiceSibling.buildGenerateActivityMaterialsPrompt()
+                : "";
+            }
+          : undefined,
         pipelineOpening: getPipelineExecutionOpeningDirective(),
         pipelineCompletion: getPipelineExecutionCompletionDirective()
       }
@@ -46394,8 +46631,10 @@
         stepTitle: step.title || ""
       })
     ) {
-      lines.push("");
-      if (isPageEnrichmentV2WorkflowEnabled(wfForChain)) {
+      if (wfForChain && isPracticeWorkflow(wfForChain)) {
+        // Unsupported leftover stage. The error is the prompt body. No model contract.
+      } else if (isPageEnrichmentV2WorkflowEnabled(wfForChain)) {
+        lines.push("");
         if (partialOutputsMode) {
           lines.push(
             "Sprint 58 Learning Sequence partial output mode: return a partial page artefact containing only learning_sequence + assembly_state."
@@ -46419,11 +46658,6 @@
         lines.push(
           "Instructional sequencing: when activities rely on prediction, investigation, construction or revision, order learner_study_flow so an independent attempt precedes complete formal explanation/feedback, then revision where intended. Do not flatten prediction-led designs into explanation-first study flow. Preserve direct-instruction sequences when that is the upstream pedagogy."
         );
-        if (wfForChain && isPracticeWorkflow(wfForChain)) {
-          lines.push(
-            "Practice Episode Plan and duration fidelity (S104-M3): preserve the authored Practice Episode Plan's activities[] count, activity_id sequence, and beat structure without adding extra activities, transition ceremony, consolidation stops, or timing expansion. Keep total_duration_minutes and sum of timeline activity durations aligned with the authoritative workflow duration."
-          );
-        }
         var gamPageEmbedForLs = buildUpstreamGamPageEmbedSectionForLearningSequenceCopy(wfForChain);
         if (gamPageEmbedForLs) {
           lines.push(gamPageEmbedForLs);
@@ -46511,16 +46745,16 @@
         );
       } else if (isPracticeWorkflow(wfForChain)) {
         lines.push(
-          "Practice Design Page partial output mode: return a partial page artefact with product_id \"practice\", page_kind \"practice\", title, optional purpose-driven page_synthesis, visual_affordance_schema_version \"38.4\", activities_visual_review[], visual_affordances[], required editorial_opening_image, optional sections[], and assembly_state."
+          "Practice Design Page partial output: return a partial page with product_id \"practice\", page_kind \"practice\", title, page_synthesis containing only optional preamble and optional closure, visual_affordance_schema_version \"38.4\", activities_visual_review[], visual_affordances[], required editorial_opening_image, and assembly_state."
+        );
+        lines.push(
+          "Do not author overview, learning_purpose, knowledge_summary, study_tips, or closing_paragraph. Do not emit a page-scoped visual row, and do not cite preamble or closure as evidence_anchors. Activity-scoped visuals or an empty visual_affordances array are valid."
         );
         lines.push(
           "PRISM does not embed stored prior step outputs in this mode. Use Copilot conversation context for upstream Practice continuity."
         );
         lines.push(
-          "Mandatory editorial_opening_image (Practice): required at page root for every newly authored Practice Design Page. Always emit decision \"generate\" with the complete editorial image specification (subject, context, caption_intent, alt_text \"\", detailed_description; decorative and text-free, no overlays, labels, titles, slogans, banners, or spoilers). Do not use decision \"skip\" and do not omit editorial_opening_image. Do not place it in visual_affordances[]."
-        );
-        lines.push(
-          "Purpose-driven page_synthesis (Practice): overview, learning_purpose, knowledge_summary, and study_tips are all optional and purpose-driven — omit any element that is unnecessary given prior learning, journey framing, or the activity apparatus (page_synthesis: {} and partial omissions are valid). Never rewrite learning outcomes or enlarge the Episode Plan."
+          "Mandatory editorial_opening_image (Practice): required at page root for every newly authored Practice Design Page. Always emit decision \"generate\" with subject, context, caption_intent, alt_text \"\", and detailed_description. The image is decorative and text-free. Do not use decision \"skip\" and do not omit editorial_opening_image. Do not place it in visual_affordances[]."
         );
         lines.push(
           "Copilot output contract: return one complete pretty-printed fenced JSON partial page artefact (triple-backtick json fence, 2-space indentation). Include only Design Page owned fields — do not replay the full upstream page. No prose before the fence. After the closing fence emit exactly one runner footer line: " +
@@ -46528,7 +46762,7 @@
             ". No other text after the footer line."
         );
         lines.push(
-          "Practice Design Page constraints: modify only Design Page owned fields (title, optional page_synthesis, visual_affordance_schema_version, activities_visual_review, visual_affordances, required editorial_opening_image, optional sections[], assembly_state). Author a concise learner-facing title. Every visual_affordances[] row must include affordance_id plus the shared Sprint 38 required children for that visual_decision (generate|defer|skip). Use only recognised visual_slot values. Prefer purposeful conceptual/mathematical imagery with anti_spoiler controls when warranted; emit visual_affordances [] when none are justified. Do not regenerate activities, materials, learning_outcomes, episode_plans, or learning_sequence."
+          "Practice Design Page constraints: modify only title, page_synthesis preamble and closure, visual planning, editorial_opening_image, and assembly_state. Do not regenerate activities, materials, learning_outcomes, episode_plans, or learning_sequence."
         );
       } else if (workflowRecordIsAssessmentPack(wfForChain)) {
         lines.push(
@@ -46637,7 +46871,14 @@
         stepTitle: step.title || ""
       })
         ? null
-        : getRunnerInstructionsForStep(step);
+        : isPracticeWorkflow(wfForChain) &&
+            isWorkflowStepDesignPage({
+              stepCanonicalStepId: step.canonical_step_id || step.canonicalStepId || "",
+              stepCanonicalTitle: step.title || "",
+              stepTitle: step.title || ""
+            })
+          ? practiceDesignPageRunnerInstructions()
+          : getRunnerInstructionsForStep(step);
     if (runnerInstructions) {
       lines.push("");
       lines.push("Runner guidance:");
@@ -61146,6 +61387,11 @@
       ".util-learner-renderer-vnext .util-composition-expected-output p:last-child{margin-bottom:0}",
       ".util-learner-renderer-vnext .util-learner-workspace{margin-top:var(--learner-space-3);padding:var(--learner-space-3);border:1px solid #bfdbfe;border-radius:10px;background:#f8fbff}",
       ".util-learner-renderer-vnext .util-learner-workspace__label{display:block;font-size:var(--learner-text-base);line-height:var(--learner-leading-heading);font-weight:650;color:#0f172a;margin:0 0 var(--learner-space-2)}",
+      ".util-learner-renderer-vnext .util-learner-workspace__instruction{font-weight:400;line-height:var(--learner-leading-body);color:#1f2937}",
+      ".util-learner-renderer-vnext .util-learner-workspace__instruction>p{margin:0 0 var(--learner-space-2);font-size:var(--learner-text-base);line-height:var(--learner-leading-body);color:#1f2937}",
+      ".util-learner-renderer-vnext .util-learner-workspace__instruction>p:last-child{margin-bottom:0}",
+      ".util-learner-renderer-vnext .util-learner-workspace__prompt--block>p{margin:0 0 var(--learner-space-2)}",
+      ".util-learner-renderer-vnext .util-learner-workspace__prompt--block>p:last-child{margin-bottom:0}",
       ".util-learner-renderer-vnext .util-learner-workspace__input{display:block;width:100%;min-height:9rem;padding:var(--learner-space-2);font:inherit;font-size:var(--learner-text-base);line-height:var(--learner-leading-body);color:#111827;border:1px solid #cbd5e1;border-radius:8px;background:#fff;resize:vertical}",
       ".util-learner-renderer-vnext .util-learner-workspace__input:focus{outline:2px solid #2563eb;outline-offset:1px;border-color:#93c5fd}",
       ".util-learner-renderer-vnext .util-learner-workspace__prompt{margin:0 0 var(--learner-space-2);font-size:var(--learner-text-sm);line-height:var(--learner-leading-body);color:#475569}",
@@ -61503,7 +61749,13 @@
       ".util-learner-renderer-vnext .util-assessment-option__label{font-size:var(--learner-text-base);line-height:var(--learner-leading-body);color:#1f2937;cursor:pointer}" +
       ".util-learner-renderer-vnext .util-assessment-option__input:focus-visible{outline:2px solid #2563eb;outline-offset:2px}" +
       ".util-learner-renderer-vnext .util-assessment-check{margin-top:var(--learner-space-2);padding:.45rem .8rem;font:inherit;font-size:var(--learner-text-sm);font-weight:600;color:#1e3a8a;background:#eff6ff;border:1px solid #93c5fd;border-radius:6px;cursor:pointer}" +
+      ".util-learner-renderer-vnext .util-assessment-check:hover:not(:disabled){background:#dbeafe;border-color:#60a5fa}" +
       ".util-learner-renderer-vnext .util-assessment-check:focus-visible{outline:2px solid #2563eb;outline-offset:2px}" +
+      ".util-learner-renderer-vnext .util-assessment-check:disabled{color:#9ca3af;background:#f3f4f6;border-color:#e5e7eb;cursor:not-allowed}" +
+      ".util-learner-renderer-vnext .practice-109-commit,.util-learner-renderer-vnext .practice-109 .util-assessment-check{appearance:none;display:inline-flex;align-items:center;justify-content:center;margin-top:.6rem;min-height:44px;padding:.55rem 1rem;font:inherit;font-size:var(--learner-text-sm,.875rem);font-weight:600;line-height:1.3;color:#fff;background:#1d4ed8;border:0;border-radius:8px;cursor:pointer}" +
+      ".util-learner-renderer-vnext .practice-109-commit:hover:not(:disabled),.util-learner-renderer-vnext .practice-109 .util-assessment-check:hover:not(:disabled){background:#1e40af}" +
+      ".util-learner-renderer-vnext .practice-109-commit:focus-visible,.util-learner-renderer-vnext .practice-109 .util-assessment-check:focus-visible{outline:2px solid #2563eb;outline-offset:2px}" +
+      ".util-learner-renderer-vnext .practice-109-commit:disabled,.util-learner-renderer-vnext .practice-109 .util-assessment-check:disabled{color:#fff;background:#93c5fd;cursor:not-allowed;opacity:.7}" +
       ".util-learner-renderer-vnext .util-assessment-result{margin-top:var(--learner-space-2);padding:var(--learner-space-2);border-left:3px solid #64748b;background:#f8fafc;font-size:var(--learner-text-base);line-height:var(--learner-leading-body);color:#1f2937}" +
       ".util-learner-renderer-vnext .util-assessment-result--prompt{border-left-color:#d97706;background:#fffbeb}" +
       ".util-learner-renderer-vnext .util-interactive-checklist{border:0;margin:0;padding:0;min-width:0}" +
@@ -73384,6 +73636,10 @@
       isLearningSequencePageEnrichmentV2CopyStep;
     prismTestApi.buildLearningSequenceV2CopyAuthoringBrief =
       buildLearningSequenceV2CopyAuthoringBrief;
+    prismTestApi.derivePracticeLearningSequenceCaptureJson =
+      derivePracticeLearningSequenceCaptureJson;
+    prismTestApi.practiceSequenceStageUnsupportedMessage =
+      practiceSequenceStageUnsupportedMessage;
     prismTestApi.buildUpstreamGamPageEmbedSectionForLearningSequenceCopy =
       buildUpstreamGamPageEmbedSectionForLearningSequenceCopy;
     prismTestApi.validateLearningSequenceOrPageCapture = validateLearningSequenceOrPageCapture;

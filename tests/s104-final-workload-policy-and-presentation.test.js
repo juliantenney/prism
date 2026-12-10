@@ -21,7 +21,6 @@ const ljPrompts = require("../lib/learning-journey-sibling-prompts.js");
 const expoPrompts = require("../lib/expository-sibling-prompts.js");
 const familyPrompts = require("../lib/first-class-workflow-family.js");
 const practiceEpisodePlan = require("../lib/practice-episode-plan.js");
-const practiceContracts = require("../lib/ld-practice-presentation-contracts.js");
 const situatedDesignPage = require("../lib/situated-task-design-page.js");
 const ljDesignPage = require("../lib/learning-journey-design-page.js");
 
@@ -380,7 +379,6 @@ test("6. Authoring prompts across product families align with S104 learner-facin
   assert.match(pracPlan, /do NOT present fixed completion expectations/i);
 
   const pracContract = fs.readFileSync(
-    path.join(__dirname, "..", "lib", "ld-practice-presentation-contracts.js"),
     "utf8"
   );
   assert.match(pracContract, /Learner-facing timing policy/i);

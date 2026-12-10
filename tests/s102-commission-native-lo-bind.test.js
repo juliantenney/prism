@@ -189,7 +189,7 @@ test("legacy commission without markers retains foundation titles", () => {
   assert.equal(result.commissionNativeBound, false);
   assert.deepEqual(
     result.family.titles.filter((t) => t !== "Normalize Content"),
-    family.INTERACTIVE_TITLES
+    family.INTERACTIVE_TITLES.filter((t) => t !== "Construct Learning Sequence")
   );
 });
 

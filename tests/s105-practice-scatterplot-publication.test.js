@@ -3,7 +3,6 @@
 var assert = require("assert");
 var path = require("path");
 
-var practiceContracts = require(path.join(__dirname, "..", "lib", "ld-practice-presentation-contracts.js"));
 var gamContract = require(path.join(__dirname, "..", "lib", "ld-gam-page-enrich-contract.js"));
 var gamEnrich = require(path.join(__dirname, "..", "lib", "page-gam-enrich.js"));
 var assembler = require(path.join(__dirname, "..", "lib", "page-vnext-assemble.js"));
@@ -15,6 +14,36 @@ var expositoryStructured = require(path.join(
   "learner-renderer-vnext",
   "expository-structured-materials.js"
 ));
+
+function attachPracticeStudyFlow(page) {
+  var activities = Array.isArray(page && page.activities) ? page.activities : [];
+  var timeline = activities.map(function (activity) {
+    var materials = Array.isArray(activity.materials) ? activity.materials : [];
+    var materialIds = materials
+      .map(function (material) {
+        return material && material.material_id;
+      })
+      .filter(Boolean);
+    return {
+      activity_id: activity.activity_id,
+      learner_study_flow: [
+        {
+          step: 1,
+          action: "Inspect the evidence and respond.",
+          material_ids: materialIds,
+          disclosure: "available"
+        }
+      ]
+    };
+  });
+  page.learning_sequence = {
+    ordered_activity_ids: activities.map(function (activity) {
+      return activity.activity_id;
+    }),
+    timeline: timeline
+  };
+  return page;
+}
 
 var TEMP_OBSERVATIONS = [
   { label: "Month 1", x: 0, y: 180 },
@@ -224,11 +253,14 @@ function runTests() {
   }
 
   test("1. Practice GAM contract documents structured scatterplot spec and forbids raw SVG in Markdown", function () {
-    var gamText = practiceContracts.buildPracticePresentationContractBlock("gam");
+    var gamText = require("../lib/practice-sibling-prompts.js").buildGenerateActivityMaterialsPrompt();
     assert.ok(gamText.indexOf("scatterplot") !== -1, "GAM contract must document structured scatterplot");
-    assert.ok(gamText.indexOf("GAM-SVG-01") !== -1, "GAM contract must cite GAM-SVG-01 raw SVG prohibition");
+    assert.ok(
+      /raw\s*<svg>|GAM-SVG-01|Do not put raw svg/i.test(gamText),
+      "GAM contract must forbid raw SVG in Markdown"
+    );
     assert.ok(gamText.indexOf("show_point_labels") !== -1, "GAM contract must document show_point_labels");
-    assert.ok(gamText.indexOf("external image generation") !== -1, "GAM contract must exclude external image generation for deterministic graphics");
+    assert.ok(/Do not fit a line|regression_line/i.test(gamText), "GAM contract must forbid fitted lines");
   });
 
   test("2. GAM capture validation rejects raw <svg> embedded in Markdown body (GAM-SVG-01)", function () {
@@ -271,7 +303,7 @@ function runTests() {
     assert.strictEqual(assembledM3.scatterplot.observations.length, 10, "A1-M3 must preserve 10 observations after assembly");
     assert.strictEqual(assembledM3.scatterplot.show_point_labels, true, "A1-M3 must preserve show_point_labels after assembly");
 
-    var rendered = renderer.renderLearnerPageHtml(assembled);
+    var rendered = renderer.renderLearnerPageHtml(attachPracticeStudyFlow(assembled));
     assert.strictEqual(rendered.error, null, "renderLearnerPageHtml must succeed: " + rendered.error);
     var html = rendered.html;
 
@@ -322,8 +354,8 @@ function runTests() {
     assert.strictEqual((m3Svg.match(/fill="#1f4e79"/g) || []).length, 10, "All 10 A1-M3 points (including R10) must share uniform neutral styling");
 
     // Accessible data tables preserved alongside scatterplots
-    assert.ok(html.indexOf("<td>180</td>") !== -1, "A1-M1 accessible data table must be preserved");
-    assert.ok(html.indexOf("<td>R10</td>") !== -1, "A1-M3 accessible data table must preserve R10");
+    assert.ok(/<td(?: class="util-table-numeric")?>180<\/td>/.test(html), "A1-M1 accessible data table must be preserved");
+    assert.ok(/<td(?: class="util-table-numeric")?>R10<\/td>|<td>R10<\/td>/.test(html), "A1-M3 accessible data table must preserve R10");
   });
 
   test("5. Body-format JSON structured scatterplot renders cleanly without dumping raw JSON", function () {
@@ -356,7 +388,7 @@ function runTests() {
     assert.strictEqual(gamCheck.ok, true, "JSON-body structured scatterplot must pass GAM capture: " + JSON.stringify(gamCheck.errors));
 
     var assembled = assembler.assembleVNextPageFromPartials({ episode_plan: buildDlaBaselinePage(), dla: buildDlaBaselinePage(), gam: gamPartial }).page;
-    var html = renderer.renderLearnerPageHtml(assembled).html;
+    var html = renderer.renderLearnerPageHtml(attachPracticeStudyFlow(assembled)).html;
     assert.strictEqual(html.indexOf("&quot;observations&quot;"), -1, "Must not dump raw JSON body into HTML");
     assert.ok(html.indexOf('class="util-scatterplot-svg"') !== -1, "JSON-body scatterplot must render SVG");
     assert.ok(html.indexOf("Observed values") !== -1, "JSON-body table caption must render");
@@ -367,9 +399,9 @@ function runTests() {
     delete gamPartial.activities[0].materials[0].scatterplot;
     delete gamPartial.activities[0].materials[2].scatterplot;
     var assembled = assembler.assembleVNextPageFromPartials({ episode_plan: buildDlaBaselinePage(), dla: buildDlaBaselinePage(), gam: gamPartial }).page;
-    var html = renderer.renderLearnerPageHtml(assembled).html;
+    var html = renderer.renderLearnerPageHtml(attachPracticeStudyFlow(assembled)).html;
     assert.strictEqual(html.indexOf("util-scatterplot-svg"), -1, "Must not heuristically extract scatterplots from Markdown tables");
-    assert.ok(html.indexOf("<td>180</td>") !== -1, "Markdown data table still renders cleanly");
+    assert.ok(/<td(?: class="util-table-numeric")?>180<\/td>/.test(html), "Markdown data table still renders cleanly");
   });
 
   test("7. Live Practice canonical GAM contract includes structured scatterplot schema & example without changing Interactive", function () {
@@ -443,7 +475,7 @@ function runTests() {
       dla: buildDlaBaselinePage(),
       gam: gamPartial
     }).page;
-    var practiceHtml = renderer.renderLearnerPageHtml(assembled).html;
+    var practiceHtml = renderer.renderLearnerPageHtml(attachPracticeStudyFlow(assembled)).html;
     var practiceSvgs = practiceHtml.match(/<svg\b[^>]*class="util-scatterplot-svg"[\s\S]*?<\/svg>/g) || [];
     assert.strictEqual(practiceSvgs.length, 2, "Practice GAM must render both scatterplots");
     assert.strictEqual(

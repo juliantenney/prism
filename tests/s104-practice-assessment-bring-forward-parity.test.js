@@ -95,15 +95,13 @@ function resolveStep(api, wf, title, core) {
   return resolved.text;
 }
 
-test("commissioned Practice Design Page receives the bring-forward rule once with Practice placement and no brief", () => {
+test("commissioned Practice Design Page does not receive the bring-forward placement rule", () => {
   const { api } = loadApi();
   const wf = workflow(api, "practice", true);
   const text = resolveStep(api, wf, "Design Page");
 
-  assert.equal(countHeading(text, WP5_HEADING), 1);
-  assert.match(text, /Practice\. Place any required bring-forward once, in the activity_preamble or learner_task/);
-  assert.match(text, /Do not ask learners to have, keep, copy, bring or locate their earlier responses/);
-  assert.match(text, /If you completed the earlier activity, revisit/);
+  assert.equal(countHeading(text, WP5_HEADING), 0);
+  assert.doesNotMatch(text, /activity_preamble or learner_task/);
   assert.equal(countHeading(text, "COMMISSION SPECIFICATION"), 0);
   assert.equal(countHeading(text, HONOUR_HEADING), 0);
   assert.equal(resolveStep(api, wf, "Design Page"), text, "idempotent");
@@ -115,7 +113,7 @@ test("Practice Design Learning Activities now carries the Practice placement and
   const text = resolveStep(api, wf, "Design Learning Activities", "CORE DLA BODY");
   assert.equal(countHeading(text, WP5_HEADING), 1);
   assert.equal(countHeading(text, HONOUR_HEADING), 1);
-  assert.match(text, /Practice\. Place any required bring-forward once/);
+  assert.match(text, /Practice\. Place any required bring-forward once, in the activity setup or the study-flow action/);
   assert.match(text, /do not list earlier responses for them to have to hand/);
 });
 
@@ -124,7 +122,7 @@ test("Practice stages outside the learner-copy stages are unchanged", () => {
   const wf = workflow(api, "practice", true);
   const plan = resolveStep(api, wf, "Design Episode Plan", "CORE EP BODY");
   assert.equal(countHeading(plan, WP5_HEADING), 0, "Episode Plan must not receive the learner-facing block");
-  ["Generate Activity Materials", "Construct Learning Sequence"].forEach((title) => {
+  ["Generate Activity Materials"].forEach((title) => {
     const text = resolveStep(api, wf, title, "CORE BODY");
     assert.equal(countHeading(text, WP5_HEADING), 0, title);
   });

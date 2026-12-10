@@ -16,7 +16,7 @@ const workspaceFromResponsePart =
 const types = require("../lib/learner-renderer-vnext/response-part-types.js");
 const assessmentRuntime = require("../lib/learner-renderer-vnext/assessment-runtime.js");
 const draftAdapters = require("../lib/learner-renderer-vnext/learner-draft-adapters.js");
-const practiceContracts = require("../lib/ld-practice-presentation-contracts.js");
+const sibling = require("../lib/practice-sibling-prompts.js");
 const { loadPrismAppJsTestApi, DEFAULT_LIBS } = require("./prism-vm-lib-bootstrap.js");
 
 function practicePageWithSelections() {
@@ -427,6 +427,12 @@ function stubMatches(node, selector) {
   if (sel === ".util-assessment-item--interactive") {
     return !!(node.classList && node.classList.contains("util-assessment-item--interactive"));
   }
+  if (sel === '.util-assessment-item--interactive[data-assessment-checked="true"]') {
+    return (
+      !!(node.classList && node.classList.contains("util-assessment-item--interactive")) &&
+      node.getAttribute("data-assessment-checked") === "true"
+    );
+  }
   if (sel === "[data-assessment-result]") {
     return node.getAttribute("data-assessment-result") != null;
   }
@@ -516,7 +522,14 @@ test("determinate check + draft serialize/restore for Practice selection markup"
   assert.equal(restored.ok, true);
   assert.equal(radioYes.checked, true);
   assert.equal(radioNo.checked, false);
-  assert.notEqual(article.getAttribute("data-assessment-checked"), "true");
+  assert.equal(article.getAttribute("data-assessment-checked"), "true");
+  root.dispatchEvent({ type: "prism:learner-draft-restored", bubbles: true });
+  assert.equal(result.hidden, false);
+  assert.match(result.textContent, /Correct/i);
+
+  draftAdapters.clearWorkspaceState(article);
+  assert.equal(article.getAttribute("data-assessment-checked"), "false");
+  assert.equal(radioYes.checked, false);
 
   install.dispose();
 });
@@ -551,12 +564,13 @@ test("matching selection material renders labelled selects", () => {
   assert.match(html, /for="assessment-match-/);
 });
 
-test("Practice contracts commission selection materials; Interactive unchanged", () => {
-  assert.match(practiceContracts.CONTRACT_VERSION, /104M3-PRACTICE-RECONCILED-V1/);
-  const dla = practiceContracts.buildPracticePresentationContractBlock("dla");
-  assert.match(dla, /selection\.form "single_select"/);
-  assert.match(dla, /selection\.form "multi_select"/);
-  assert.match(dla, /selection\.form "matching"/);
+test("Practice sibling prompts commission selection materials; Interactive unchanged", () => {
+  const dla = sibling.buildDesignLearningActivitiesPrompt();
+  const gam = sibling.buildGenerateActivityMaterialsPrompt();
+  assert.match(dla, /single_select/);
+  assert.match(dla, /multi_select/);
+  assert.match(dla, /matching/);
+  assert.match(gam, /single_select/);
 
   const { api } = loadPrismAppJsTestApi({ libs: DEFAULT_LIBS.slice() });
   const interactiveDla = api.applyWorkflowStepRuntimePromptAugmentations(
@@ -577,5 +591,5 @@ test("Practice contracts commission selection materials; Interactive unchanged",
     {}
   );
   assert.doesNotMatch(interactiveDla, /101E-PRACTICE-SELECTION-PAYLOAD/);
-  assert.doesNotMatch(interactiveDla, /selection\.form "single_select"/);
+  assert.doesNotMatch(interactiveDla, /Practice local instructional design/);
 });

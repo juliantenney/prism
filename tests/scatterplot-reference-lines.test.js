@@ -11,7 +11,6 @@ const repoRoot = path.resolve(__dirname, "..");
 const plots = require(path.join(repoRoot, "lib", "learner-renderer-vnext", "expository-structured-materials.js"));
 const gamEnrich = require(path.join(repoRoot, "lib", "page-gam-enrich.js"));
 const gamContract = require(path.join(repoRoot, "lib", "ld-gam-page-enrich-contract.js"));
-const practiceContracts = require(path.join(repoRoot, "lib", "ld-practice-presentation-contracts.js"));
 const expositoryContracts = require(path.join(repoRoot, "lib", "expository-contracts.js"));
 const expositoryPrompts = require(path.join(repoRoot, "lib", "expository-sibling-prompts.js"));
 const situatedEvidence = require(path.join(repoRoot, "lib", "situated-task-evidence.js"));
@@ -232,7 +231,7 @@ test("GAM and Expository validation accept coordinate lines and reject an equati
 });
 
 test("generation prompts tell authors to supply endpoints and not a fitted equation", () => {
-  const practice = practiceContracts.buildPracticePresentationContractBlock("gam");
+  const practice = require("../lib/practice-sibling-prompts.js").buildGenerateActivityMaterialsPrompt();
   const gam = gamContract.buildGamPageEnrichContractBlock({ practiceProduct: true });
   const xm = expositoryPrompts.TEMPLATES.expository_materials;
   const situated = situatedPrompts.resolveTemplate("design_page", { progressive: true });
@@ -241,7 +240,7 @@ test("generation prompts tell authors to supply endpoints and not a fitted equat
     assert.match(prompt, /from/);
     assert.match(prompt, /Do not fit a line/);
   });
-  assert.match(practice, /zero-residual/);
+  assert.match(practice, /Do not fit a line|Do not emit slope, intercept, or regression_line/);
   assert.match(gam, /GAM-SCATTER-01/);
   assert.match(xm, /XM-SCATTER-01/);
 });

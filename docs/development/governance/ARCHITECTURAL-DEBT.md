@@ -260,7 +260,9 @@ Investigations should remain context-driven rather than forced into a rigid univ
 
 **Relationship to backlog:** Distinct from Interactive V2 redesign ([PB-FA-019](../../backlog/PRODUCT-BACKLOG.md#pb-fa-019--interactive-v2-educational-solution-design-and-interaction-surfaces)). Do not absorb into PB-FA-019 without an explicit allocation decision. Do not treat Option C as delivery of a full study-flow engine.
 
-**Disposition:** Retain as programme debt until a future evidence-led allocation decides whether a fuller study-flow execution surface is warranted.
+**Disposition:** Retain as programme debt until a future evidence-led allocation decides whether a fuller study-flow execution surface is warranted for Interactive.
+
+**Sprint 109 (2026-12-10):** [S109-D04](../sprints/2026-12-10-sprint-109-practice-architectural-simplification-and-editorial-coherence/decisions.md#s109-d04--accept-m5-close-sprint-109) closed Sprint 109. Practice publication uses `lib/practice-contract-109-render.js`, selected by product family. Practice study-flow execution does **not** close D-015, does not reopen Sprint 98, and does not change Interactive moment order. D-015 remains open and Interactive-only.
 
 ---
 

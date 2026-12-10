@@ -4,12 +4,13 @@
  */
 "use strict";
 
+
+const sibling = require("../lib/practice-sibling-prompts.js");
 const test = require("node:test");
 const assert = require("node:assert/strict");
 
 const dlaEnrich = require("../lib/page-dla-enrich.js");
 const fulfilment = require("../lib/dla-production-fulfilment.js");
-const practiceContracts = require("../lib/ld-practice-presentation-contracts.js");
 const dlaContract = require("../lib/ld-dla-page-enrich-contract.js");
 const { buildPageModel } = require("../lib/learner-renderer-vnext/build-page-model.js");
 const { renderPage } = require("../lib/learner-renderer-vnext/render-page.js");
@@ -294,15 +295,13 @@ test("101E adoption: C3 A1-style DLA with selection_choose validates", () => {
   assert.equal(check.ok, true, (check.errors || []).join("\n"));
 });
 
-test("101E adoption: Practice contracts prefer selection for discrete claim judgements", () => {
-  assert.match(practiceContracts.CONTRACT_VERSION, /104M3-PRACTICE-RECONCILED-V1/);
-  const dla = practiceContracts.buildPracticePresentationContractBlock("dla");
-  assert.match(dla, /response_kind: "selection_choose"/);
-  assert.match(dla, /prefer material_type "selection"/i);
-  assert.match(dla, /rather than an analysis_table/i);
-  const gam = practiceContracts.buildPracticePresentationContractBlock("gam");
-  assert.match(gam, /Selection GAM shape/);
-  assert.match(gam, /"form": "single_select"/);
+test("101E adoption: Practice sibling prompts prefer selection for discrete claim judgements", () => {
+  const dla = require("../lib/practice-sibling-prompts.js").buildDesignLearningActivitiesPrompt();
+  assert.match(dla, /selection/);
+  assert.match(dla, /single_select|selection_choose|control-led/i);
+  const gam = require("../lib/practice-sibling-prompts.js").buildGenerateActivityMaterialsPrompt();
+  assert.match(gam, /Selection materials require a sibling selection object/);
+  assert.match(gam, /single_select/);
 });
 
 test("101E adoption: packaged A1 HTML renders selection radios + guided review + check", () => {

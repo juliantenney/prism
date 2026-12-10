@@ -19,7 +19,6 @@ const EXPECTED_COMMISSION_NATIVE_PIPELINES = {
     "Design Episode Plan",
     "Design Learning Activities",
     "Generate Activity Materials",
-    "Construct Learning Sequence",
     "Design Page"
   ],
   expository: [
@@ -499,7 +498,7 @@ test("Deletion of a commissioned component immediately reconciles controls, batc
   assert.deepEqual(
     Array.from(c1Recreated.steps, (s) => String(s.title)),
     EXPECTED_COMMISSION_NATIVE_PIPELINES.practice,
-    "recreated Practice workflow must use 5-step commission-native pipeline"
+    "recreated Practice workflow must use the four-call pipeline"
   );
   assert.equal(
     c1Recreated.workflowBriefResolution.resolvedFactors.source_context,

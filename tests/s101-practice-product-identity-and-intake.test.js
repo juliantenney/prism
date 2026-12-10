@@ -8,7 +8,6 @@ const family = require("../lib/first-class-workflow-family.js");
 const intake = require("../lib/first-class-commission-intake.js");
 const designPage = require("../lib/learning-journey-design-page.js");
 const buildPageModel = require("../lib/learner-renderer-vnext/build-page-model.js");
-const practiceContracts = require("../lib/ld-practice-presentation-contracts.js");
 const siblingPrompts = require("../lib/learning-journey-sibling-prompts.js");
 
 const SPEC = [
@@ -37,7 +36,7 @@ test("Practice is not offered as a Create-menu declaration", () => {
   );
 });
 
-test("Practice intake builds Practice identity with Interactive stage topology", () => {
+test("Practice intake builds Practice identity without the sequence model stage", () => {
   const result = intake.intakeCommission({
     productId: "practice",
     specificationText: SPEC,
@@ -54,8 +53,9 @@ test("Practice intake builds Practice identity with Interactive stage topology",
   assert.equal(result.family.identity.ldCreateOutputType, family.LD_PRACTICE);
   assert.deepEqual(
     result.family.titles.filter((t) => t !== "Normalize Content"),
-    family.INTERACTIVE_TITLES
+    family.INTERACTIVE_TITLES.filter((t) => t !== "Construct Learning Sequence")
   );
+  assert.equal(result.family.titles.includes("Construct Learning Sequence"), false);
   assert.equal(result.family.deliverySeed.page_kind, "practice");
   assert.equal(result.family.deliverySeed.commission_specification, SPEC);
   assert.match(String(result.family.deliverySeed.journey_context || ""), /constraint matters/i);
@@ -110,14 +110,13 @@ test("LJ commissioning sibling prompt prefers Practice for activity", () => {
   assert.match(body, /CENTRE OF GRAVITY/);
 });
 
-test("Practice presentation contracts expose Practice DP shape", () => {
-  const block = practiceContracts.buildPracticePresentationContractBlock();
-  assert.match(block, /page_kind "practice"/);
-  assert.match(block, /Purpose-driven editorial furniture/i);
-  assert.match(block, /page_synthesis: \{\} or partial omissions are valid/i);
-  assert.match(block, /Do NOT impose a universal attempt-before-explanation rule/);
-  const shape = practiceContracts.buildCanonicalPracticeDesignPageShapeSnippet();
-  assert.match(shape, /"product_id": "practice"/);
+test("Practice Design Page prompt authors preamble and closure", () => {
+  const live = require("../lib/practice-sibling-prompts.js").buildDesignPagePrompt();
+  assert.match(live, /page_kind "practice"/);
+  assert.match(live, /preamble/);
+  assert.match(live, /closure/);
+  assert.match(live, /Do not author overview, learning_purpose, knowledge_summary/);
+  assert.match(live, /product_id "practice"/);
 });
 
 test("renderer recognises Practice pages and does not treat Interactive as Practice", () => {

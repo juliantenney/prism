@@ -1185,6 +1185,14 @@
                 </div>
                 <div class="form-row compact workflow-sort-row">
                   <div class="form-group small">
+                    <label for="workflowCategoryFilter">Category</label>
+                    <select id="workflowCategoryFilter" autocomplete="off">
+                      <option value="all">All</option>
+                      <option value="Content" selected>Content</option>
+                      <option value="uncategorised">Uncategorised</option>
+                    </select>
+                  </div>
+                  <div class="form-group small">
                     <label for="workflowSortSelect">Sort by</label>
                     <select id="workflowSortSelect" autocomplete="off">
                       <option value="updatedDesc">Updated (newest)</option>
@@ -1299,6 +1307,20 @@
                   placeholder="e.g. onboarding, compliance, workshop"
                   autocomplete="off"
                 />
+              </div>
+              <div class="form-group">
+                <label for="workflowLibraryCategory">Category</label>
+                <p id="workflowLibraryCategoryHint" class="helper-text">
+                  Optional organisational category (independent of product type and tags). Leave blank for Uncategorised.
+                </p>
+                <input
+                  type="text"
+                  id="workflowLibraryCategory"
+                  list="workflowLibraryCategoryOptions"
+                  placeholder="e.g. Content, Research…"
+                  autocomplete="off"
+                />
+                <datalist id="workflowLibraryCategoryOptions"></datalist>
               </div>
               <div class="form-group">
                 <label for="workflowLibraryNotes">Workflow notes</label>
@@ -1521,6 +1543,7 @@
   <script src="lib/learning-journey-learner-package.js?v=20261126-s104-presentation-polish"></script>
   <script src="lib/learning-journey-workflow-hierarchy.js?v=20261116-lj-effective-updated"></script>
   <script src="lib/workflow-list-presentation.js?v=20261125-s105-m4i"></script>
+  <script src="lib/workflow-category.js?v=20261210-wf-category"></script>
   <script src="lib/learning-journey-sibling-prompts.js?v=20261126-s104-policy"></script>
   <script src="lib/learning-journey-shared-source.js?v=20261125-s105-m4"></script>
   <script src="lib/learning-journey-assemble.js?v=20261126-s104-f01f02"></script>

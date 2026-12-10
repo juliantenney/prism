@@ -1477,7 +1477,8 @@ textarea:focus {
 }
 
 .workflow-sort-row .form-group.small {
-  flex: 1 1 100%;
+  flex: 1 1 10rem;
+  min-width: 0;
   max-width: 100%;
 }
 
@@ -2716,6 +2717,7 @@ textarea:focus {
 
   .workflow-sort-row .form-group.small {
     flex: 1 1 100%;
+    min-width: 0;
     max-width: 100%;
   }
 

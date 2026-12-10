@@ -1,6 +1,6 @@
 # Next sprint — active programme
 
-**Status:** **No open sprint.** [Sprint 109](sprint-109-practice-architectural-simplification-and-editorial-coherence.md) is **CLOSED — COMPLETE** (`S109-D04`, 2026-12-10). [PB-FA-059](../backlog/PRODUCT-BACKLOG.md#pb-fa-059--practice-architectural-simplification-and-editorial-coherence) is delivered. Inter-sprint maintenance on 9 December remains [HANDOVER-2026-12-09.md](HANDOVER-2026-12-09.md).  
+**Status:** **No open sprint.** [Sprint 109](sprint-109-practice-architectural-simplification-and-editorial-coherence.md) is **CLOSED — COMPLETE** (`S109-D04`, 2026-12-10). [PB-FA-059](../backlog/PRODUCT-BACKLOG.md#pb-fa-059--practice-architectural-simplification-and-editorial-coherence) is delivered. Sprint 110 is **reserved** for the next formal sprint and has not been opened. Inter-sprint work: [HANDOVER-2026-12-10.md](HANDOVER-2026-12-10.md) (workflow categories) · [HANDOVER-2026-12-09.md](HANDOVER-2026-12-09.md).  
 **Updated:** 2026-12-10
 
 ---
@@ -19,8 +19,9 @@ Sprint 107–109 acceptance evidence, architectural decisions, and accepted limi
 
 | Item | State |
 | ---- | ----- |
-| Active sprint | **None.** Next sprint not yet opened |
+| Active sprint | **None.** Sprint 110 reserved; not opened |
 | Delivered | [PB-FA-059](../backlog/PRODUCT-BACKLOG.md#pb-fa-059--practice-architectural-simplification-and-editorial-coherence). [PB-FA-050](../backlog/PRODUCT-BACKLOG.md#pb-fa-050--learning-journey-phase-preservation-and-realisation) |
+| Inter-sprint (10 Dec) | My Workflows categories — [HANDOVER-2026-12-10.md](HANDOVER-2026-12-10.md) |
 | Reserved | [PB-FA-047](../backlog/PRODUCT-BACKLOG.md#pb-fa-047--learning-journey-editorial-image-orchestration) for the vibe coding day |
 | January strategic activity | [PB-FA-027](../backlog/PRODUCT-BACKLOG.md#pb-fa-027--learning-design-extraction-analysis-and-refinement) — Learning Design Extraction, Analysis and Refinement; prioritise pre-production Learning Journey analysis; not sprint-allocated |
 | After Christmas | Develop the complete **Becoming a Political Economist** Learning Journey (ten weeks, 30 hours) as a flagship production exercise. Not a sprint. Requirements and the evidence-led loop are in [HANDOVER-2026-12-09.md](HANDOVER-2026-12-09.md) |
@@ -35,7 +36,7 @@ Sprint 107–109 acceptance evidence, architectural decisions, and accepted limi
 
 ## Immediate next
 
-1. Do not open a new sprint until the product owner authorises one.
+1. Do not open Sprint 110 until the product owner authorises the next formal sprint.
 2. Leave PB-FA-047 untouched until the vibe coding day.
 3. Leave PB-FA-027 as January strategic exploration through existing custom workflows. No implementation now.
 4. After Christmas, develop the complete **Becoming a Political Economist** Learning Journey as a flagship production exercise.

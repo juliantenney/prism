@@ -526,12 +526,15 @@
     els.workflowListSearchClear = document.getElementById("workflowListSearchClear");
     els.workflowTagFilter = document.getElementById("workflowTagFilter");
     els.workflowTagFilterClear = document.getElementById("workflowTagFilterClear");
+    els.workflowCategoryFilter = document.getElementById("workflowCategoryFilter");
     els.workflowSortSelect = document.getElementById("workflowSortSelect");
     els.workflowHiddenSelectionHint = document.getElementById("workflowHiddenSelectionHint");
     els.workflowHiddenSelectionHintText = document.getElementById("workflowHiddenSelectionHintText");
     els.workflowDetail = document.getElementById("workflowDetail");
     els.workflowName = document.getElementById("workflowName");
     els.workflowLibraryTags = document.getElementById("workflowLibraryTags");
+    els.workflowLibraryCategory = document.getElementById("workflowLibraryCategory");
+    els.workflowLibraryCategoryOptions = document.getElementById("workflowLibraryCategoryOptions");
     els.workflowLibraryNotes = document.getElementById("workflowLibraryNotes");
     els.workflowMetaCreated = document.getElementById("workflowMetaCreated");
     els.workflowMetaUpdated = document.getElementById("workflowMetaUpdated");
@@ -39738,6 +39741,19 @@
   // Workflows (design-only, no API execution)
   // -----------------------------
 
+  function resolveWorkflowCategoryLib() {
+    if (window.PRISM_WORKFLOW_CATEGORY) return window.PRISM_WORKFLOW_CATEGORY;
+    if (typeof globalThis !== "undefined" && globalThis.PRISM_WORKFLOW_CATEGORY) {
+      return globalThis.PRISM_WORKFLOW_CATEGORY;
+    }
+    try {
+      if (typeof require === "function") {
+        return require("./lib/workflow-category.js");
+      }
+    } catch (_e) {}
+    return null;
+  }
+
   function buildWorkflowSearchHaystack(wf) {
     if (!wf || typeof wf !== "object") return "";
     var spec = normalizeWorkflowOutputSpec(wf.workflowOutputSpec);
@@ -39768,6 +39784,12 @@
     });
     parts.push((Array.isArray(wf.tags) ? wf.tags : []).join(" "));
     parts.push(typeof wf.notes === "string" ? wf.notes : String(wf.notes || ""));
+    var categoryLib = resolveWorkflowCategoryLib();
+    if (categoryLib && typeof categoryLib.getWorkflowCategory === "function") {
+      parts.push(categoryLib.getWorkflowCategory(wf));
+    } else if (wf.category) {
+      parts.push(String(wf.category));
+    }
     return parts.join(" ").toLowerCase();
   }
 
@@ -39794,7 +39816,20 @@
     var fi = filters || {};
     var query = String(fi.query || "").trim().toLowerCase();
     var tagFilters = Array.isArray(fi.tag) ? fi.tag : [];
+    var categoryFilter = String(fi.category || "all").trim() || "all";
     var sort = String(fi.sort || "updatedDesc").trim() || "updatedDesc";
+    var categoryLib = resolveWorkflowCategoryLib();
+
+    if (
+      categoryLib &&
+      typeof categoryLib.matchesCategoryFilter === "function" &&
+      categoryFilter &&
+      categoryFilter !== "all"
+    ) {
+      items = items.filter(function (wf) {
+        return categoryLib.matchesCategoryFilter(wf, categoryFilter);
+      });
+    }
 
     if (query) {
       items = items.filter(function (wf) {
@@ -39916,13 +39951,79 @@
     var query = els.workflowListSearch
       ? String(els.workflowListSearch.value || "").trim().toLowerCase()
       : "";
+    var categoryLib = resolveWorkflowCategoryLib();
+    var defaultCategory =
+      categoryLib && categoryLib.CONTENT_CATEGORY ? categoryLib.CONTENT_CATEGORY : "Content";
+    var category = els.workflowCategoryFilter
+      ? String(els.workflowCategoryFilter.value || "").trim()
+      : defaultCategory;
+    if (!category) category = defaultCategory;
     var sort = els.workflowSortSelect ? String(els.workflowSortSelect.value || "").trim() : "updatedDesc";
     if (!sort) sort = "updatedDesc";
     return {
       query: query,
       tag: tagList,
+      category: category,
       sort: sort
     };
+  }
+
+  function refreshWorkflowCategoryFilterOptions(workflows) {
+    var select = els.workflowCategoryFilter;
+    if (!select) return;
+    var categoryLib = resolveWorkflowCategoryLib();
+    if (!categoryLib || typeof categoryLib.buildCategoryFilterOptions !== "function") return;
+    var previous = String(select.value || "").trim();
+    var options = categoryLib.buildCategoryFilterOptions(
+      Array.isArray(workflows) ? workflows : state.workflows || []
+    );
+    select.innerHTML = "";
+    options.forEach(function (opt) {
+      var option = document.createElement("option");
+      option.value = opt.value;
+      option.textContent = opt.label;
+      select.appendChild(option);
+    });
+    var stillPresent = options.some(function (opt) {
+      return String(opt.value) === previous;
+    });
+    if (stillPresent) {
+      select.value = previous;
+    } else if (
+      previous &&
+      previous !== categoryLib.FILTER_ALL &&
+      previous !== categoryLib.FILTER_UNCATEGORISED &&
+      previous !== categoryLib.CONTENT_CATEGORY
+    ) {
+      select.value = categoryLib.CONTENT_CATEGORY || "Content";
+    } else {
+      select.value = previous || categoryLib.CONTENT_CATEGORY || "Content";
+    }
+  }
+
+  function refreshWorkflowLibraryCategoryOptions(workflows) {
+    var datalist = els.workflowLibraryCategoryOptions;
+    if (!datalist) return;
+    var categoryLib = resolveWorkflowCategoryLib();
+    var assigned =
+      categoryLib && typeof categoryLib.collectAssignedCategories === "function"
+        ? categoryLib.collectAssignedCategories(
+            Array.isArray(workflows) ? workflows : state.workflows || []
+          )
+        : [];
+    if (
+      categoryLib &&
+      categoryLib.CONTENT_CATEGORY &&
+      assigned.indexOf(categoryLib.CONTENT_CATEGORY) === -1
+    ) {
+      assigned = [categoryLib.CONTENT_CATEGORY].concat(assigned);
+    }
+    datalist.innerHTML = "";
+    assigned.forEach(function (cat) {
+      var option = document.createElement("option");
+      option.value = cat;
+      datalist.appendChild(option);
+    });
   }
 
   function syncWorkflowFilterClearButton(inputEl, clearBtn) {
@@ -39967,7 +40068,7 @@
       hintText.textContent =
         'Editing "' +
         (selWf.name || "Untitled workflow") +
-        '" — it is hidden by the current filters. Clear Search or Tag filter to show it in the list.';
+        '" — it is hidden by the current filters. Clear Search or Tag filter, or choose All under Category, to show it in the list.';
     } else {
       hint.classList.add("hidden");
       hintText.textContent = "";
@@ -40130,6 +40231,17 @@
         if (migrated.changed) migratedAny = true;
         return migrated.workflow;
       });
+      var categoryLib = resolveWorkflowCategoryLib();
+      if (categoryLib && typeof categoryLib.applyWorkflowCategoryBackfill === "function") {
+        var beforeBackfill = state.workflows.map(function (wf) {
+          return wf && Object.prototype.hasOwnProperty.call(wf, "category") ? wf.category : null;
+        });
+        categoryLib.applyWorkflowCategoryBackfill(state.workflows);
+        state.workflows.forEach(function (wf, idx) {
+          var after = wf && Object.prototype.hasOwnProperty.call(wf, "category") ? wf.category : null;
+          if (beforeBackfill[idx] !== after) migratedAny = true;
+        });
+      }
       return { migratedAny: migratedAny };
     } catch (_e) {
       if (Array.isArray(state.workflows) && state.workflows.length) {
@@ -42186,6 +42298,8 @@
     }
     if (!els.workflowList) return;
     renderLibraryWorkflowFilterOptions();
+    refreshWorkflowCategoryFilterOptions(all);
+    refreshWorkflowLibraryCategoryOptions(all);
 
     els.workflowList.innerHTML = "";
     if (!all.length) {
@@ -42412,6 +42526,7 @@
     state.workflowRunWorkloadFeasibilityWarnings = {};
     if (els.workflowName) els.workflowName.value = "";
     if (els.workflowLibraryTags) els.workflowLibraryTags.value = "";
+    if (els.workflowLibraryCategory) els.workflowLibraryCategory.value = "";
     if (els.workflowLibraryNotes) els.workflowLibraryNotes.value = "";
     if (els.workflowMetaCreated) els.workflowMetaCreated.textContent = "Created: —";
     if (els.workflowMetaUpdated) els.workflowMetaUpdated.textContent = "Updated: —";
@@ -42531,6 +42646,14 @@
     if (els.workflowName) els.workflowName.value = wf.name || "";
     if (els.workflowLibraryTags) {
       els.workflowLibraryTags.value = (Array.isArray(wf.tags) ? wf.tags : []).join(", ");
+    }
+    refreshWorkflowLibraryCategoryOptions(state.workflows);
+    if (els.workflowLibraryCategory) {
+      var categoryLibForDetail = resolveWorkflowCategoryLib();
+      els.workflowLibraryCategory.value =
+        categoryLibForDetail && typeof categoryLibForDetail.getWorkflowCategory === "function"
+          ? categoryLibForDetail.getWorkflowCategory(wf)
+          : String((wf && wf.category) || "").trim();
     }
     if (els.workflowLibraryNotes) {
       els.workflowLibraryNotes.value = typeof wf.notes === "string" ? wf.notes : "";
@@ -44479,6 +44602,18 @@
             })
             .filter(Boolean)
         : [];
+    var categoryLibForGather = resolveWorkflowCategoryLib();
+    var workflowCategoryRaw =
+      els.workflowLibraryCategory && typeof els.workflowLibraryCategory.value === "string"
+        ? els.workflowLibraryCategory.value
+        : "";
+    var workflowCategory =
+      categoryLibForGather && typeof categoryLibForGather.resolveCategoryAssignment === "function"
+        ? categoryLibForGather.resolveCategoryAssignment(
+            workflowCategoryRaw,
+            categoryLibForGather.collectAssignedCategories(state.workflows || [])
+          )
+        : String(workflowCategoryRaw || "").trim();
     var workflowNotes = (els.workflowLibraryNotes && els.workflowLibraryNotes.value) || "";
     workflowNotes = String(workflowNotes).trim();
     var artefacts = (els.workflowArtefacts && els.workflowArtefacts.value) || "";
@@ -44655,6 +44790,7 @@
       id: state.selectedWorkflowId,
       name: name.trim() || "Untitled workflow",
       tags: workflowTags,
+      category: workflowCategory,
       notes: workflowNotes,
       selectedDomains: getSelectedWorkflowDomains(),
       artefacts: artefacts.trim(),
@@ -44725,6 +44861,7 @@
         id: newId,
         name: "New workflow",
         tags: [],
+        category: "",
         notes: "",
         selectedDomains: ["general"],
         artefacts: "",
@@ -48803,6 +48940,16 @@
     wf.notes =
       typeof wf.notes === "string" ? wf.notes : String(wf.notes == null ? "" : wf.notes);
 
+    // Optional organisational category (independent of product family and tags).
+    // Unset stays unset so catalogue load can backfill Content once; explicit ""
+    // means the author cleared the assignment.
+    var categoryLib = resolveWorkflowCategoryLib();
+    if (categoryLib && typeof categoryLib.normalizeWorkflowCategoryField === "function") {
+      categoryLib.normalizeWorkflowCategoryField(wf, state && Array.isArray(state.workflows) ? state.workflows : null);
+    } else if (Object.prototype.hasOwnProperty.call(wf, "category") && wf.category != null) {
+      wf.category = String(wf.category || "").trim();
+    }
+
     var createdMs = wf.createdAt;
     var updatedMs = wf.updatedAt;
     var createdOk = typeof createdMs === "number" && isFinite(createdMs);
@@ -49480,6 +49627,13 @@
         });
 
         return importChain.then(function () {
+          var categoryLibImport = resolveWorkflowCategoryLib();
+          if (
+            categoryLibImport &&
+            typeof categoryLibImport.applyWorkflowCategoryBackfill === "function"
+          ) {
+            categoryLibImport.applyWorkflowCategoryBackfill(state.workflows);
+          }
           saveWorkflows();
           renderWorkflowList();
 
@@ -49978,6 +50132,13 @@
       design.commissionIntake.sourceJourneyWorkflowId
     ) {
       wf.sourceWorkflowId = String(design.commissionIntake.sourceJourneyWorkflowId || "").trim();
+    }
+    var categoryLibForCreate = resolveWorkflowCategoryLib();
+    if (categoryLibForCreate && typeof categoryLibForCreate.stampContentCategoryIfEligible === "function") {
+      categoryLibForCreate.stampContentCategoryIfEligible(
+        wf,
+        Array.isArray(state.workflows) ? state.workflows.concat([wf]) : [wf]
+      );
     }
     clearLearningJourneyDesignPageModelPromptSeed(wf);
     clearSituatedTaskDesignPageModelPromptSeed(wf);
@@ -70821,10 +70982,15 @@
         clearWorkflowDiscoveryFilterField(els.workflowTagFilter, els.workflowTagFilterClear);
       });
     }
+    if (els.workflowCategoryFilter) {
+      els.workflowCategoryFilter.addEventListener("change", renderWorkflowList);
+    }
     if (els.workflowSortSelect) {
       els.workflowSortSelect.addEventListener("change", renderWorkflowList);
     }
     syncWorkflowDiscoveryClearButtons();
+    refreshWorkflowCategoryFilterOptions(state.workflows);
+    refreshWorkflowLibraryCategoryOptions(state.workflows);
     if (els.newWorkflowBtn) {
       els.newWorkflowBtn.addEventListener("click", handleNewWorkflow);
     }
@@ -72064,6 +72230,9 @@
     };
     prismTestApi.buildWorkflowSearchHaystack = buildWorkflowSearchHaystack;
     prismTestApi.applyWorkflowListFilters = applyWorkflowListFilters;
+    prismTestApi.resolveWorkflowCategoryLib = resolveWorkflowCategoryLib;
+    prismTestApi.refreshWorkflowCategoryFilterOptions = refreshWorkflowCategoryFilterOptions;
+    prismTestApi.getActiveWorkflowListFilters = getActiveWorkflowListFilters;
     prismTestApi.getActiveWorkflowListFiltersForTest = getActiveWorkflowListFilters;
     prismTestApi.syncWorkflowFilterClearButtonForTest = syncWorkflowFilterClearButton;
     prismTestApi.clearWorkflowDiscoveryFilterFieldForTest = clearWorkflowDiscoveryFilterField;

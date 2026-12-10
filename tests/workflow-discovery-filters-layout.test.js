@@ -29,7 +29,7 @@ test("My Workflows Search and Tag filter sit in the list-stack discovery row", (
   assert.match(markup, /for="workflowTagFilter">Tag filter</);
 });
 
-test("Search and Tag filter use contextual clear controls; Sort by stays alone", () => {
+test("Search and Tag filter use contextual clear controls; Category sits beside Sort by", () => {
   const markup = discoveryFiltersMarkup();
   assert.match(markup, /class="workflow-filter-input-wrap"/);
   assert.match(
@@ -45,9 +45,19 @@ test("Search and Tag filter use contextual clear controls; Sort by stays alone",
   assert.doesNotMatch(markup, /Clear filters/);
   assert.match(markup, /class="form-row compact workflow-sort-row"/);
   const sortRowStart = markup.indexOf("workflow-sort-row");
-  const sortRow = markup.slice(sortRowStart, markup.indexOf("</div>", markup.indexOf("workflowSortSelect", sortRowStart)) + 6);
+  const sortRow = markup.slice(sortRowStart);
+  assert.match(sortRow, /id="workflowCategoryFilter"/);
   assert.match(sortRow, /id="workflowSortSelect"/);
+  assert.match(sortRow, /value="Content"[^>]*selected|selected[^>]*value="Content"/);
+  assert.ok(
+    sortRow.indexOf("workflowCategoryFilter") < sortRow.indexOf("workflowSortSelect"),
+    "Category precedes Sort by"
+  );
   assert.doesNotMatch(sortRow, /workflow-filter-clear-btn|Clear filters/);
+  assert.match(
+    styleCss,
+    /\.workflow-sort-row\s+\.form-group\.small\s*\{[^}]*flex:\s*1\s+1\s+10rem/s
+  );
   assert.match(
     styleCss,
     /\.workflow-sort-row\s+\.form-group\.small\s*\{[^}]*max-width:\s*100%/s

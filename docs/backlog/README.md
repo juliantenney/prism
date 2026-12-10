@@ -4,7 +4,7 @@
 
 **Programme status:** **Alpha development complete** (2026-09-02). Current phase is the **alpha-use period**.
 
-**Open sprint:** **None.** Sprint 110 is reserved for the next formal sprint.  
+**Open sprint:** [Sprint 110 — Disciplinary Graphical Representations](../sprints/sprint-110-disciplinary-graphical-representations.md) — **OPEN — M0 awaiting design acceptance** (`S110-D01`). [PB-FA-018](PRODUCT-BACKLOG.md#pb-fa-018--shared-data-and-mathematical-visualisation) · [PB-FA-035](PRODUCT-BACKLOG.md#pb-fa-035--shared-structured-representations-and-native-svg-rendering).  
 **Last closed:** [Sprint 109](../development/sprints/2026-12-10-sprint-109-practice-architectural-simplification-and-editorial-coherence/SPRINT-109-CLOSURE.md) — **CLOSED — COMPLETE** (`S109-D04`). [PB-FA-059](PRODUCT-BACKLOG.md#pb-fa-059--practice-architectural-simplification-and-editorial-coherence) delivered.  
 **Inter-sprint:** [HANDOVER-2026-12-10.md](../sprints/HANDOVER-2026-12-10.md) (My Workflows categories) · [HANDOVER-2026-12-09.md](../sprints/HANDOVER-2026-12-09.md).  
 **Prior closed:** [Sprint 108](../development/sprints/2026-12-07-sprint-108-learning-journey-phase-preservation-and-realisation/SPRINT-108-CLOSURE.md) · [Sprint 107](../development/sprints/2026-12-07-sprint-107-situated-task-v2/SPRINT-107-CLOSURE.md) — **CLOSED — COMPLETE**. [Sprint 104](../development/sprints/2026-11-24-sprint-104-workload-fidelity-and-proportionate-authoring/SPRINT-104-START-HERE.md) is **CLOSED — COMPLETE WITH QUALIFICATIONS** (`S104-D09`); [PB-FA-025](PRODUCT-BACKLOG.md#pb-fa-025--duration-fidelity-learner-workload-budgeting) remains open and the estimator stays deferred.  
@@ -33,6 +33,6 @@ Do **not** promote historical sprint architectural-debt ledgers wholesale into t
 
 ## Navigation
 
-- Programme pointer: [NEXT-SPRINT.md](../sprints/NEXT-SPRINT.md) — **No open sprint.** Sprint 109 **CLOSED — COMPLETE**. Sprint 110 reserved. Inter-sprint [HANDOVER-2026-12-10.md](../sprints/HANDOVER-2026-12-10.md). S103-D01 remains the accepted architectural policy  
+- Programme pointer: [NEXT-SPRINT.md](../sprints/NEXT-SPRINT.md) — **Sprint 110 OPEN — M0 awaiting design acceptance.** Sprint 109 **CLOSED — COMPLETE**. Inter-sprint [HANDOVER-2026-12-10.md](../sprints/HANDOVER-2026-12-10.md). S103-D01 remains the accepted architectural policy  
 - Alpha close: [SPRINT-82-CLOSURE.md](../development/sprints/2026-09-01-sprint-82-maths-entry-and-alpha-completion/SPRINT-82-CLOSURE.md)  
 - Sprint index: [docs/sprints/README.md](../sprints/README.md)  

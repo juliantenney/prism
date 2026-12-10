@@ -640,3 +640,116 @@ test("Slice 4: no image-generation or renderer behaviour is introduced", () => {
   assert.ok(!("image_url" in result.jobs[0]));
   assert.ok(!("asset_id" in result.jobs[0]));
 });
+
+test("nested activity body property paths resolve", () => {
+  const page = basePage({
+    activities: [
+      {
+        activity_id: "A1",
+        learner_task: "Task",
+        body: {
+          relationship_map: { nodes: [{ id: "n1", label: "Mercantilism" }], relationships: [] },
+          accessible_description: "Historical schools linked across periods."
+        },
+        materials: []
+      },
+      ACTIVITIES[1]
+    ],
+    visual_affordances: [
+      validActivityGenerate({
+        evidence_anchors: ["A1.body.relationship_map", "A1.body.accessible_description"]
+      })
+    ]
+  });
+  const result = planner.planPrismVisualJobs(page);
+  assert.equal(result.valid, true, JSON.stringify(result.errors));
+  assert.equal(result.jobs[0].resolved_sources.length, 2);
+  assert.equal(result.jobs[0].resolved_sources[0].field, "body.relationship_map");
+  assert.match(result.jobs[0].resolved_sources[1].content_text, /Historical schools/);
+});
+
+test("Expository material_id.body.* anchors resolve for relationship_map jobs", () => {
+  const page = {
+    artifact_type: "page",
+    schema_version: "2.0.0",
+    title: "Why economists disagree",
+    visual_affordance_schema_version: "38.4",
+    activities: [],
+    activities_visual_review: [],
+    sections: [
+      {
+        section_id: "S2",
+        title: "Historical relationships",
+        purpose: "Map schools across periods",
+        knowledge_focus: "Historical lineages",
+        synthesis: "Relationships recur across periods",
+        materials: [
+          {
+            material_id: "M01",
+            kind: "relationship_map",
+            title: "Historical relationships",
+            body: {
+              relationship_map: {
+                periods: [
+                  { historical_period_id: "p1", label: "Mercantilist era" },
+                  { historical_period_id: "p2", label: "Classical era" }
+                ],
+                relationships: [
+                  {
+                    from_node_id: "p1",
+                    to_node_id: "p2",
+                    relationship_type: "intellectual succession"
+                  }
+                ]
+              },
+              accessible_description:
+                "Mercantilist era connects forward to the Classical era by intellectual succession."
+            }
+          }
+        ]
+      }
+    ],
+    visual_affordances: [
+      {
+        affordance_id: "va-S2-historical-relationships-01",
+        scope: "section",
+        section_id: "S2",
+        visual_decision: "generate",
+        visual_slot: "section-after-content",
+        tier: "essential",
+        purpose: "synthesis",
+        preferred_representation: "concept_map",
+        subject: "Historical relationships among schools",
+        context: "Visual brief: show warranted historical relationships from M01.",
+        evidence_anchors: ["M01.body.relationship_map", "M01.body.accessible_description"],
+        rationale: "Makes historical relationships inspectable.",
+        reasoning_supported: "Learners see lineages across periods.",
+        learner_stage: "post_reasoning",
+        anti_spoiler: false,
+        representation_avoid: ["generic_infographic"],
+        canonical_discipline_note: "Only authored relationships.",
+        requires_exact_data_match: false,
+        must_show: ["Mercantilist era", "Classical era"],
+        must_not_show: ["invented schools"],
+        allowed_claims: ["Historical relationships are authored in M01."],
+        disallowed_claims: ["Unwarranted causal arrows."],
+        source_basis: "M01.body.relationship_map",
+        caption_intent: "Historical relationship map.",
+        alt_text: "Relationship map of historical schools.",
+        detailed_description:
+          "Mercantilist era connects forward to the Classical era by intellectual succession.",
+        discipline_risk_level: "medium"
+      }
+    ],
+    page_synthesis: {}
+  };
+  const result = planner.planPrismVisualJobs(page);
+  assert.equal(result.valid, true, JSON.stringify(result.errors));
+  assert.equal(result.jobs.length, 1);
+  assert.equal(result.jobs[0].affordance_id, "va-S2-historical-relationships-01");
+  assert.equal(result.jobs[0].resolved_sources.length, 2);
+  assert.equal(result.jobs[0].resolved_sources[0].source_type, "page_material");
+  assert.equal(result.jobs[0].resolved_sources[0].material_id, "M01");
+  assert.match(JSON.stringify(result.jobs[0].resolved_sources[0].content_structured), /Mercantilist/);
+  assert.match(result.jobs[0].resolved_sources[1].content_text, /intellectual succession/);
+});

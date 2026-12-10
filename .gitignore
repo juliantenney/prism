@@ -6,7 +6,11 @@ tools/_tmp_hetero_live_export/
 /test*.txt
 /tmp-*
 /temp/
-# Dotted local inspection / unzip extracts (historically got committed)
+/tmp/
+# Preferred local diagnostic / scratch workspace (contents ignored; README tracked)
+.tmp/*
+!.tmp/README.md
+# Legacy dotted local inspection / unzip extracts (historically got committed)
 /.tmp-*/
 /page - *.html
 /NEXT-CHAT-CONTEXT.md

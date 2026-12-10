@@ -274,6 +274,18 @@ Avoid creating another rolling `current-state.md`.
 
 ---
 
+# Temporary workspace and scratch artefacts
+
+Use a single repository-local temporary workspace for short-lived diagnostics:
+
+`.tmp/<short-purpose>/`
+
+Examples: unzipped publication packages under inspection, one-off diagnostic scripts, inventories, and non-fixture smoke outputs.
+
+Do **not** create root-level `tmp-*`, `temp/`, or other ad-hoc dump directories. Put temporary work under `.tmp/`, keep only what the current investigation needs, and delete it when finished.
+
+Durable sprint evidence belongs under `docs/development/sprints/`. Intentional regression fixtures belong under `tests/fixtures/` (or an equivalent tracked fixture path). Do not commit generated `.tmp/` contents; only `.tmp/README.md` is tracked.
+
 # Archive and deletion
 
 Archive historical documentation when it remains useful provenance but no longer describes current practice.

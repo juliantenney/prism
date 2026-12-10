@@ -27,7 +27,7 @@ const {
 } = require("./prism-vm-lib-bootstrap.js");
 
 const repoRoot = path.resolve(__dirname, "..");
-const EVIDENCE_DIR = path.join(repoRoot, "tmp-s101e-export-path-evidence");
+const EVIDENCE_DIR = path.join(repoRoot, ".tmp", "s101e-export-path-evidence");
 
 function claimSelection(activityId, id, title, prompt, correct) {
   return {

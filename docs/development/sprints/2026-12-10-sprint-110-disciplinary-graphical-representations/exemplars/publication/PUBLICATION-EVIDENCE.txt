@@ -1,0 +1,9 @@
+standalone Practice: chart.line + chart.bar present; ZIP written
+standalone Situated: chart.histogram present
+standalone Assessment: chart.bar via data_figure adapter
+unified LJ shell ZIP: assembled with Practice empirical constituent
+standalone Expository: figure.panel present
+Assessment hydration: empirical_figure adapter ok
+M3 interactive gallery: self-contained HTML (embedded export runtime); seven exemplars; file:// OK
+M3 standalone market: self-contained HTML; Chromium browser regression green
+M3 unified LJ shell: self-contained HTML + zip (index.html + runtime copy); two independent instances

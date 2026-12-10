@@ -278,6 +278,8 @@ Investigations should remain context-driven rather than forced into a rigid univ
 
 **Disposition:** Retain as a future architectural enhancement; preserve external `number_line_segments` routing and Sprint 105 SVG intake + rasterisation in the interim.
 
+**Sprint 110 (2026-12-10):** [S110-D01](../sprints/2026-12-10-sprint-110-disciplinary-graphical-representations/decisions.md#s110-d01--open-sprint-110--disciplinary-graphical-representations) allocates [PB-FA-018](../../backlog/PRODUCT-BACKLOG.md#pb-fa-018--shared-data-and-mathematical-visualisation) / [PB-FA-035](../../backlog/PRODUCT-BACKLOG.md#pb-fa-035--shared-structured-representations-and-native-svg-rendering) for a kinded empirical / analytical / interactive catalogue. **D-016 remains outside the mandatory Sprint 110 delivery** unless a later decision explicitly pulls native number lines into scope.
+
 **2026-12-09:** Straight scatterplot reference lines, drawn from authored endpoints, and multiple scatterplots in Practice, Expository and Assessment Pack, were added to the existing scatterplot renderer. Those increments do not render number lines or quantitative scales. D-016 remains deferred. The scatterplot work is recorded on [PB-FA-035](../../backlog/PRODUCT-BACKLOG.md#pb-fa-035--shared-structured-representations-and-native-svg-rendering).
 
 ---

@@ -400,8 +400,8 @@ test("contract 109 exemplars render the authored study flow", () => {
   assert.match(worked, /The whole set of points/);
   assert.match(worked, /b_1/);
   assert.match(worked, /Schematic plot with two points\./);
-  assert.match(worked, /class="practice-109-preamble"/);
-  assert.match(worked, /class="practice-109-closure"/);
+  assert.match(worked, /class="practice-109-preamble util-prose-measure"/);
+  assert.match(worked, /class="practice-109-closure util-prose-measure"/);
   assert.match(worked, /alt="A straight line rising across a plain field\."/);
   assert.match(worked, /10 minutes/);
   assert.ok(worked.indexOf("Follow the worked reading.") < worked.indexOf("Now compare the two readings."));
@@ -489,7 +489,7 @@ test("contract 109 exemplars render the authored study flow", () => {
 
   const standalone = article(doc, "standalone");
   assert.match(standalone, /data-practice-context="standalone"/);
-  assert.match(standalone, /class="practice-109-preamble"/);
+  assert.match(standalone, /class="practice-109-preamble util-prose-measure"/);
   assert.equal(count(standalone, /practice-109-closure/g), 0);
   assert.doesNotMatch(standalone, /LJ-schematic/);
 

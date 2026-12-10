@@ -24282,6 +24282,22 @@
               "- When anti_spoiler is false, omit spoiler_boundary."
             ]
       )
+      .concat(
+        typeof PRISM_SPRINT38_VISUAL_AFFORDANCES !== "undefined" &&
+          PRISM_SPRINT38_VISUAL_AFFORDANCES &&
+          typeof PRISM_SPRINT38_VISUAL_AFFORDANCES.buildVisualCommissioningEconomyLines ===
+            "function"
+          ? [""].concat(PRISM_SPRINT38_VISUAL_AFFORDANCES.buildVisualCommissioningEconomyLines())
+          : [
+              "",
+              "Visual commissioning economy (shared — all representations):",
+              "- Commission graphics for their actual learner-facing display context. Prioritise legibility, visual economy and conceptual clarity.",
+              "- Distinguish essential visual content from explanatory context that belongs in surrounding learner prose.",
+              "- Avoid commissioning excessive textual content within graphics; do not treat must_show as a mandate to reproduce long authored sentences as on-image text.",
+              "- Prefer portrait or vertically organised compositions when these improve readability at about 650 CSS pixels / content-column width; do not prescribe landscape unnecessarily.",
+              "- Where complexity is unavoidable, commission coherent multiple figures rather than one excessively dense graphic."
+            ]
+      )
       .concat([
       "- visual_slot guidance: reuse existing activity slot names for activity placements; introduce new slot names only when genuinely required (e.g., knowledge-summary-after-content for page synthesis placement).",
       "- defer rows: affordance_id, scope, visual_decision, defer_reason, rationale, subject, context, evidence_anchors, plus activity_id (activity scope) or region \"knowledge_summary\" (page scope) — omit purpose, preferred_representation, visual_slot, tier, and generate-only fields.",
@@ -61955,8 +61971,13 @@
       ".util-learner-renderer-vnext .util-material-table-block>p,.util-learner-renderer-vnext .util-material-table-block>h2,.util-learner-renderer-vnext .util-material-table-block>h3,.util-learner-renderer-vnext .util-material-table-block>h4,.util-learner-renderer-vnext .util-material-table-block>ul,.util-learner-renderer-vnext .util-material-table-block>ol,.util-learner-renderer-vnext .util-material-table-block .util-exposition-equation,.util-learner-renderer-vnext .util-scatterplot-caption,.util-learner-renderer-vnext .util-scatterplot-source-note,.util-learner-renderer-vnext .util-visual-asset-caption{max-width:var(--learner-reading-width,70ch)}" +
       ".util-learner-renderer-vnext .util-table-scroll,.util-learner-renderer-vnext .util-material-table,.util-learner-renderer-vnext .util-exposition-table-scroll{display:block;max-width:100%;min-width:0;overflow-x:auto;-webkit-overflow-scrolling:touch}" +
       ".util-learner-renderer-vnext .util-table-scroll table,.util-learner-renderer-vnext .util-exposition-table-scroll table{width:max-content;min-width:100%;max-width:none;table-layout:auto;border-collapse:collapse}" +
-      ".util-learner-renderer-vnext .util-table-scroll.util-material-table table{width:100%;table-layout:auto}" +
-      ".util-learner-renderer-vnext .util-table-scroll th,.util-learner-renderer-vnext .util-table-scroll td,.util-learner-renderer-vnext .util-exposition-table-scroll th,.util-learner-renderer-vnext .util-exposition-table-scroll td{min-width:0;white-space:normal;overflow-wrap:anywhere;word-break:normal;vertical-align:top}" +
+      /* Content-aware sizing: material tables follow the same max-content + scroll host
+         pattern so prose columns cannot crush row-label columns inside the reading measure. */
+      ".util-learner-renderer-vnext .util-table-scroll.util-material-table table{width:max-content;min-width:100%;max-width:none;table-layout:auto}" +
+      /* Prefer word-boundary wrapping. Avoid overflow-wrap:anywhere — it shrinks min-content
+         to a single glyph and forces mid-word breaks on ordinary labels. */
+      ".util-learner-renderer-vnext .util-table-scroll th,.util-learner-renderer-vnext .util-table-scroll td,.util-learner-renderer-vnext .util-exposition-table-scroll th,.util-learner-renderer-vnext .util-exposition-table-scroll td{min-width:6.5rem;white-space:normal;overflow-wrap:break-word;word-break:normal;vertical-align:top}" +
+      ".util-learner-renderer-vnext .util-table-scroll th[scope=\"row\"],.util-learner-renderer-vnext .util-table-scroll th:first-child,.util-learner-renderer-vnext .util-table-scroll tbody th,.util-learner-renderer-vnext .util-table-scroll td:first-child,.util-learner-renderer-vnext .util-exposition-table-scroll th[scope=\"row\"],.util-learner-renderer-vnext .util-exposition-table-scroll th:first-child,.util-learner-renderer-vnext .util-exposition-table-scroll tbody th,.util-learner-renderer-vnext .util-exposition-table-scroll td:first-child{min-width:10rem;overflow-wrap:break-word;word-break:normal}" +
       ".util-learner-renderer-vnext td.util-table-numeric,.util-learner-renderer-vnext th.util-table-numeric{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}" +
       ".util-learner-renderer-vnext table{width:100%;border-collapse:collapse}" +
       ".util-learner-renderer-vnext th,.util-learner-renderer-vnext td{border:1px solid #e5e7eb;padding:.6rem .75rem;text-align:left;vertical-align:top;line-height:1.5}" +
@@ -61970,6 +61991,11 @@
       ".util-learner-renderer-vnext .util-visual-asset-caption:has(+ .util-visual-asset-detailed-description){padding-bottom:0}" +
       ".util-learner-renderer-vnext .util-visual-asset:has(.util-visual-asset-caption),.util-learner-renderer-vnext .util-visual-asset:has(.util-visual-asset-detailed-description){margin-bottom:var(--learner-space-4)}" +
       ".util-learner-renderer-vnext .util-visual-asset + .util-exposition-explanation{margin-top:var(--learner-space-2)}" +
+      ".util-learner-renderer-vnext .util-md-blockquote{margin:var(--learner-space-3) 0;padding:.45rem .85rem;border-left:3px solid #94a3b8;background:#f8fafc;color:#1e293b}" +
+      ".util-learner-renderer-vnext .util-md-blockquote>:first-child{margin-top:0}" +
+      ".util-learner-renderer-vnext .util-md-blockquote>:last-child{margin-bottom:0}" +
+      ".util-learner-renderer-vnext .util-md-blockquote .util-md-blockquote{margin:var(--learner-space-2) 0;background:#f1f5f9}" +
+      ".util-learner-renderer-vnext hr.util-md-rule,.util-learner-renderer-vnext .util-md-rule{border:0;border-top:1px solid #cbd5e1;margin:var(--learner-space-4) 0}" +
       getUtilityLearnerContentViewerCss() +
       ".util-visual-affordance{display:none!important}" +
       getUtilityVnextCompositionMomentPresentationCss() +

@@ -1,0 +1,79 @@
+{
+  "generatedAt": "2026-12-10T15:18:27.110Z",
+  "checks": [
+    {
+      "id": "m2-01-supply-demand",
+      "derived": {
+        "E_x": 50,
+        "E_y": 20
+      },
+      "notes": [],
+      "curveCount": 2,
+      "pointCount": 1,
+      "regionCount": 0,
+      "gapCount": 0
+    },
+    {
+      "id": "m2-02-curve-shift",
+      "derived": {
+        "E0_x": 50,
+        "E0_y": 20,
+        "E1_x": 36.666666666666664,
+        "E1_y": 25.333333333333336
+      },
+      "notes": [],
+      "curveCount": 3,
+      "pointCount": 2,
+      "regionCount": 0,
+      "gapCount": 0
+    },
+    {
+      "id": "m2-03-ppf",
+      "derived": {},
+      "notes": [],
+      "curveCount": 1,
+      "pointCount": 2,
+      "regionCount": 0,
+      "gapCount": 0
+    },
+    {
+      "id": "m2-04-piecewise",
+      "derived": {},
+      "notes": [],
+      "curveCount": 1,
+      "pointCount": 1,
+      "regionCount": 0,
+      "gapCount": 1
+    },
+    {
+      "id": "m2-05-discontinuity",
+      "derived": {},
+      "notes": [],
+      "curveCount": 1,
+      "pointCount": 0,
+      "regionCount": 0,
+      "gapCount": 1
+    },
+    {
+      "id": "m2-06-shaded-region",
+      "derived": {
+        "E_x": 50,
+        "E_y": 20
+      },
+      "notes": [],
+      "curveCount": 2,
+      "pointCount": 1,
+      "regionCount": 1,
+      "gapCount": 0
+    },
+    {
+      "id": "m2-07-non-economics",
+      "derived": {},
+      "notes": [],
+      "curveCount": 1,
+      "pointCount": 1,
+      "regionCount": 0,
+      "gapCount": 0
+    }
+  ]
+}

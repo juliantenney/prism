@@ -1143,6 +1143,14 @@
               >
                 <div class="form-row compact">
                   <div class="form-group small">
+                    <label for="workflowCategoryFilter">Category</label>
+                    <select id="workflowCategoryFilter" autocomplete="off">
+                      <option value="all">All</option>
+                      <option value="Content" selected>Content</option>
+                      <option value="uncategorised">Uncategorised</option>
+                    </select>
+                  </div>
+                  <div class="form-group small">
                     <label for="workflowListSearch">Search</label>
                     <div class="workflow-filter-input-wrap">
                       <input
@@ -1162,6 +1170,8 @@
                       </button>
                     </div>
                   </div>
+                </div>
+                <div class="form-row compact workflow-sort-row">
                   <div class="form-group small">
                     <label for="workflowTagFilter">Tag filter</label>
                     <div class="workflow-filter-input-wrap">
@@ -1181,16 +1191,6 @@
                         <span aria-hidden="true">×</span>
                       </button>
                     </div>
-                  </div>
-                </div>
-                <div class="form-row compact workflow-sort-row">
-                  <div class="form-group small">
-                    <label for="workflowCategoryFilter">Category</label>
-                    <select id="workflowCategoryFilter" autocomplete="off">
-                      <option value="all">All</option>
-                      <option value="Content" selected>Content</option>
-                      <option value="uncategorised">Uncategorised</option>
-                    </select>
                   </div>
                   <div class="form-group small">
                     <label for="workflowSortSelect">Sort by</label>

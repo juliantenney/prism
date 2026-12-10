@@ -76,6 +76,12 @@ Every remaining match must be:
 - Do not retain obsolete active code solely for historical reference.
 - Git history preserves removed implementations.
 
+## Temporary scratch location
+
+- Put short-lived diagnostics, unzipped packages, inventories and smoke outputs under `.tmp/<short-purpose>/`.
+- Do not leave root-level `tmp-*` / `temp/` dumps in the working tree.
+- Delete scratch contents after use; promote durable evidence into the sprint folder or tracked fixtures.
+
 ## Pre-release Compatibility
 
 Binding programme decision: [S74-D09](sprints/2026-08-06-sprint-74-architecture-consolidation-and-rationalisation/decisions.md#s74-d09--pre-release-compatibility-is-not-a-default-requirement).

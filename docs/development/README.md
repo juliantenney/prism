@@ -103,6 +103,10 @@ For routine development:
 
 Do not load the whole historical record by default.
 
+### Temporary diagnostics
+
+Put short-lived diagnostic and scratch artefacts under `.tmp/<short-purpose>/` (see `.tmp/README.md` and `development-protocol.md`). Do not create root-level `tmp-*` or `temp/` dumps. Clean them up after use; durable evidence stays in the sprint folder or tracked fixtures.
+
 ---
 
 # Closing sprint work

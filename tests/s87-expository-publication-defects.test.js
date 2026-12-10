@@ -553,7 +553,7 @@ test("legitimate educational tables remain intact", () => {
   assert.doesNotMatch(block, /Column\s+\d+/i);
 });
 
-test("concept-map instructions require Show labels and forbid unauthorised blank panels", () => {
+test("concept-map instructions require semantic Show fidelity and forbid unauthorised blank panels", () => {
   const brief = {
     purpose: "classification",
     preferred_representation: "concept_map",
@@ -572,10 +572,22 @@ test("concept-map instructions require Show labels and forbid unauthorised blank
   const prompt = workspace.buildVisualJobHumanPrompt(brief);
   assert.match(prompt, /Concept-map labels:/);
   assert.match(prompt, /Comparative intervention and mobility-outcome evidence/);
+  assert.match(prompt, /Show fidelity:/);
   assert.match(
+    prompt,
+    /semantic fidelity, not verbatim textual transcription of every Show phrase/
+  );
+  assert.match(
+    prompt,
+    /do not require every Show phrase as full authored wording on the image/
+  );
+  assert.match(prompt, /Publication legibility:/);
+  assert.match(prompt, /about 650 CSS pixels/);
+  assert.doesNotMatch(
     prompt,
     /Every Show item above must appear as readable text on the image/
   );
+  assert.doesNotMatch(prompt, /using the authored wording/);
   assert.match(prompt, /empty panels, blank boxes, unfilled frames/);
   assert.match(prompt, /PICO/);
   assert.match(prompt, /unless that wording is explicitly listed in Show/);
@@ -584,8 +596,11 @@ test("concept-map instructions require Show labels and forbid unauthorised blank
     return /empty panels, blank boxes, unfilled frames/.test(line);
   }), true);
   assert.equal(compiler.REPRESENTATION_TEMPLATES.concept_map.structural_guidance.some(function (line) {
-    return /required content item must appear as readable on-image text/.test(line);
+    return /semantic fidelity, not verbatim transcription of every Show phrase/.test(line);
   }), true);
+  assert.equal(compiler.REPRESENTATION_TEMPLATES.concept_map.structural_guidance.some(function (line) {
+    return /authored wording/.test(line);
+  }), false);
 
   const processPrompt = workspace.buildVisualJobHumanPrompt({
     purpose: "mechanism",
@@ -596,4 +611,125 @@ test("concept-map instructions require Show labels and forbid unauthorised blank
     claim_constraints: { disallowed: [] }
   });
   assert.doesNotMatch(processPrompt, /Concept-map labels:/);
+  assert.match(processPrompt, /Show fidelity:/);
+  assert.match(
+    processPrompt,
+    /semantic fidelity, not verbatim textual transcription of every Show phrase/
+  );
+  assert.match(processPrompt, /Publication legibility:/);
+});
+
+test("relationship_map publishes labelled edges without implementation id headings", () => {
+  const page = pageWith([
+    section("S2", "Historical relationships", [
+      {
+        material_id: "M01",
+        kind: "relationship_map",
+        title: "Historical relationships",
+        body: {
+          relationship_map: {
+            periods: [
+              {
+                historical_period_id: "hp-mercantilist",
+                label: "Mercantilist era",
+                description: "State-centred trade doctrine."
+              },
+              {
+                historical_period_id: "hp-classical",
+                label: "Classical era",
+                description: "Market-centred classical political economy."
+              }
+            ],
+            relationships: [
+              {
+                from_node_id: "hp-mercantilist",
+                to_node_id: "hp-classical",
+                relationship_type: "intellectual succession"
+              }
+            ]
+          },
+          accessible_description:
+            "The Mercantilist era connects forward to the Classical era through intellectual succession."
+        }
+      }
+    ])
+  ]);
+  const html = assertPreviewMatchesExport(page);
+  const block = materialHtml(html, "M01");
+  const visible = stripTags(block);
+  assert.match(block, /data-expository-structured="diagram_specification"/);
+  assert.match(visible, /Mercantilist era/);
+  assert.match(visible, /Classical era/);
+  assert.match(visible, /intellectual succession/);
+  assert.match(visible, /Mercantilist era → Classical era/);
+  assert.doesNotMatch(visible, /Historical period id/i);
+  assert.doesNotMatch(visible, /From node id/i);
+  assert.doesNotMatch(visible, /To node id/i);
+  assert.doesNotMatch(visible, /Relationship type/i);
+  assert.doesNotMatch(visible, /hp-mercantilist/);
+  assert.doesNotMatch(visible, /hp-classical/);
+});
+
+test("relationship_map with finished section figure suppresses structural dump", () => {
+  const page = pageWith(
+    [
+      section("S2", "Historical relationships", [
+        {
+          material_id: "M01",
+          kind: "relationship_map",
+          title: "Historical relationships",
+          body: {
+            relationship_map: {
+              periods: [
+                { historical_period_id: "p1", label: "Mercantilist era" },
+                { historical_period_id: "p2", label: "Classical era" }
+              ],
+              relationships: [
+                {
+                  from_node_id: "p1",
+                  to_node_id: "p2",
+                  relationship_type: "intellectual succession"
+                }
+              ]
+            },
+            accessible_description: "Mercantilist era to Classical era."
+          }
+        }
+      ])
+    ],
+    [
+      {
+        affordance_id: "va-S2-historical-relationships-01",
+        scope: "section",
+        section_id: "S2",
+        visual_decision: "generate",
+        visual_slot: "section-after-content",
+        subject: "Historical relationships"
+      }
+    ]
+  );
+  const html = assertPreviewMatchesExport(page, {
+    visualAssets: {
+      assets: [
+        {
+          brief_id: "brief-s2-map",
+          affordance_id: "va-S2-historical-relationships-01",
+          scope: "section",
+          section_id: "S2",
+          visual_slot: "section-after-content",
+          alt_text: "Historical relationship map",
+          detailed_description:
+            "Mercantilist era connects forward to the Classical era by intellectual succession.",
+          render_source: { kind: "file", value: "assets/historical-map.png" }
+        }
+      ]
+    }
+  });
+  const block = materialHtml(html, "M01");
+  const visible = stripTags(block);
+  assert.match(block, /data-diagram-machine-suppressed="section-figure"/);
+  assert.doesNotMatch(visible, /Historical period id/i);
+  assert.doesNotMatch(visible, /From node id/i);
+  assert.doesNotMatch(visible, /To node id/i);
+  assert.doesNotMatch(visible, /hp-|p1|p2/);
 });

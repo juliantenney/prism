@@ -182,7 +182,7 @@ test("layout css: textarea fills cell width, vertical resize, table scroll overf
   );
   assert.match(
     source,
-    /\.util-table-scroll\.util-material-table table\{[^"]*width:100%;[^"]*table-layout:auto/
+    /\.util-table-scroll\.util-material-table table\{[^"]*width:max-content;[^"]*min-width:100%;[^"]*table-layout:auto/
   );
   assert.match(
     source,

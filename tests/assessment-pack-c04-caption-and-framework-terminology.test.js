@@ -25,7 +25,7 @@ const C04_FIXTURE = path.join(
   "fixtures",
   "assessment-pack-c04-section-elicitation-shorthand.json"
 );
-const C04_PUBLISHED_HTML = path.join(__dirname, "..", ".tmp-c04-qa", "learner-page.html");
+const C04_PUBLISHED_HTML = path.join(__dirname, "..", ".tmp", "c04-qa", "learner-page.html");
 
 const DRIFTED_DIMENSIONS =
   /accuracy, clarity, relevance, context, qualification and proportionality/;

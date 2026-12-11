@@ -34,70 +34,82 @@ function extractVnextTableCss(source) {
   return source.slice(start, end);
 }
 
-test("Shared CSS: material tables size to content inside overflow hosts", () => {
+test("Shared CSS: ordinary tables fill reading width; wide tables may scroll", () => {
   const css = extractVnextTableCss(appJs);
   assert.match(
     css,
-    /\.util-table-scroll table,\.util-learner-renderer-vnext \.util-exposition-table-scroll table\{width:max-content;min-width:100%/
+    /\.util-table-scroll table,\.util-learner-renderer-vnext \.util-exposition-table-scroll table,\.util-learner-renderer-vnext \.util-table-scroll\.util-material-table table,\.util-learner-renderer-vnext \.util-empirical-figure-table\{width:100%;max-width:100%;table-layout:fixed/
   );
   assert.match(
     css,
-    /\.util-table-scroll\.util-material-table table\{width:max-content;min-width:100%;max-width:none;table-layout:auto\}/
+    /\.util-exposition-table-breakout > table,\.util-learner-renderer-vnext \.util-table-scroll\.util-exposition-table-breakout table/
   );
-  assert.doesNotMatch(
+  assert.match(
     css,
-    /\.util-table-scroll\.util-material-table table\{width:100%;table-layout:auto\}/
+    /util-learner-table-breakout:not\(\.util-learner-table-workspace\) \.util-table-scroll table/
   );
+  assert.match(css, /width:max-content;min-width:100%;max-width:none;table-layout:auto/);
   assert.match(css, /overflow-x:auto/);
 });
 
-test("Shared CSS: cells prefer word-boundary wrap and readable row-label mins", () => {
+test("Shared CSS: cells prefer word-boundary wrap and soft row-label mins", () => {
   const css = extractVnextTableCss(appJs);
   assert.match(
     css,
-    /\.util-table-scroll th,\.util-learner-renderer-vnext \.util-table-scroll td,\.util-learner-renderer-vnext \.util-exposition-table-scroll th,\.util-learner-renderer-vnext \.util-exposition-table-scroll td\{min-width:6\.5rem;white-space:normal;overflow-wrap:break-word;word-break:normal/
+    /util-table-scroll th,\.util-learner-renderer-vnext \.util-table-scroll td,\.util-learner-renderer-vnext \.util-exposition-table-scroll th,\.util-learner-renderer-vnext \.util-exposition-table-scroll td,\.util-learner-renderer-vnext \.util-empirical-figure-table th,\.util-learner-renderer-vnext \.util-empirical-figure-table td\{min-width:0;max-width:100%;white-space:normal;overflow-wrap:break-word;word-break:normal/
   );
+  assert.match(css, /util-table-scroll thead th/);
   assert.doesNotMatch(
     css,
-    /util-table-scroll th,[^"]*min-width:0;[^"]*overflow-wrap:anywhere/
+    /util-table-scroll th,[^"]*overflow-wrap:anywhere/
   );
   assert.match(
     css,
-    /th\[scope=\\"row\\"\].*min-width:10rem/
+    /th\[scope=\\"row\\"\].*min-width:7ch/
   );
   assert.match(
     css,
-    /util-table-scroll td:first-child.*min-width:10rem/
+    /util-table-scroll td:first-child.*min-width:7ch/
   );
 });
 
-test("Shared CSS: numeric cell treatment remains intact", () => {
+test("Shared CSS: numeric body cells stay nowrap; headings wrap", () => {
   assert.match(
     appJs,
-    /\.util-learner-renderer-vnext td\.util-table-numeric,\.util-learner-renderer-vnext th\.util-table-numeric\{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap\}/
+    /\.util-learner-renderer-vnext td\.util-table-numeric,\.util-learner-renderer-vnext tbody th\.util-table-numeric\{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap\}/
+  );
+  assert.doesNotMatch(
+    appJs,
+    /\.util-learner-renderer-vnext td\.util-table-numeric,\.util-learner-renderer-vnext th\.util-table-numeric\{/
   );
 });
 
-test("Practice CSS: scroll host + label-column mins align with shared sizing", () => {
+test("Practice CSS: ordinary tables fill measure; soft label mins; scroll retained", () => {
   const css = practiceRender.getPractice109PresentationCss();
   assert.match(css, /\.practice-109 \.util-table-scroll\s*\{[^}]*overflow-x:\s*auto/);
   assert.match(
     css,
-    /\.practice-109 \.util-table-scroll table\s*\{[^}]*width:\s*max-content;[^}]*min-width:\s*100%/
+    /\.practice-109 \.util-table-scroll table,\s*\.practice-109 table\s*\{[^}]*width:\s*100%;[^}]*max-width:\s*100%;[^}]*table-layout:\s*fixed/
   );
   assert.match(
     css,
-    /\.practice-109 th,\s*\.practice-109 td\s*\{[^}]*min-width:\s*6\.5rem;[^}]*overflow-wrap:\s*break-word/
+    /\.practice-109 th,\s*\.practice-109 td\s*\{[^}]*min-width:\s*0;[^}]*overflow-wrap:\s*break-word/
+  );
+  assert.match(css, /\.practice-109 thead th\s*\{[^}]*white-space:\s*normal/);
+  assert.match(
+    css,
+    /th\[scope="row"\][^}]*min-width:\s*7ch/
   );
   assert.match(
     css,
-    /th\[scope="row"\][^}]*min-width:\s*10rem/
+    /util-learner-table-breakout:not\(\.util-learner-table-workspace\)/
   );
   assert.match(
     css,
-    /\.practice-109 table\s*\{[^}]*width:\s*max-content;[^}]*min-width:\s*100%/
+    /\.util-learner-table-workspace\.util-learner-table-breakout\{width:100%;max-width:var\(--learner-reading-width,70ch\)/
   );
-  assert.doesNotMatch(css, /\.practice-109 table\s*\{[^}]*[^-\w]width:\s*100%;/);
+  assert.match(css, /data-table-workspace-layout="expanded"/);
+  assert.doesNotMatch(css, /min-width:8rem/);
 });
 
 test("Rendered markdown material table keeps semantic markup and scroll host", () => {
@@ -131,4 +143,31 @@ test("Rendered markdown material table keeps semantic markup and scroll host", (
   assert.match(materialHtml, /util-table-scroll/);
   assert.match(materialHtml, /<table[\s>]/);
   assert.doesNotMatch(materialHtml, /style="[^"]*width:\s*\d/);
+});
+
+test("Four-column numerical table with long headings stays in reading measure", () => {
+  const body = [
+    "| Buyer group A (bicycles per week) | Buyer group B (bicycles per week) | Seller group A (bicycles per week) | Seller group B (bicycles per week) |",
+    "| --- | --- | --- | --- |",
+    "| 3 | 2 | 0 | 1 |",
+    "| 2 | 1 | 1 | 2 |",
+    "| 1 | 0 | 2 | 3 |"
+  ].join("\n");
+  const mdHtml = renderMarkdownBlock(body, { wrapTables: true });
+  assert.match(mdHtml, /util-table-scroll util-material-table/);
+  assert.doesNotMatch(mdHtml, /util-exposition-table-breakout/);
+  assert.match(mdHtml, /util-table-numeric/);
+  assert.match(mdHtml, /Buyer group A \(bicycles per week\)/);
+  assert.match(mdHtml, /Seller group B \(bicycles per week\)/);
+
+  const css = extractVnextTableCss(appJs);
+  assert.match(css, /table-layout:fixed/);
+  assert.match(css, /thead th[^\{]*\{[^}]*white-space:normal/);
+  // Workspace progressive path also sizes from wrapped headings.
+  const workspaceCss = require("../lib/learner-renderer-vnext/table-workspace-presentation-css.js").getTableWorkspacePresentationCss();
+  assert.match(
+    workspaceCss,
+    /\.util-learner-table-workspace__table table\{width:100%;max-width:100%;table-layout:fixed/
+  );
+  assert.match(workspaceCss, /thead th\{white-space:normal/);
 });

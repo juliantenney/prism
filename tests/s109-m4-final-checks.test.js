@@ -135,6 +135,7 @@ function createStubNode(tagName) {
       }
       return true;
     },
+    focus() {},
     click() {
       this.dispatchEvent({ type: "click", bubbles: true, target: this });
     }
@@ -197,8 +198,23 @@ function stubMatches(node, selector) {
   if (sel === "[data-practice-109-announce]") {
     return node.getAttribute("data-practice-109-announce") != null;
   }
+  if (sel === "[data-practice-109-commit]") {
+    return node.getAttribute("data-practice-109-commit") != null;
+  }
+  if (sel === "[data-practice-109-feedback-dialog]") {
+    return node.getAttribute("data-practice-109-feedback-dialog") != null;
+  }
+  if (sel === "[data-practice-109-feedback-continue]") {
+    return node.getAttribute("data-practice-109-feedback-continue") != null;
+  }
+  if (sel === "[data-practice-109-feedback-view]") {
+    return node.getAttribute("data-practice-109-feedback-view") != null;
+  }
   if (sel === "[data-workspace-id]") {
     return node.getAttribute("data-workspace-id") != null;
+  }
+  if (sel === '[data-workspace-kind="assessment_selection"]') {
+    return node.getAttribute("data-workspace-kind") === "assessment_selection";
   }
   if (sel === "textarea") {
     return node.tagName === "TEXTAREA";
@@ -406,6 +422,8 @@ test("selection disclosure restores with checked state and announces newly shown
   assert.match(html, /data-practice-109-release=/);
   assert.match(html, /data-practice-109-announce/);
   assert.match(html, /aria-live="polite"/);
+  assert.match(html, /data-practice-109-review/);
+  assert.match(html, />Review feedback</);
 
   const root = createStubNode("main");
   root.setAttribute("data-renderer", "vnext");
@@ -437,10 +455,15 @@ test("selection disclosure restores with checked state and announces newly shown
   const result = createStubNode("div");
   result.setAttribute("data-assessment-result", "");
   result.hidden = true;
+  const review = createStubNode("button");
+  review.setAttribute("data-practice-109-commit", "");
+  review.setAttribute("data-practice-109-review", "");
+  review.setAttribute("type", "button");
   workspace.appendChild(radio);
   workspace.appendChild(check);
   workspace.appendChild(result);
   response.appendChild(workspace);
+  response.appendChild(review);
 
   const withheld = createStubNode("div");
   withheld.setAttribute("data-practice-109-release", "practice-109-A1-step-1");
@@ -448,11 +471,32 @@ test("selection disclosure restores with checked state and announces newly shown
   withheld.hidden = true;
   withheld.textContent = "The fitted line summarises the association.";
 
+  const dialog = createStubNode("dialog");
+  dialog.setAttribute("data-practice-109-feedback-dialog", "");
+  dialog.setAttribute("hidden", "");
+  dialog.hidden = true;
+  dialog.open = false;
+  dialog.showModal = function () {
+    this.open = true;
+    this.removeAttribute("hidden");
+  };
+  dialog.close = function () {
+    this.open = false;
+    this.setAttribute("hidden", "");
+  };
+  const continueBtn = createStubNode("button");
+  continueBtn.setAttribute("data-practice-109-feedback-continue", "");
+  const viewBtn = createStubNode("button");
+  viewBtn.setAttribute("data-practice-109-feedback-view", "");
+  dialog.appendChild(continueBtn);
+  dialog.appendChild(viewBtn);
+
   const article = createStubNode("article");
   article.setAttribute("class", "practice-109");
   article.appendChild(announce);
   article.appendChild(response);
   article.appendChild(withheld);
+  article.appendChild(dialog);
   root.appendChild(article);
 
   const assessment = assessmentRuntime.installAssessmentRuntime(root);
@@ -462,13 +506,25 @@ test("selection disclosure restores with checked state and announces newly shown
   check.click();
   assert.equal(workspace.getAttribute("data-assessment-checked"), "true");
   disclosure.sync();
+  assert.equal(withheld.hidden, true, "Check answer alone must not open post-attempt review");
+  assert.match(result.textContent, /Correct|fitted/i);
+
+  review.click();
+  disclosure.sync();
+  assert.equal(response.getAttribute("data-practice-109-committed"), "true");
   assert.equal(withheld.hidden, false);
   assert.match(announce.textContent, /Further material is now available/);
 
   const saved = draftAdapters.serializeWorkspaceState(workspace);
   assert.equal(saved.state.value.checked, true);
+  assert.equal(saved.state.value.committed, true);
+  assert.equal(saved.state.value.feedbackRevealed, true);
 
   workspace.removeAttribute("data-assessment-checked");
+  workspace.removeAttribute("data-practice-109-committed");
+  workspace.removeAttribute("data-practice-109-feedback-revealed");
+  response.removeAttribute("data-practice-109-committed");
+  response.removeAttribute("data-practice-109-feedback-revealed");
   radio.checked = false;
   result.hidden = true;
   result.innerHTML = "";
@@ -480,6 +536,7 @@ test("selection disclosure restores with checked state and announces newly shown
   root.dispatchEvent({ type: "prism:learner-draft-restored", bubbles: true });
   disclosure.sync();
   assert.equal(workspace.getAttribute("data-assessment-checked"), "true");
+  assert.equal(workspace.getAttribute("data-practice-109-feedback-revealed"), "true");
   assert.equal(withheld.hidden, false);
   assert.match(result.textContent, /Correct|fitted/i);
 

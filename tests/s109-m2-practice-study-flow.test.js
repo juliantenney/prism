@@ -387,13 +387,37 @@ test("the nearest preceding response owns that response's post-attempt materials
   const byStep = {};
   dependencies.forEach(function (row) { byStep[row.step] = row; });
   assert.equal(byStep[2].precedingResponseStep, 1);
+  assert.deepEqual(byStep[2].precedingResponseSteps, [1]);
   assert.equal(byStep[4].precedingResponseStep, 3);
+  assert.deepEqual(byStep[4].precedingResponseSteps, [3]);
   assert.equal(byStep[5].precedingResponseStep, 3);
+  assert.deepEqual(byStep[5].precedingResponseSteps, [3]);
   assert.equal(byStep[5].precedingPostAttemptStep, 4);
   assert.equal(study.responseCommitmentReleases(dependencies, 1, "M-p1"), true);
   assert.equal(study.responseCommitmentReleases(dependencies, 1, "M-p2"), false);
   assert.equal(study.responseCommitmentReleases(dependencies, 3, "M-p2"), true);
   assert.equal(study.responseCommitmentReleases(dependencies, 3, "M-p1"), false);
+});
+
+test("shared post-attempt after two responses depends on both; release trigger is the nearest", () => {
+  const flow = [
+    step(4, "Complete the buyer and seller schedules.", ["M-table"], "independent_completion"),
+    step(5, "Read the intermediate note.", ["M-note"], "available"),
+    step(6, "Construct the graphical analysis.", ["M-graph"], "independent_completion"),
+    step(7, "Compare both investigations.", ["M-shared-fb"], "post_attempt_feedback")
+  ];
+  const dependencies = study.resolveStudyFlowDisclosureDependencies(flow);
+  const byStep = {};
+  dependencies.forEach(function (row) {
+    byStep[row.step] = row;
+  });
+  assert.equal(byStep[7].kind, "post_attempt");
+  assert.equal(byStep[7].precedingResponseStep, 6, "Submit remains on the nearest response");
+  assert.deepEqual(
+    byStep[7].precedingResponseSteps,
+    [4, 6],
+    "shared feedback depends on every response since the previous post-attempt"
+  );
 });
 
 test("an activity without materials keeps the agreed single response step", () => {

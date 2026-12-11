@@ -19,6 +19,9 @@ const {
 } = require("../lib/learner-renderer-vnext/render-composed-moment");
 
 const appJsPath = path.join(__dirname, "..", "app.js");
+const {
+  getTableWorkspacePresentationCss
+} = require("../lib/learner-renderer-vnext/table-workspace-presentation-css.js");
 
 function wrapMaterial(body, id) {
   return {
@@ -239,44 +242,47 @@ test("markup: initial editable textarea has empty text content (no value attribu
   assert.doesNotMatch(html, /<textarea[^>]*\bvalue=/);
 });
 
-test("css: editable cell three-line textarea contract is present in learner utility styles", () => {
+test("css: editable cell three-line textarea contract is present in shared workspace styles", () => {
+  const css = getTableWorkspacePresentationCss();
   const source = fs.readFileSync(appJsPath, "utf8");
   assert.match(
     source,
+    /table-workspace-presentation-css\.js|getTableWorkspacePresentationCss/
+  );
+  assert.match(
+    css,
     /\.util-learner-table-breakout,\.util-learner-renderer-vnext \.util-material-table-block\{width:100%;max-width:100%;min-width:0/
   );
   assert.match(
-    source,
-    /\.util-learner-table-workspace__cell--editable\{[^"]*padding:2px[^"]*min-width:8rem[^"]*height:1px[^"]*vertical-align:top/
+    css,
+    /\.util-learner-table-workspace__cell--editable\{[^}]*padding:2px[^}]*min-width:0[^}]*height:1px[^}]*vertical-align:top/
   );
   assert.match(
-    source,
+    css,
     /\.util-learner-table-workspace__cell--editable-inner\{display:flex;flex-direction:column;align-items:stretch;box-sizing:border-box;min-height:100%;height:100%\}/
   );
   assert.match(
-    source,
-    /\.util-learner-table-workspace__input\{flex:1 1 auto;[^"]*width:100%;[^"]*min-width:0;[^"]*min-height:4\.5rem;[^"]*resize:vertical;[^"]*line-height:1\.4/
+    css,
+    /\.util-learner-table-workspace__input\{flex:1 1 auto;[^}]*width:100%;[^}]*min-width:0;[^}]*min-height:4\.5rem;[^}]*resize:vertical;[^}]*line-height:1\.4/
   );
   assert.match(
-    source,
-    /\.util-learner-table-workspace__table table\{[^"]*width:100%;[^"]*table-layout:auto/
+    css,
+    /\.util-learner-table-workspace__table table\{[^}]*width:100%;[^}]*table-layout:fixed/
   );
   assert.doesNotMatch(
-    source,
-    /\.util-learner-table-workspace__table table\{[^"]*width:max-content/
+    css,
+    /\.util-learner-table-workspace__table table\{[^}]*width:max-content/
   );
-  assert.doesNotMatch(
-    source,
-    /\.util-learner-table-workspace__input\{[^"]*min-width:10rem/
-  );
+  assert.doesNotMatch(css, /\.util-learner-table-workspace__input\{[^}]*min-width:10rem/);
   assert.match(
-    source,
-    /\.util-learner-table-workspace__table th,\.util-learner-renderer-vnext \.util-learner-table-workspace__table td\{[^"]*min-width:8rem;[^"]*white-space:normal;[^"]*overflow-wrap:normal;[^"]*word-break:normal/
+    css,
+    /\.util-learner-table-workspace__table th,\.util-learner-renderer-vnext \.util-learner-table-workspace__table td\{[^}]*min-width:0;[^}]*white-space:normal;[^}]*overflow-wrap:break-word;[^}]*word-break:normal/
   );
-  assert.doesNotMatch(source, /width:1%/);
+  assert.doesNotMatch(css, /width:1%/);
+  assert.doesNotMatch(css, /min-width:8rem/);
   assert.match(
-    source,
-    /@media print\{[^"]*util-learner-table-workspace__input\{border-color:#94a3b8;background:transparent/
+    css,
+    /@media print\{[\s\S]*util-learner-table-workspace__input\{border-color:#94a3b8;background:transparent/
   );
 });
 

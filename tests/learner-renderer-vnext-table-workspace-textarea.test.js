@@ -19,6 +19,9 @@ const {
 const learnerDraftAdapters = require("../lib/learner-renderer-vnext/learner-draft-adapters");
 
 const appJsPath = path.join(__dirname, "..", "app.js");
+const {
+  getTableWorkspacePresentationCss
+} = require("../lib/learner-renderer-vnext/table-workspace-presentation-css.js");
 
 const BLANK_TABLE_BODY = [
   "| Item | Observation | Judgement |",
@@ -158,46 +161,48 @@ test("persistence: multiline special-character values survive serialize/restore"
   ]);
 });
 
-test("layout css: textarea fills cell width, vertical resize, table scroll overflow", () => {
+test("layout css: textarea fills cell width, soft wrap, progressive breakout", () => {
+  const css = getTableWorkspacePresentationCss();
   const source = fs.readFileSync(appJsPath, "utf8");
   assert.match(
     source,
+    /table-workspace-presentation-css\.js|getTableWorkspacePresentationCss/
+  );
+  assert.match(
+    css,
     /\.util-learner-table-breakout,\.util-learner-renderer-vnext \.util-material-table-block\{width:100%;max-width:100%;min-width:0/
   );
   assert.match(
-    source,
-    /\.util-learner-table-workspace__input\{[^"]*width:100%;[^"]*min-width:0;[^"]*min-height:4\.5rem;[^"]*resize:vertical/
+    css,
+    /\.util-learner-table-workspace\.util-learner-table-breakout\{width:100%;max-width:var\(--learner-reading-width,70ch\)/
+  );
+  assert.match(
+    css,
+    /\[data-table-workspace-layout="expanded"\]\{width:min\(var\(--table-workspace-breakout-width/
+  );
+  assert.match(
+    css,
+    /\.util-learner-table-workspace__input\{[^}]*width:100%;[^}]*min-width:0;[^}]*min-height:4\.5rem;[^}]*resize:vertical/
+  );
+  assert.doesNotMatch(css, /\.util-learner-table-workspace__input\{[^}]*min-width:10rem/);
+  assert.match(
+    css,
+    /\.util-learner-table-workspace__table table\{[^}]*width:100%;[^}]*table-layout:fixed/
   );
   assert.doesNotMatch(
-    source,
-    /\.util-learner-table-workspace__input\{[^"]*min-width:10rem/
+    css,
+    /\.util-learner-table-workspace__table table\{[^}]*width:max-content/
   );
   assert.match(
     source,
-    /\.util-learner-table-workspace__table table\{[^"]*width:100%;[^"]*table-layout:auto/
-  );
-  assert.doesNotMatch(
-    source,
-    /\.util-learner-table-workspace__table table\{[^"]*width:max-content/
+    /\.util-table-scroll\.util-material-table table,\.util-learner-renderer-vnext \.util-empirical-figure-table\{width:100%;max-width:100%;table-layout:fixed/
   );
   assert.match(
-    source,
-    /\.util-table-scroll\.util-material-table table\{[^"]*width:max-content;[^"]*min-width:100%;[^"]*table-layout:auto/
+    css,
+    /\.util-learner-table-workspace__table th,\.util-learner-renderer-vnext \.util-learner-table-workspace__table td\{[^}]*min-width:0;[^}]*overflow-wrap:break-word;[^}]*word-break:normal/
   );
-  assert.match(
-    source,
-    /\.util-learner-table-workspace__table th,\.util-learner-renderer-vnext \.util-learner-table-workspace__table td\{[^"]*min-width:8rem;[^"]*overflow-wrap:normal;[^"]*word-break:normal/
-  );
-  assert.match(
-    source,
-    /th\[scope=\\"row\\"\].*min-width:6rem/
-  );
-  assert.match(
-    source,
-    /\.util-table-scroll\{[^"]*overflow-x:auto/
-  );
-  assert.match(
-    source,
-    /util-learner-table-workspace__table/
-  );
+  assert.match(css, /th\[scope="row"\].*min-width:7ch/);
+  assert.doesNotMatch(css, /min-width:8rem/);
+  assert.match(css, /overflow-x:auto/);
+  assert.match(css, /util-learner-table-workspace__table/);
 });

@@ -37,6 +37,9 @@ const videoFixturePath = path.join(
   "videotranscripttest-assembled-page.json"
 );
 const appJsPath = path.join(__dirname, "..", "app.js");
+const {
+  getTableWorkspacePresentationCss
+} = require("../lib/learner-renderer-vnext/table-workspace-presentation-css.js");
 const browserBundlePath = path.join(
   __dirname,
   "..",
@@ -204,50 +207,59 @@ test("static tables: non-workspace markdown tables are not regressed by workspac
 });
 
 test("presentation css: editable and fixed workspace cells use separate padding", () => {
+  const css = getTableWorkspacePresentationCss();
   const source = fs.readFileSync(appJsPath, "utf8");
   assert.match(
     source,
+    /table-workspace-presentation-css\.js|getTableWorkspacePresentationCss/
+  );
+  assert.match(
+    css,
     /\.util-learner-table-breakout,\.util-learner-renderer-vnext \.util-material-table-block\{width:100%;max-width:100%;min-width:0/
   );
   assert.match(
-    source,
+    css,
     /\.util-learner-table-workspace__table \.util-learner-table-workspace__cell--editable\{padding:2px/
   );
   assert.match(
-    source,
-    /\.util-learner-table-workspace__table table\{[^"]*width:100%;[^"]*table-layout:auto/
+    css,
+    /\.util-learner-table-workspace__table table\{[^}]*width:100%;[^}]*table-layout:fixed/
   );
   assert.doesNotMatch(
-    source,
-    /\.util-learner-table-workspace__table table\{[^"]*width:max-content/
+    css,
+    /\.util-learner-table-workspace__table table\{[^}]*width:max-content/
   );
   assert.match(
-    source,
-    /\.util-learner-table-workspace__table th,\.util-learner-renderer-vnext \.util-learner-table-workspace__table td\{[^"]*min-width:8rem;[^"]*overflow-wrap:normal;[^"]*word-break:normal/
+    css,
+    /\.util-learner-table-workspace__table th,\.util-learner-renderer-vnext \.util-learner-table-workspace__table td\{[^}]*min-width:0;[^}]*overflow-wrap:break-word;[^}]*word-break:normal/
   );
-  assert.doesNotMatch(source, /width:1%/);
-  assert.match(source, /th\[scope=\\"row\\"\],\.util-learner-renderer-vnext \.util-learner-table-workspace__table th:first-child,\.util-learner-renderer-vnext \.util-learner-table-workspace__table td:first-child\{[^"]*min-width:6rem/);
+  assert.doesNotMatch(css, /width:1%/);
+  assert.doesNotMatch(css, /min-width:8rem/);
   assert.match(
-    source,
+    css,
+    /th\[scope="row"\],\.util-learner-renderer-vnext \.util-learner-table-workspace__table th:first-child,\.util-learner-renderer-vnext \.util-learner-table-workspace__table td:first-child\{[^}]*min-width:7ch/
+  );
+  assert.match(
+    css,
     /\.util-learner-table-workspace__table \.util-learner-table-workspace__cell--fixed\{padding:\.5rem \.65rem/
   );
   assert.match(
-    source,
-    /\.util-learner-table-workspace__cell--editable\{[^"]*height:1px[^"]*vertical-align:top/
+    css,
+    /\.util-learner-table-workspace__cell--editable\{[^}]*height:1px[^}]*vertical-align:top/
   );
   assert.match(
-    source,
-    /\.util-learner-table-workspace__cell--editable-inner\{[^"]*display:flex[^"]*min-height:100%[^"]*height:100%/
+    css,
+    /\.util-learner-table-workspace__cell--editable-inner\{[^}]*display:flex[^}]*min-height:100%[^}]*height:100%/
   );
-  assert.match(source, /\.util-learner-table-workspace__input\{[^"]*flex:1 1 auto/);
-  assert.match(source, /\.util-learner-table-workspace__input\{[^"]*min-width:0/);
-  assert.doesNotMatch(source, /\.util-learner-table-workspace__input\{[^"]*min-width:10rem/);
-  assert.match(source, /\.util-learner-table-workspace__input\{[^"]*min-height:4\.5rem/);
-  assert.match(source, /\.util-learner-table-workspace__input\{[^"]*resize:vertical/);
-  assert.match(source, /\.util-learner-table-workspace__input\{[^"]*line-height:1\.4/);
-  assert.match(source, /\.util-learner-table-workspace__input\{[^"]*padding:\.4rem \.5rem/);
-  assert.match(source, /\.util-learner-table-workspace__input\{[^"]*border-radius:4px/);
-  assert.match(source, /\.util-learner-table-workspace__input:focus\{[^"]*outline-offset:0/);
+  assert.match(css, /\.util-learner-table-workspace__input\{[^}]*flex:1 1 auto/);
+  assert.match(css, /\.util-learner-table-workspace__input\{[^}]*min-width:0/);
+  assert.doesNotMatch(css, /\.util-learner-table-workspace__input\{[^}]*min-width:10rem/);
+  assert.match(css, /\.util-learner-table-workspace__input\{[^}]*min-height:4\.5rem/);
+  assert.match(css, /\.util-learner-table-workspace__input\{[^}]*resize:vertical/);
+  assert.match(css, /\.util-learner-table-workspace__input\{[^}]*line-height:1\.4/);
+  assert.match(css, /\.util-learner-table-workspace__input\{[^}]*padding:\.4rem \.5rem/);
+  assert.match(css, /\.util-learner-table-workspace__input\{[^}]*border-radius:4px/);
+  assert.match(css, /\.util-learner-table-workspace__input:focus\{[^}]*outline-offset:0/);
 });
 
 test("browser bundle: table workspace row-label helpers remain in parity with Node modules", () => {

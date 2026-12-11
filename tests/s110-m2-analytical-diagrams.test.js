@@ -142,9 +142,238 @@ test("diagram.axes supply–demand: derived equilibrium from evaluator only", ()
   assert.match(htmlOut, /data-curve-id="S"/);
   assert.match(htmlOut, /Equilibrium/);
   assert.match(htmlOut, /clipPath|clip-path/);
-  assert.match(htmlOut, /Quantity\s*=\s*50/);
-  assert.match(htmlOut, /<table/);
+  assert.match(htmlOut, /<th scope="col">Quantity<\/th>/);
+  assert.match(htmlOut, /<th scope="col">Price \(£\)<\/th>|<th scope="col">Price<\/th>/);
+  assert.match(htmlOut, /<td class="util-table-numeric">50<\/td>/);
+  assert.match(htmlOut, /util-table-scroll/);
+  assert.match(htmlOut, /util-empirical-figure-table/);
   assert.match(htmlOut, /util-graph-legend-swatch-line|data-legend-representation="curve"/);
+});
+
+test("member access E.x/E.y and derived-after-intersection order", () => {
+  assert.equal(expr.evaluateExpression("E.x", { E_x: 6 }).value, 6);
+  assert.equal(expr.evaluateExpression("14-E.y", { E_y: 8 }).value, 6);
+  assert.equal(expr.parseExpression("E.z").ok, false);
+
+  const model = analytical.normalizeDiagramSpec(
+    {
+      kind: "diagram.axes",
+      title: "Order",
+      x_axis: { label: "Q", minimum: 0, maximum: 14 },
+      y_axis: { label: "P", minimum: 0, maximum: 16 },
+      elements: [
+        { id: "D", type: "curve", expression: "14-Q", variable: "Q", domain: [0, 14] },
+        { id: "S", type: "curve", expression: "2+Q", variable: "Q", domain: [0, 14] },
+        { id: "E", type: "intersection", from: "intersection(D,S)" }
+      ],
+      derived: {
+        equilibrium_quantity: "E.x",
+        consumer_surplus: "0.5*E.x*(14-E.y)"
+      },
+      accessible_description: "order"
+    },
+    "order"
+  );
+  approx(model.snapshot.derived.equilibrium_quantity, 6, 1e-4);
+  approx(model.snapshot.derived.consumer_surplus, 18, 1e-4);
+});
+
+test("C11 surplus figures: notebook and water-bottle geometry from authored forms", () => {
+  const notebook = {
+    kind: "diagram.axes",
+    title: "Consumer and producer surplus in the notebook market",
+    x_axis: {
+      label: "Quantity",
+      unit: "notebooks per trading period",
+      minimum: 0,
+      maximum: 14,
+      tick_interval: 2
+    },
+    y_axis: {
+      label: "Price",
+      unit: "£ per notebook",
+      minimum: 0,
+      maximum: 16,
+      tick_interval: 2
+    },
+    elements: [
+      { id: "D", type: "curve", label: "Demand", expression: "14-Q", variable: "Q", domain: [0, 14] },
+      { id: "S", type: "curve", label: "Supply", expression: "2+Q", variable: "Q", domain: [0, 14] },
+      {
+        id: "E",
+        type: "intersection",
+        label: "Competitive equilibrium",
+        from: "intersection(D,S)"
+      },
+      {
+        id: "P_ref",
+        type: "reference_line",
+        label: "Equilibrium price",
+        orientation: "horizontal",
+        from: { x: 0, y: "E.y" },
+        to: { x: "E.x", y: "E.y" },
+        line_style: "dashed"
+      },
+      {
+        id: "Q_ref",
+        type: "reference_line",
+        label: "Equilibrium quantity",
+        orientation: "vertical",
+        from: { x: "E.x", y: 0 },
+        to: { x: "E.x", y: "E.y" },
+        line_style: "dashed"
+      },
+      {
+        id: "CS",
+        type: "region",
+        label: "Consumer surplus",
+        upper: "14-Q",
+        lower: "E.y",
+        variable: "Q",
+        domain: [0, "E.x"]
+      },
+      {
+        id: "PS",
+        type: "region",
+        label: "Producer surplus",
+        upper: "E.y",
+        lower: "2+Q",
+        variable: "Q",
+        domain: [0, "E.x"]
+      }
+    ],
+    derived: {
+      demand_intercept: "14",
+      supply_intercept: "2",
+      equilibrium_quantity: "E.x",
+      equilibrium_price: "E.y",
+      consumer_surplus_base: "E.x",
+      consumer_surplus_height: "14-E.y",
+      producer_surplus_base: "E.x",
+      producer_surplus_height: "E.y-2",
+      consumer_surplus: "0.5*E.x*(14-E.y)",
+      producer_surplus: "0.5*E.x*(E.y-2)",
+      total_surplus: "0.5*E.x*(14-2)"
+    },
+    equivalents: { table: { rows: "derived" } },
+    accessible_description: "Notebook surplus regions."
+  };
+
+  const nb = analytical.normalizeDiagramSpec(notebook, "a2-m2");
+  assert.ok(nb);
+  approx(nb.snapshot.derived.equilibrium_quantity, 6, 1e-4);
+  approx(nb.snapshot.derived.equilibrium_price, 8, 1e-4);
+  approx(nb.snapshot.derived.consumer_surplus, 18, 1e-4);
+  approx(nb.snapshot.derived.producer_surplus, 18, 1e-4);
+  approx(nb.snapshot.derived.total_surplus, 36, 1e-4);
+  assert.equal(nb.snapshot.geometry.referenceLines.length, 2);
+  assert.equal(nb.snapshot.geometry.regions.length, 2);
+  assert.equal(nb.snapshot.notes.length, 0);
+
+  const nbHtml = analytical.renderDiagramFigure(nb);
+  assert.match(nbHtml, /util-analytical-reference/);
+  assert.match(nbHtml, /util-analytical-region/);
+  assert.match(nbHtml, /data-region-id="CS"/);
+  assert.match(nbHtml, /data-region-id="PS"/);
+  assert.doesNotMatch(nbHtml, /invalid_number|invalid_reference_line|invalid_region/);
+
+  const bottle = {
+    kind: "diagram.axes",
+    title: "Consumer and producer surplus in the reusable water bottle market",
+    x_axis: {
+      label: "Quantity",
+      unit: "bottles per trading period",
+      minimum: 0,
+      maximum: 20,
+      tick_interval: 2
+    },
+    y_axis: {
+      label: "Price",
+      unit: "£ per bottle",
+      minimum: 0,
+      maximum: 22,
+      tick_interval: 2
+    },
+    elements: [
+      { id: "D", type: "curve", label: "Demand", expression: "20-Q", variable: "Q", domain: [0, 20] },
+      { id: "S", type: "curve", label: "Supply", expression: "2+2*Q", variable: "Q", domain: [0, 10] },
+      {
+        id: "E",
+        type: "intersection",
+        label: "Competitive equilibrium",
+        from: "intersection(D,S)"
+      },
+      {
+        id: "P_ref",
+        type: "reference_line",
+        orientation: "horizontal",
+        from: { x: 0, y: "E.y" },
+        to: { x: "E.x", y: "E.y" },
+        line_style: "dashed"
+      },
+      {
+        id: "Q_ref",
+        type: "reference_line",
+        orientation: "vertical",
+        from: { x: "E.x", y: 0 },
+        to: { x: "E.x", y: "E.y" },
+        line_style: "dashed"
+      },
+      {
+        id: "CS",
+        type: "region",
+        label: "Consumer surplus",
+        upper: "20-Q",
+        lower: "E.y",
+        variable: "Q",
+        domain: [0, "E.x"]
+      },
+      {
+        id: "PS",
+        type: "region",
+        label: "Producer surplus",
+        upper: "E.y",
+        lower: "2+2*Q",
+        variable: "Q",
+        domain: [0, "E.x"]
+      }
+    ],
+    derived: {
+      equilibrium_quantity: "E.x",
+      equilibrium_price: "E.y",
+      consumer_surplus: "0.5*E.x*(20-E.y)",
+      producer_surplus: "0.5*E.x*(E.y-2)",
+      total_surplus: "0.5*E.x*(20-2)"
+    },
+    equivalents: { table: { rows: "derived" } },
+    accessible_description: "Water bottle surplus regions."
+  };
+
+  const wb = analytical.normalizeDiagramSpec(bottle, "a2-m5");
+  approx(wb.snapshot.derived.equilibrium_quantity, 6, 1e-4);
+  approx(wb.snapshot.derived.equilibrium_price, 14, 1e-4);
+  approx(wb.snapshot.derived.consumer_surplus, 18, 1e-4);
+  approx(wb.snapshot.derived.producer_surplus, 36, 1e-4);
+  approx(wb.snapshot.derived.total_surplus, 54, 1e-4);
+  assert.equal(wb.snapshot.geometry.referenceLines.length, 2);
+  assert.equal(wb.snapshot.geometry.regions.length, 2);
+  assert.equal(wb.snapshot.notes.length, 0);
+
+  const okErrors = [];
+  analytical.validateAnalyticalFigureSpec(notebook, "notebook", okErrors);
+  assert.equal(okErrors.length, 0);
+
+  const broken = JSON.parse(JSON.stringify(notebook));
+  broken.derived.consumer_surplus = "E.z";
+  const badErrors = [];
+  analytical.validateAnalyticalFigureSpec(broken, "broken", badErrors);
+  assert.ok(badErrors.some((e) => /ANALYTICAL-EVAL/.test(e)));
+  assert.ok(badErrors.some((e) => /unsupported_member:z|consumer_surplus/.test(e)));
+
+  // Technical tokens must not appear as accessible table values when evaluation fails.
+  const brokenModel = analytical.normalizeDiagramSpec(broken, "broken-render");
+  const brokenHtml = analytical.renderDiagramFigure(brokenModel);
+  assert.doesNotMatch(brokenHtml, />invalid_number<|>invalid_reference_line<|>invalid_region</);
 });
 
 test("intersection statuses: none, multiple, discontinuity rejection", () => {

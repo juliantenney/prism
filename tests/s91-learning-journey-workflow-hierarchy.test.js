@@ -681,3 +681,174 @@ test("resolveSourceLearningJourneyForWorkflow rejects non-LJ and missing parents
     false
   );
 });
+
+test("commission sequence numbers from Design Page order, not commission id or list position", () => {
+  const page = {
+    artifact_type: "page",
+    commissions: [
+      { commission_id: "c-late", order: 3, title: "Third" },
+      { commission_id: "c-first", order: 1, title: "First" },
+      { commission_id: "c-mid", order: 2, title: "Second" }
+    ]
+  };
+  const sequence = hierarchy.buildLearningJourneyCommissionSequence(page);
+  assert.deepEqual(
+    sequence.map((row) => row.commissionId),
+    ["c-first", "c-mid", "c-late"]
+  );
+  assert.equal(hierarchy.resolveLearningJourneyComponentNumber("c-first", sequence), 1);
+  assert.equal(hierarchy.resolveLearningJourneyComponentNumber("c-mid", page), 2);
+  assert.equal(hierarchy.resolveLearningJourneyComponentNumber("c-late", page), 3);
+  assert.equal(hierarchy.resolveLearningJourneyComponentNumber("missing", page), 0);
+  assert.equal(
+    hierarchy.formatLearningJourneyChildWorkflowListTitle(
+      "Professional review: recognising credible economic work",
+      8
+    ),
+    "8. Professional review: recognising credible economic work"
+  );
+  assert.equal(
+    hierarchy.formatLearningJourneyChildWorkflowListTitle("Untitled alone", 0),
+    "Untitled alone"
+  );
+  assert.equal(
+    hierarchy.formatLearningJourneyChildWorkflowListTitle("Keep stored", null),
+    "Keep stored"
+  );
+});
+
+test("My Workflows child tiles show stable LJ component numbers from parent page", () => {
+  const { api, workflowList } = bootHierarchyHarness();
+  const workflows = [
+    lj("wf-lj-a", "Journey A"),
+    lj("wf-lj-b", "Journey B"),
+    child(
+      "wf-a-late",
+      "Professional review: recognising credible economic work",
+      "wf-lj-a",
+      "comm-8",
+      "interactive"
+    ),
+    child("wf-a-early", "Opening task", "wf-lj-a", "comm-1", "expository"),
+    child("wf-b1", "B first component", "wf-lj-b", "b-comm-1", "situated_task"),
+    { id: "wf-standalone", name: "Standalone workshop", product: "interactive", steps: [], updatedAt: 1 }
+  ];
+  api.setWorkflowsForTest(workflows);
+  api.writeWorkflowListStatusEvidenceCacheForTest("wf-lj-a", {
+    authoritativeAssembledPage: {
+      artifact_type: "page",
+      commissions: [
+        { commission_id: "comm-1", order: 1 },
+        { commission_id: "comm-8", order: 8 },
+        { commission_id: "comm-2", order: 2 },
+        { commission_id: "comm-3", order: 3 },
+        { commission_id: "comm-4", order: 4 },
+        { commission_id: "comm-5", order: 5 },
+        { commission_id: "comm-6", order: 6 },
+        { commission_id: "comm-7", order: 7 }
+      ]
+    }
+  });
+  api.writeWorkflowListStatusEvidenceCacheForTest("wf-lj-b", {
+    authoritativeAssembledPage: {
+      artifact_type: "page",
+      commissions: [{ commission_id: "b-comm-1", order: 1 }]
+    }
+  });
+  api.setLearningJourneyListExpandedForParentForTest("wf-lj-a", true);
+  api.setLearningJourneyListExpandedForParentForTest("wf-lj-b", true);
+  api.renderWorkflowListForTest({ skipDefaultSelection: true });
+
+  function titleFor(id) {
+    const item = workflowList.querySelector('[data-workflow-id="' + id + '"]');
+    assert.ok(item, "expected list item " + id);
+    const title = item.querySelector(".workflow-item-title");
+    assert.ok(title, "expected title for " + id);
+    return String(title.textContent || "");
+  }
+
+  // Numbers follow parent commission sequence (1-based index), not filtered sibling index.
+  assert.equal(titleFor("wf-a-early"), "1. Opening task");
+  assert.equal(
+    titleFor("wf-a-late"),
+    "8. Professional review: recognising credible economic work"
+  );
+  // Restart per Learning Journey.
+  assert.equal(titleFor("wf-b1"), "1. B first component");
+  // Standalone and parent remain unnumbered.
+  assert.equal(titleFor("wf-standalone"), "Standalone workshop");
+  const parentItem = workflowList.querySelector('[data-workflow-id="wf-lj-a"]');
+  const titleRow = (function findTitleRow(node) {
+    if (node && node.classList && node.classList.contains("workflow-item-title-row")) {
+      return node;
+    }
+    const kids = (node && node.children) || [];
+    for (let i = 0; i < kids.length; i += 1) {
+      const found = findTitleRow(kids[i]);
+      if (found) return found;
+    }
+    return null;
+  })(parentItem);
+  assert.ok(titleRow);
+  const parentTitleSpan = (titleRow.children || []).find((node) => node.tagName === "SPAN");
+  assert.equal(parentTitleSpan.textContent, "Journey A");
+  // Stored workflow.name is unchanged.
+  assert.equal(
+    api.getWorkflowsForTest().find((wf) => wf.id === "wf-a-late").name,
+    "Professional review: recognising credible economic work"
+  );
+});
+
+test("My Workflows child numbers survive refresh after live page overlay drops", () => {
+  const { api, workflowList } = bootHierarchyHarness();
+  api.clearWorkflowListStatusEvidenceCacheForTest();
+  const workflows = [
+    Object.assign(lj("wf-lj", "Journey"), { category: "Content" }),
+    Object.assign(child("wf-c1", "Opening task", "wf-lj", "comm-1", "expository"), {
+      category: "Content"
+    }),
+    Object.assign(child("wf-c8", "Professional review", "wf-lj", "comm-8", "interactive"), {
+      category: "Content"
+    }),
+    {
+      id: "wf-archive",
+      name: "Archive item",
+      product: "interactive",
+      category: "Archive",
+      steps: [],
+      updatedAt: 1
+    }
+  ];
+  api.setWorkflowsForTest(workflows);
+  api.setLearningJourneyListExpandedForParentForTest("wf-lj", true);
+  api.setSelectedWorkflowIdForTest("wf-lj");
+  // Numbers initially come from the selected parent's live Authoring page snapshot.
+  api.setUtilitiesAssembledPageSnapshotForTest({
+    artifact_type: "page",
+    commissions: [
+      { commission_id: "comm-1", order: 1 },
+      { commission_id: "comm-8", order: 8 }
+    ]
+  });
+  api.renderWorkflowListForTest({ skipDefaultSelection: true });
+
+  function titleFor(id) {
+    const item = workflowList.querySelector('[data-workflow-id="' + id + '"]');
+    assert.ok(item, "expected list item " + id);
+    const title = item.querySelector(".workflow-item-title");
+    assert.ok(title, "expected title for " + id);
+    return String(title.textContent || "");
+  }
+
+  assert.equal(titleFor("wf-c1"), "1. Opening task");
+  assert.equal(titleFor("wf-c8"), "2. Professional review");
+
+  // Category / selection refresh drops the live overlay (parent no longer selected;
+  // Authoring snapshot cleared). Numbers must remain via list evidence cache.
+  api.setSelectedWorkflowIdForTest("wf-archive");
+  api.setUtilitiesAssembledPageSnapshotForTest(null);
+  api.renderWorkflowListForTest({ skipDefaultSelection: true });
+
+  assert.equal(titleFor("wf-c1"), "1. Opening task");
+  assert.equal(titleFor("wf-c8"), "2. Professional review");
+});

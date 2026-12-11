@@ -126,6 +126,32 @@ function c3A1Page() {
             { id: "check", function: "verification" }
           ]
         },
+        learner_study_flow: [
+          {
+            step: 1,
+            action: "Read the claims.",
+            material_ids: ["A1-M1"],
+            disclosure: "available"
+          },
+          {
+            step: 2,
+            action: "Judge each claim.",
+            material_ids: ["A1-M2", "A1-M3", "A1-M4"],
+            disclosure: "independent_completion"
+          },
+          {
+            step: 3,
+            action: "Identify the missing justification.",
+            material_ids: ["A1-M5"],
+            disclosure: "independent_completion"
+          },
+          {
+            step: 4,
+            action: "Review the quality of your judgements.",
+            material_ids: ["A1-M7"],
+            disclosure: "post_attempt"
+          }
+        ],
         required_materials: materials.map((m) => ({
           material_id: m.material_id,
           material_type: m.material_type,
@@ -155,6 +181,40 @@ function c3A1Page() {
         materials: materials
       }
     ],
+    learning_sequence: {
+      ordered_activity_ids: ["A1"],
+      timeline: [
+        {
+          activity_id: "A1",
+          learner_study_flow: [
+            {
+              step: 1,
+              action: "Read the claims.",
+              material_ids: ["A1-M1"],
+              disclosure: "available"
+            },
+            {
+              step: 2,
+              action: "Judge each claim.",
+              material_ids: ["A1-M2", "A1-M3", "A1-M4"],
+              disclosure: "independent_completion"
+            },
+            {
+              step: 3,
+              action: "Identify the missing justification.",
+              material_ids: ["A1-M5"],
+              disclosure: "independent_completion"
+            },
+            {
+              step: 4,
+              action: "Review the quality of your judgements.",
+              material_ids: ["A1-M7"],
+              disclosure: "post_attempt"
+            }
+          ]
+        }
+      ]
+    },
     learning_outcomes: [
       { outcome_id: "LO1", statement: "Evaluate multiplier claims." }
     ],

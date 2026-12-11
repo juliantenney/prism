@@ -30888,13 +30888,38 @@
       workflows: state.workflows || []
     })
       .then(function (hydrated) {
-        writeWorkflowListStatusEvidenceCache(wid, hydrated || {});
+        var prevEvidence = readWorkflowListStatusEvidenceCache(wid) || {};
+        var hydratedObj = hydrated && typeof hydrated === "object" ? hydrated : {};
+        var hydratedPage =
+          hydratedObj.authoritativeAssembledPage &&
+          typeof hydratedObj.authoritativeAssembledPage === "object"
+            ? hydratedObj.authoritativeAssembledPage
+            : null;
+        // Do not wipe previously resolved Design Page evidence when a later
+        // hydrate returns captures without an assembled page (category/filter
+        // refresh still needs commission sequence for child numbering).
+        writeWorkflowListStatusEvidenceCache(wid, {
+          authoritativeAssembledPage:
+            hydratedPage || prevEvidence.authoritativeAssembledPage || null,
+          workflowResourceRefs:
+            Array.isArray(hydratedObj.workflowResourceRefs) &&
+            hydratedObj.workflowResourceRefs.length
+              ? hydratedObj.workflowResourceRefs
+              : Array.isArray(prevEvidence.workflowResourceRefs)
+                ? prevEvidence.workflowResourceRefs
+                : [],
+          assetsByBriefId:
+            hydratedObj.assetsByBriefId &&
+            typeof hydratedObj.assetsByBriefId === "object" &&
+            Object.keys(hydratedObj.assetsByBriefId).length
+              ? hydratedObj.assetsByBriefId
+              : prevEvidence.assetsByBriefId &&
+                  typeof prevEvidence.assetsByBriefId === "object"
+                ? prevEvidence.assetsByBriefId
+                : {}
+        });
         delete workflowListStatusHydrateInFlight[wid];
-        var hasPage = !!(
-          hydrated &&
-          hydrated.authoritativeAssembledPage &&
-          typeof hydrated.authoritativeAssembledPage === "object"
-        );
+        var hasPage = !!hydratedPage;
         // Only refresh when hydrate produced usable Authoring-parity page evidence.
         // Coalesce with other in-flight hydrates so a parent LJ with many children
         // does not rebuild the list once per constituent (selection flicker).
@@ -30906,17 +30931,13 @@
       });
   }
 
-  function resolveWorkflowListAuthoringStatusForWorkflow(wf) {
+  /**
+   * Merge durable/live/cache run evidence for My Workflows list reads
+   * (status + Learning Journey commission sequence).
+   */
+  function resolveWorkflowListMergedRunRecordForWorkflow(wf, options) {
+    var opts = options && typeof options === "object" ? options : {};
     var presentation = resolveWorkflowListPresentationLib();
-    if (!presentation || typeof presentation.deriveWorkflowListAuthoringStatus !== "function") {
-      return {
-        status: "no_data",
-        label: "No data",
-        icon: "○",
-        title: "No data — no saved step outputs or completed authoring artefact",
-        ariaLabel: "Workflow status: No data"
-      };
-    }
     var wid = String((wf && wf.id) || "").trim();
     var store = loadWorkflowRunStateStore();
     var durable =
@@ -30955,7 +30976,7 @@
       };
     }
     var merged =
-      presentation.mergeRunRecordForListStatus
+      presentation && presentation.mergeRunRecordForListStatus
         ? presentation.mergeRunRecordForListStatus(durable, liveOverlay)
         : durable || liveOverlay || {};
     // Cache supplies Authoring-parity evidence for ref-only rows. Selected Run/Edit
@@ -30987,6 +31008,7 @@
     }
     // Sync assemble when capture bodies are already present (selected + hydrated).
     if (
+      opts.attachAssembledPage !== false &&
       wid &&
       !(
         merged.authoritativeAssembledPage &&
@@ -30995,6 +31017,67 @@
     ) {
       merged = attachAuthoritativeAssembledPageForProductionStatus(wid, merged, state.workflows);
     }
+    return merged || {};
+  }
+
+  /**
+   * Design Page (or equivalent) for list-side Learning Journey commission sequence.
+   * Display-only; does not invent order from child list position.
+   * Persists a successfully resolved page into the list evidence cache so child
+   * component numbers survive selection/filter refreshes that drop live overlay.
+   */
+  function resolveWorkflowListPageEvidenceForWorkflow(wf) {
+    var presentation = resolveWorkflowListPresentationLib();
+    var merged = resolveWorkflowListMergedRunRecordForWorkflow(wf);
+    var page = null;
+    if (presentation && typeof presentation.resolveWorkflowListPage === "function") {
+      page = presentation.resolveWorkflowListPage(wf, merged);
+    } else if (
+      merged.authoritativeAssembledPage &&
+      typeof merged.authoritativeAssembledPage === "object"
+    ) {
+      page = merged.authoritativeAssembledPage;
+    } else if (merged.page && typeof merged.page === "object") {
+      page = merged.page;
+    }
+    var wid = String((wf && wf.id) || "").trim();
+    if (wid && page && typeof page === "object") {
+      var cached = readWorkflowListStatusEvidenceCache(wid);
+      var cachedPage =
+        cached &&
+        cached.authoritativeAssembledPage &&
+        typeof cached.authoritativeAssembledPage === "object"
+          ? cached.authoritativeAssembledPage
+          : null;
+      if (!cachedPage) {
+        writeWorkflowListStatusEvidenceCache(wid, {
+          authoritativeAssembledPage: page,
+          workflowResourceRefs: Array.isArray(merged.workflowResourceRefs)
+            ? merged.workflowResourceRefs
+            : [],
+          assetsByBriefId:
+            merged.assetsByBriefId && typeof merged.assetsByBriefId === "object"
+              ? merged.assetsByBriefId
+              : {}
+        });
+      }
+    }
+    return page;
+  }
+
+  function resolveWorkflowListAuthoringStatusForWorkflow(wf) {
+    var presentation = resolveWorkflowListPresentationLib();
+    if (!presentation || typeof presentation.deriveWorkflowListAuthoringStatus !== "function") {
+      return {
+        status: "no_data",
+        label: "No data",
+        icon: "○",
+        title: "No data — no saved step outputs or completed authoring artefact",
+        ariaLabel: "Workflow status: No data"
+      };
+    }
+    var wid = String((wf && wf.id) || "").trim();
+    var merged = resolveWorkflowListMergedRunRecordForWorkflow(wf);
     var status = presentation.deriveWorkflowListAuthoringStatus(wf, merged, {
       productionStatusMod: resolveLearningJourneyCommissionProductionStatusLib(),
       visualJobsWorkspaceMod: getUtilitiesVisualJobsWorkspaceMod()
@@ -42383,6 +42466,19 @@
         item.setAttribute("data-lj-parent-id", String(itemOptions.parentId));
       }
 
+      var displayTitle = wf.name || "Untitled workflow";
+      if (
+        itemOptions.role === "lj_child" &&
+        hierarchyMod &&
+        typeof hierarchyMod.formatLearningJourneyChildWorkflowListTitle === "function"
+      ) {
+        // Display-only component number from parent LJ commission sequence.
+        displayTitle = hierarchyMod.formatLearningJourneyChildWorkflowListTitle(
+          wf.name,
+          itemOptions.componentNumber
+        );
+      }
+
       var title = document.createElement("div");
       title.className = "workflow-item-title";
       if (itemOptions.role === "lj_parent" && itemOptions.hasChildren) {
@@ -42404,12 +42500,12 @@
         );
         disclosure.textContent = itemOptions.expanded ? "▾" : "▸";
         var titleText = document.createElement("span");
-        titleText.textContent = wf.name || "Untitled workflow";
+        titleText.textContent = displayTitle;
         titleRow.appendChild(disclosure);
         titleRow.appendChild(titleText);
         title.appendChild(titleRow);
       } else {
-        title.textContent = wf.name || "Untitled workflow";
+        title.textContent = displayTitle;
       }
 
       item.appendChild(title);
@@ -42491,10 +42587,32 @@
           expanded: !!row.expanded
         });
         if (row.expanded && Array.isArray(row.children)) {
+          var parentSequence = [];
+          if (
+            hierarchyMod &&
+            typeof hierarchyMod.buildLearningJourneyCommissionSequence === "function"
+          ) {
+            parentSequence = hierarchyMod.buildLearningJourneyCommissionSequence(
+              resolveWorkflowListPageEvidenceForWorkflow(row.workflow)
+            );
+          }
           row.children.forEach(function (child) {
+            var componentNumber = 0;
+            if (
+              hierarchyMod &&
+              typeof hierarchyMod.resolveLearningJourneyComponentNumber === "function"
+            ) {
+              componentNumber = hierarchyMod.resolveLearningJourneyComponentNumber(
+                hierarchyMod.readSourceCommissionId
+                  ? hierarchyMod.readSourceCommissionId(child)
+                  : child && (child.sourceCommissionId || child.source_commission_id),
+                parentSequence
+              );
+            }
             appendWorkflowListItem(child, {
               role: "lj_child",
-              parentId: String(row.workflow.id || "")
+              parentId: String(row.workflow.id || ""),
+              componentNumber: componentNumber
             });
           });
         }
@@ -61509,6 +61627,41 @@
     return "body{font-family:Segoe UI,Arial,sans-serif;margin:24px auto;padding:0 8px;max-width:920px;color:#111827;line-height:1.65}h1{margin:0 0 10px;font-size:1.9rem;line-height:1.25}h2{margin:28px 0 10px;font-size:1.2rem;line-height:1.35}h3{margin:18px 0 8px;font-size:1rem}h4{margin:12px 0 8px;font-size:.95rem;color:#374151}p{margin:0 0 12px}ul{margin:0 0 14px 20px;padding:0}li{margin:0 0 6px}section{margin:0 0 16px}table{width:100%;border-collapse:collapse;margin:10px 0 16px}th,td{border:1px solid #e5e7eb;padding:10px 12px;text-align:left;vertical-align:top}th{background:#f9fafb;font-weight:600}tbody tr:nth-child(even){background:#fcfcfd}tbody tr{min-height:2.2rem}.util-task-block{border:1px solid #dbe4f0;border-radius:12px;padding:16px;margin:14px 0;background:#fff;box-shadow:0 2px 6px rgba(17,24,39,.04)}.util-task-block p strong{line-height:1.4}.util-activity-header{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap;margin-bottom:6px}.util-activity-header h3{margin:0}.util-activity-task{margin:0 0 12px}.util-badge-row{display:flex;gap:6px;flex-wrap:wrap}.util-badge{display:inline-block;border:1px solid #dbe4f0;background:#f8fafc;color:#374151;border-radius:999px;padding:2px 10px;font-size:.78rem;font-weight:600}.util-badge-time{background:#eff6ff;border-color:#bfdbfe;color:#1d4ed8}.util-badge-group{background:#f0fdf4;border-color:#bbf7d0;color:#166534}.util-section-heading{display:flex;align-items:center;gap:.55rem;margin-bottom:8px}h2.util-section-heading{margin:22px 0 6px}.util-icon-heading{display:flex;align-items:flex-start;gap:.6rem}.util-icon-heading>span,.util-icon-heading>strong{flex:1;min-width:0}.util-material-icon{font-size:.88em;line-height:1;flex-shrink:0;width:1.05em;text-align:center;margin-top:.18em}.util-section-heading .util-section-icon,.util-section-heading .util-material-icon{margin-top:0;font-size:.95em;width:1.15em}.util-section-icon{margin-right:0}.util-section-icon--overview{color:#475569}.util-section-icon--learning-purpose{color:#2563eb}.util-section-icon--knowledge-summary{color:#d97706}.util-section-icon--learning-activities{color:#6366f1}.util-section-icon--assessment{color:#0891b2}.util-section-icon--study-tips{color:#059669}.util-section-icon--default{color:#64748b}.util-task-card-icon{color:#6366f1}.util-scenario-card-icon{color:#0f766e}.util-prompt-set-icon{color:#2563eb}.util-template-icon{color:#b45309}.util-table-icon{color:#475569}.util-output-icon{color:#16a34a}.util-support-note-icon{color:#64748b}.util-activity-task-icon{color:#334155}.util-meta-icon{color:#64748b}.util-strategy-icon{color:#6b7280}.util-generic-material-icon{color:#64748b}.util-visually-hidden{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border-width:0}.util-material-heading{margin:14px 0 10px;font-size:.95rem;line-height:1.35}.util-material-heading--plain{margin:10px 0 8px;font-weight:600;color:#4b5563}.util-task-block h4.util-material-heading{margin:12px 0 8px}.util-task-block h4.util-material-heading+.util-card-grid,.util-task-block h4.util-material-heading+.util-scenario-list,.util-task-block h4.util-material-heading+.util-prompt-set{margin-top:2px}.util-task-block h4.util-material-heading+h4.util-material-heading{margin-top:6px}.util-output-block{margin:10px 0 14px;padding:10px 12px;border:1px solid #e5e7eb;border-left:3px solid #86efac;background:#f9fafb;border-radius:0 8px 8px 0}.util-output-inline{margin:8px 0}.util-line-label{margin:0 0 6px;color:#334155}.util-card-subheading{margin:8px 0 6px;font-size:.95rem;color:#374151;font-weight:600}.util-session-step{border-style:dashed;background:#f9fafb}.util-slide{border:1px solid #e5e7eb;border-radius:8px;padding:12px;margin:10px 0}.util-scenario-list{margin:8px 0 14px;padding-left:0}.util-scenario-card{margin:0 0 12px;padding:14px 16px;border:1px solid #e5e7eb;border-left:3px solid #2dd4bf;border-radius:8px;background:#fafafa}.util-scenario-card:last-child{margin-bottom:0}.util-scenario-card h3,.util-scenario-card h4{margin:0 0 8px;font-size:1rem}.util-scenario-title{margin:0 0 10px;font-size:1rem;line-height:1.35;color:#374151;font-weight:600}.util-stage-list{display:grid;gap:10px}.util-stage-card{border-left:3px solid #93c5fd;background:#fff;border-radius:8px;padding:10px 12px}.util-stage-card h5{margin:0 0 6px}.util-material-card{margin:0 0 12px;padding:12px 14px;border:1px solid #e5e7eb;border-radius:8px;background:#fafafa}.util-material-card:last-child{margin-bottom:0}.util-material-card h4,.util-material-card h5{margin:0 0 8px}.util-card-grid{display:grid;gap:12px;margin:10px 0 14px}.util-task-card{margin:0 0 12px;padding:14px 16px;border:1px solid #e5e7eb;border-left:3px solid #a5b4fc;border-radius:8px;background:#fafafa}.util-task-card h5,.util-task-card-heading{margin:0 0 10px;font-size:.95rem;font-weight:600;color:#374151;line-height:1.35}.util-prompt-set{margin:10px 0 14px;padding:12px 14px;border:1px solid #e0e7ff;border-left:3px solid #93c5fd;border-radius:8px;background:#f8fafc}.util-prompt-set h5{margin:0 0 6px}.util-mini-card{margin:0 0 10px;padding:10px 12px;border:1px solid #e5e7eb;border-radius:8px;background:#fff}.util-mini-card h5{margin:0 0 6px}.util-template-block{margin:0 0 10px;padding:10px 12px;border:1px dashed #cbd5e1;border-left:3px solid #fbbf24;border-radius:8px;background:#fff}.util-template-block h5{margin:0 0 6px}.util-template-note-line{height:1.1rem;border-bottom:1px dotted #cbd5e1;margin-top:8px}.util-structured-block{margin:0 0 12px;padding:12px 14px;border:1px solid #e5e7eb;border-radius:8px;background:#fafafa}.util-structured-block:last-child{margin-bottom:0}.util-scenario-card p{margin:6px 0}.util-worksheet-line{margin:6px 0 10px;font-family:Segoe UI,Arial,sans-serif;letter-spacing:.02em}.util-activity-materials{margin:4px 0 10px}.util-support-note{display:flex;align-items:flex-start;gap:.5rem;font-size:.9rem;color:#4b5563;margin:12px 0 0;padding:10px 12px;border:1px solid #e5e7eb;border-left:3px solid #94a3b8;border-radius:0 8px 8px 0;background:#f8fafc}.util-support-note-body{flex:1;min-width:0}.util-support-note-label{font-weight:600;color:#374151}.util-meta{margin-top:26px;padding-top:10px;border-top:1px solid #e5e7eb;color:#4b5563}.util-meta summary{cursor:pointer;font-weight:600;color:#374151;margin-bottom:8px}.util-meta-summary{cursor:pointer;font-weight:600;color:#374151;margin-bottom:8px}.util-meta section{margin-bottom:10px}.util-meta h2{font-size:.98rem;margin:12px 0 6px}.util-meta p,.util-meta li{font-size:.92rem}";
   }
 
+  /**
+   * Resolve shared table_entry workspace CSS without bare require() in the browser.
+   * Order: injected helper (LJ shell sandbox) → browser bundle API → Node require.
+   */
+  function resolveTableWorkspacePresentationCss() {
+    if (typeof getTableWorkspacePresentationCss === "function") {
+      return String(getTableWorkspacePresentationCss() || "");
+    }
+    try {
+      var browserApi =
+        typeof window !== "undefined" && window && window.PRISM_LEARNER_RENDERER_VNEXT
+          ? window.PRISM_LEARNER_RENDERER_VNEXT
+          : null;
+      if (browserApi && typeof browserApi.getTableWorkspacePresentationCss === "function") {
+        return String(browserApi.getTableWorkspacePresentationCss() || "");
+      }
+    } catch (_browserErr) {}
+    if (typeof require === "function") {
+      try {
+        return String(
+          require("./lib/learner-renderer-vnext/table-workspace-presentation-css.js").getTableWorkspacePresentationCss() ||
+            ""
+        );
+      } catch (_reqErr) {
+        try {
+          return String(
+            require("./learner-renderer-vnext/table-workspace-presentation-css.js").getTableWorkspacePresentationCss() ||
+              ""
+          );
+        } catch (_reqErr2) {}
+      }
+    }
+    return "";
+  }
+
   function getUtilityVnextCompositionMomentPresentationCss() {
     return [
       ".util-learner-renderer-vnext .util-composition-moment{margin:0 0 var(--learner-space-5);padding:0;border:0;background:transparent;box-shadow:none}",
@@ -61611,19 +61764,8 @@
       "@media (prefers-reduced-motion:reduce){.util-learner-renderer-vnext .util-ordering-item{transition:none}}",
       "@media print{.util-learner-renderer-vnext .util-ordering-workspace{break-inside:avoid-page}.util-learner-renderer-vnext .util-ordering-item__controls,.util-learner-renderer-vnext .util-ordering-workspace__check{display:none}}",
       ".util-learner-renderer-vnext .util-learner-workspace__note{font-size:var(--learner-text-xs);line-height:1.45;color:#64748b;margin:var(--learner-space-2) 0 0}",
-      ".util-learner-renderer-vnext .util-learner-table-workspace{margin-top:var(--learner-space-3);padding:var(--learner-space-3);border:1px solid #bfdbfe;border-radius:10px;background:#f8fbff}",
-      ".util-learner-renderer-vnext .util-learner-table-breakout,.util-learner-renderer-vnext .util-material-table-block{width:100%;max-width:100%;min-width:0;margin-left:0;margin-right:0;box-sizing:border-box}",
-      ".util-learner-renderer-vnext .util-learner-table-workspace__material{margin:0;border:0;padding:0;background:transparent}",
-      ".util-learner-renderer-vnext .util-learner-table-workspace__guidance{font-size:var(--learner-text-xs);line-height:1.45;color:#64748b;margin:0 0 var(--learner-space-2)}",
-      ".util-learner-renderer-vnext .util-learner-table-workspace__table{margin:0}",
-      ".util-learner-renderer-vnext .util-learner-table-workspace__table table{width:100%;table-layout:auto;border-collapse:collapse}",
-      ".util-learner-renderer-vnext .util-learner-table-workspace__table th,.util-learner-renderer-vnext .util-learner-table-workspace__table td{min-width:8rem;white-space:normal;overflow-wrap:normal;word-break:normal;vertical-align:top}",
-      ".util-learner-renderer-vnext .util-learner-table-workspace__table th[scope=\"row\"],.util-learner-renderer-vnext .util-learner-table-workspace__table th:first-child,.util-learner-renderer-vnext .util-learner-table-workspace__table td:first-child{min-width:6rem;white-space:normal}",
-      ".util-learner-renderer-vnext .util-learner-table-workspace__table .util-learner-table-workspace__cell--fixed{padding:.5rem .65rem;background:#f1f5f9;color:#0f172a}",
-      ".util-learner-renderer-vnext .util-learner-table-workspace__table .util-learner-table-workspace__cell--editable{padding:2px;background:#fff;min-width:8rem;height:1px;vertical-align:top}",
-      ".util-learner-renderer-vnext .util-learner-table-workspace__cell--editable-inner{display:flex;flex-direction:column;align-items:stretch;box-sizing:border-box;min-height:100%;height:100%}",
-      ".util-learner-renderer-vnext .util-learner-table-workspace__input{flex:1 1 auto;display:block;width:100%;min-width:0;min-height:4.5rem;box-sizing:border-box;margin:0;padding:.4rem .5rem;resize:vertical;overflow:auto;font:inherit;font-size:var(--learner-text-sm);line-height:1.4;color:#111827;border:1px solid #cbd5e1;border-radius:4px;background:#fff;vertical-align:top}",
-      ".util-learner-renderer-vnext .util-learner-table-workspace__input:focus{outline:2px solid #2563eb;outline-offset:0;border-color:#93c5fd}",
+      // Shared table_entry workspace layout (browser-safe: never bare-require in the page).
+      resolveTableWorkspacePresentationCss(),
       ".util-learner-renderer-vnext .util-composition-check-guidance{font-size:var(--learner-text-sm);line-height:var(--learner-leading-body);color:#475569;margin:0 0 var(--learner-space-3);padding:0 0 var(--learner-space-2);border-bottom:1px solid #f1f5f9}",
       ".util-learner-renderer-vnext .util-composition-reveal{margin:var(--learner-space-3) 0;border:1px solid #e2e8f0;border-radius:8px;background:#fff;overflow:hidden}",
       ".util-learner-renderer-vnext .util-composition-reveal summary{cursor:pointer;list-style:none;font-size:var(--learner-text-sm);line-height:var(--learner-leading-heading);font-weight:600;color:#1d4ed8;padding:var(--learner-space-2) var(--learner-space-3);background:#f8fafc}",
@@ -61633,8 +61775,8 @@
       ".util-learner-renderer-vnext .util-composition-reveal summary:focus-visible{outline:2px solid #2563eb;outline-offset:-2px}",
       ".util-learner-renderer-vnext .util-composition-reveal__body{padding:var(--learner-space-3);border-top:1px solid #e2e8f0;background:#fff}",
       ".util-learner-renderer-vnext .util-composition-moment--check .util-checklist-block{margin-top:var(--learner-space-2)}",
-      "@media (max-width:720px){.util-learner-renderer-vnext .util-composition-moment{margin-bottom:var(--learner-space-4)}.util-learner-renderer-vnext .util-learner-workspace{padding:var(--learner-space-2)}.util-learner-renderer-vnext .util-learner-table-workspace{padding:var(--learner-space-2)}.util-learner-renderer-vnext .util-learner-table-workspace__cell--editable{min-width:8rem}}",
-      "@media print{.util-learner-renderer-vnext .util-composition-reveal,.util-learner-renderer-vnext .util-composition-reveal__body,.util-learner-renderer-vnext .util-learner-workspace,.util-learner-renderer-vnext .util-learner-table-workspace{break-inside:avoid-page}.util-learner-renderer-vnext .util-composition-reveal[open] .util-composition-reveal__body{display:block}.util-learner-renderer-vnext .util-learner-table-workspace__input{border-color:#94a3b8;background:transparent;box-shadow:none;-webkit-appearance:none;appearance:none;min-height:4.5rem;resize:none}.util-learner-renderer-vnext .util-learner-table-workspace__cell--editable{background:#fff}.util-learner-renderer-vnext .util-learner-table-workspace__cell--fixed{background:#f8fafc;-webkit-print-color-adjust:exact;print-color-adjust:exact}}"
+      "@media (max-width:720px){.util-learner-renderer-vnext .util-composition-moment{margin-bottom:var(--learner-space-4)}.util-learner-renderer-vnext .util-learner-workspace{padding:var(--learner-space-2)}}",
+      "@media print{.util-learner-renderer-vnext .util-composition-reveal,.util-learner-renderer-vnext .util-composition-reveal__body,.util-learner-renderer-vnext .util-learner-workspace{break-inside:avoid-page}.util-learner-renderer-vnext .util-composition-reveal[open] .util-composition-reveal__body{display:block}}"
     ].join("");
   }
 
@@ -61751,7 +61893,9 @@
       root +
       ' table,' +
       root +
-      ' .util-exposition-structured-table{width:100%;min-width:0;max-width:none;border-collapse:collapse;margin:0;table-layout:auto}' +
+      ' .util-exposition-structured-table{width:100%;min-width:0;max-width:100%;border-collapse:collapse;margin:0;table-layout:fixed}' +
+      root +
+      ' .util-exposition-table-breakout .util-exposition-structured-table{width:max-content;min-width:100%;max-width:none;table-layout:auto}' +
       root +
       ' .util-exposition-table-breakout > table,' +
       root +
@@ -61933,6 +62077,18 @@
       ".util-learner-renderer-vnext .practice-109-commit:hover:not(:disabled),.util-learner-renderer-vnext .practice-109 .util-assessment-check:hover:not(:disabled){background:#1e40af}" +
       ".util-learner-renderer-vnext .practice-109-commit:focus-visible,.util-learner-renderer-vnext .practice-109 .util-assessment-check:focus-visible{outline:2px solid #2563eb;outline-offset:2px}" +
       ".util-learner-renderer-vnext .practice-109-commit:disabled,.util-learner-renderer-vnext .practice-109 .util-assessment-check:disabled{color:#fff;background:#93c5fd;cursor:not-allowed;opacity:.7}" +
+      ".util-learner-renderer-vnext .practice-109-feedback-dialog{max-width:min(28rem,calc(100vw - 2rem));padding:1.1rem 1.2rem 1.15rem;border:1px solid #c5cad6;border-radius:10px;background:#fff;color:#14151f;box-shadow:0 12px 32px rgba(15,23,42,.18)}" +
+      ".util-learner-renderer-vnext .practice-109-feedback-dialog::backdrop{background:rgba(15,23,42,.42)}" +
+      ".util-learner-renderer-vnext .practice-109-feedback-dialog[hidden]{display:none!important}" +
+      ".util-learner-renderer-vnext .practice-109-feedback-dialog__title{margin:0 0 .55rem;font-size:1.05rem;line-height:1.3;font-weight:650}" +
+      ".util-learner-renderer-vnext .practice-109-feedback-dialog__body{margin:0 0 1rem;font-size:.95rem;line-height:1.5;color:#334155}" +
+      ".util-learner-renderer-vnext .practice-109-feedback-dialog__actions{display:flex;flex-wrap:wrap;gap:.55rem;justify-content:flex-end}" +
+      ".util-learner-renderer-vnext .practice-109-feedback-dialog__continue{appearance:none;display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:.55rem 1rem;font:inherit;font-size:var(--learner-text-sm,.875rem);font-weight:600;line-height:1.3;color:#fff;background:#1d4ed8;border:0;border-radius:8px;cursor:pointer}" +
+      ".util-learner-renderer-vnext .practice-109-feedback-dialog__continue:hover{background:#1e40af}" +
+      ".util-learner-renderer-vnext .practice-109-feedback-dialog__continue:focus-visible{outline:2px solid #2563eb;outline-offset:2px}" +
+      ".util-learner-renderer-vnext .practice-109-feedback-dialog__view{appearance:none;display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:.55rem 1rem;font:inherit;font-size:var(--learner-text-sm,.875rem);font-weight:600;line-height:1.3;color:#1e3a8a;background:#eff6ff;border:1px solid #93c5fd;border-radius:8px;cursor:pointer}" +
+      ".util-learner-renderer-vnext .practice-109-feedback-dialog__view:hover{background:#dbeafe;border-color:#60a5fa}" +
+      ".util-learner-renderer-vnext .practice-109-feedback-dialog__view:focus-visible{outline:2px solid #2563eb;outline-offset:2px}" +
       ".util-learner-renderer-vnext .util-assessment-result{margin-top:var(--learner-space-2);padding:var(--learner-space-2);border-left:3px solid #64748b;background:#f8fafc;font-size:var(--learner-text-base);line-height:var(--learner-leading-body);color:#1f2937}" +
       ".util-learner-renderer-vnext .util-assessment-result--prompt{border-left-color:#d97706;background:#fffbeb}" +
       ".util-learner-renderer-vnext .util-interactive-checklist{border:0;margin:0;padding:0;min-width:0}" +
@@ -61970,15 +62126,21 @@
       ".util-learner-renderer-vnext .util-material-table-block{max-width:var(--learner-reading-width,70ch);min-width:0;overflow:visible}" +
       ".util-learner-renderer-vnext .util-material-table-block>p,.util-learner-renderer-vnext .util-material-table-block>h2,.util-learner-renderer-vnext .util-material-table-block>h3,.util-learner-renderer-vnext .util-material-table-block>h4,.util-learner-renderer-vnext .util-material-table-block>ul,.util-learner-renderer-vnext .util-material-table-block>ol,.util-learner-renderer-vnext .util-material-table-block .util-exposition-equation,.util-learner-renderer-vnext .util-scatterplot-caption,.util-learner-renderer-vnext .util-scatterplot-source-note,.util-learner-renderer-vnext .util-visual-asset-caption{max-width:var(--learner-reading-width,70ch)}" +
       ".util-learner-renderer-vnext .util-table-scroll,.util-learner-renderer-vnext .util-material-table,.util-learner-renderer-vnext .util-exposition-table-scroll{display:block;max-width:100%;min-width:0;overflow-x:auto;-webkit-overflow-scrolling:touch}" +
-      ".util-learner-renderer-vnext .util-table-scroll table,.util-learner-renderer-vnext .util-exposition-table-scroll table{width:max-content;min-width:100%;max-width:none;table-layout:auto;border-collapse:collapse}" +
-      /* Content-aware sizing: material tables follow the same max-content + scroll host
-         pattern so prose columns cannot crush row-label columns inside the reading measure. */
-      ".util-learner-renderer-vnext .util-table-scroll.util-material-table table{width:max-content;min-width:100%;max-width:none;table-layout:auto}" +
+      /* Ordinary tables fill the reading measure with fixed layout so column headings wrap
+         at word boundaries within the host (auto + overflow:auto preferred unwrapped widths).
+         Genuinely wide / breakout tables may grow and scroll inside the host. */
+      ".util-learner-renderer-vnext .util-table-scroll table,.util-learner-renderer-vnext .util-exposition-table-scroll table,.util-learner-renderer-vnext .util-table-scroll.util-material-table table,.util-learner-renderer-vnext .util-empirical-figure-table{width:100%;max-width:100%;table-layout:fixed;border-collapse:collapse}" +
+      /* Wide exposition / material breakouts may grow to max-content. Editable table_entry
+         workspaces keep width:100% via table-workspace-presentation-css (shared). */
+      ".util-learner-renderer-vnext .util-exposition-table-breakout > table,.util-learner-renderer-vnext .util-table-scroll.util-exposition-table-breakout table,.util-learner-renderer-vnext .util-learner-table-breakout:not(.util-learner-table-workspace) .util-table-scroll table{width:max-content;min-width:100%;max-width:none;table-layout:auto}" +
       /* Prefer word-boundary wrapping. Avoid overflow-wrap:anywhere — it shrinks min-content
-         to a single glyph and forces mid-word breaks on ordinary labels. */
-      ".util-learner-renderer-vnext .util-table-scroll th,.util-learner-renderer-vnext .util-table-scroll td,.util-learner-renderer-vnext .util-exposition-table-scroll th,.util-learner-renderer-vnext .util-exposition-table-scroll td{min-width:6.5rem;white-space:normal;overflow-wrap:break-word;word-break:normal;vertical-align:top}" +
-      ".util-learner-renderer-vnext .util-table-scroll th[scope=\"row\"],.util-learner-renderer-vnext .util-table-scroll th:first-child,.util-learner-renderer-vnext .util-table-scroll tbody th,.util-learner-renderer-vnext .util-table-scroll td:first-child,.util-learner-renderer-vnext .util-exposition-table-scroll th[scope=\"row\"],.util-learner-renderer-vnext .util-exposition-table-scroll th:first-child,.util-learner-renderer-vnext .util-exposition-table-scroll tbody th,.util-learner-renderer-vnext .util-exposition-table-scroll td:first-child{min-width:10rem;overflow-wrap:break-word;word-break:normal}" +
-      ".util-learner-renderer-vnext td.util-table-numeric,.util-learner-renderer-vnext th.util-table-numeric{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}" +
+         to a single glyph and forces mid-word breaks on ordinary labels (C5 row headings). */
+      ".util-learner-renderer-vnext .util-table-scroll th,.util-learner-renderer-vnext .util-table-scroll td,.util-learner-renderer-vnext .util-exposition-table-scroll th,.util-learner-renderer-vnext .util-exposition-table-scroll td,.util-learner-renderer-vnext .util-empirical-figure-table th,.util-learner-renderer-vnext .util-empirical-figure-table td{min-width:0;max-width:100%;white-space:normal;overflow-wrap:break-word;word-break:normal;vertical-align:top}" +
+      ".util-learner-renderer-vnext .util-table-scroll thead th,.util-learner-renderer-vnext .util-exposition-table-scroll thead th,.util-learner-renderer-vnext .util-empirical-figure-table thead th{white-space:normal;overflow-wrap:break-word;word-break:normal}" +
+      ".util-learner-renderer-vnext .util-table-scroll th[scope=\"row\"],.util-learner-renderer-vnext .util-table-scroll th:first-child,.util-learner-renderer-vnext .util-table-scroll tbody th,.util-learner-renderer-vnext .util-table-scroll td:first-child,.util-learner-renderer-vnext .util-exposition-table-scroll th[scope=\"row\"],.util-learner-renderer-vnext .util-exposition-table-scroll th:first-child,.util-learner-renderer-vnext .util-exposition-table-scroll tbody th,.util-learner-renderer-vnext .util-exposition-table-scroll td:first-child,.util-learner-renderer-vnext .util-empirical-figure-table th[scope=\"row\"],.util-learner-renderer-vnext .util-empirical-figure-table th:first-child,.util-learner-renderer-vnext .util-empirical-figure-table td:first-child{min-width:7ch;overflow-wrap:break-word;word-break:normal;white-space:normal}" +
+      ".util-learner-renderer-vnext .util-empirical-figure-table{display:block;max-width:100%;margin:var(--learner-space-3,1rem) 0;overflow-x:auto;-webkit-overflow-scrolling:touch}" +
+      /* Numeric body cells stay on one line; column headings must still wrap (thead th above). */
+      ".util-learner-renderer-vnext td.util-table-numeric,.util-learner-renderer-vnext tbody th.util-table-numeric{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}" +
       ".util-learner-renderer-vnext table{width:100%;border-collapse:collapse}" +
       ".util-learner-renderer-vnext th,.util-learner-renderer-vnext td{border:1px solid #e5e7eb;padding:.6rem .75rem;text-align:left;vertical-align:top;line-height:1.5}" +
       ".util-learner-renderer-vnext td{font-size:.9375rem;color:#1f2937}" +

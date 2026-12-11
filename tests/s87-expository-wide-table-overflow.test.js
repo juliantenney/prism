@@ -96,10 +96,14 @@ test("Expository CSS: table hosts use breakout width; scroll is fallback only", 
   // Wide tables stay inside the reading measure and scroll locally.
   assert.match(expositoryCss, /\.util-exposition-table-breakout\{width:100%;max-width:100%;min-width:0;overflow-x:auto\}/);
   assert.doesNotMatch(expositoryCss, /width:min\(75rem/);
-  // Table fills breakout host (not width:auto / min-width:100% as the solution)
+  // Ordinary structured tables stay in measure with fixed layout; breakouts may grow.
   assert.match(
     expositoryCss,
-    /\.util-exposition-structured-table\{width:100%;min-width:0;max-width:none/
+    /\.util-exposition-structured-table\{width:100%;min-width:0;max-width:100%;border-collapse:collapse;margin:0;table-layout:fixed/
+  );
+  assert.match(
+    expositoryCss,
+    /\.util-exposition-table-breakout \.util-exposition-structured-table\{width:max-content;min-width:100%;max-width:none;table-layout:auto/
   );
   assert.doesNotMatch(
     expositoryCss,
@@ -109,14 +113,23 @@ test("Expository CSS: table hosts use breakout width; scroll is fallback only", 
   assert.match(expositoryCss, /overflow-x:auto/);
   assert.match(expositoryCss, /util-exposition-explanation > \.util-table-scroll/);
   assert.match(expositoryCss, /util-exposition-material > \.util-table-scroll/);
-  // Shared tables size to their content inside a local scroll host.
-  assert.match(appJs, /\.util-table-scroll table,\.util-learner-renderer-vnext \.util-exposition-table-scroll table\{width:max-content;min-width:100%/);
-  assert.doesNotMatch(appJs, /\.util-learner-renderer-vnext table\{[^}]*min-width:34rem/);
-  assert.match(appJs, /--learner-reading-width:70ch/);
-  // Shared Interactive breakout selector unchanged
+  // Ordinary shared tables fill the reading measure; breakout/wide tables may grow and scroll.
   assert.match(
     appJs,
-    /\.util-learner-renderer-vnext \.util-learner-table-breakout,\.util-learner-renderer-vnext \.util-material-table-block\{/
+    /\.util-table-scroll table,\.util-learner-renderer-vnext \.util-exposition-table-scroll table,\.util-learner-renderer-vnext \.util-table-scroll\.util-material-table table,\.util-learner-renderer-vnext \.util-empirical-figure-table\{width:100%;max-width:100%/
+  );
+  assert.match(appJs, /\.util-exposition-table-breakout > table[^\{]*\{width:max-content;min-width:100%/);
+  assert.doesNotMatch(appJs, /\.util-learner-renderer-vnext table\{[^}]*min-width:34rem/);
+  assert.match(appJs, /--learner-reading-width:70ch/);
+  // Shared Interactive table_entry breakout lives in shared workspace presentation CSS
+  assert.match(appJs, /getTableWorkspacePresentationCss|table-workspace-presentation-css\.js/);
+  const workspaceCss = fs.readFileSync(
+    path.join(__dirname, "..", "lib", "learner-renderer-vnext", "table-workspace-presentation-css.js"),
+    "utf8"
+  );
+  assert.match(
+    workspaceCss,
+    /\.util-learner-table-breakout,\.util-learner-renderer-vnext \.util-material-table-block\{/
   );
 });
 
